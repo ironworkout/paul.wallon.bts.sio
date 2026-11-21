@@ -6575,6 +6575,962 @@
         }
 
 </style>
+    <style id="ui-elevation">
+        /* =====================================================================
+           PELUCHE ÉLITE — COUCHE ÉDITORIALE 2026
+           Une seule grammaire visuelle pour le shell, les cartes, les tableaux,
+           les contrôles et les modales. Aucune dépendance, aucun impact JS.
+           ===================================================================== */
+        :root {
+            --ui-ink: #0a1020;
+            --ui-ink-2: #101a33;
+            --ui-paper: #f2efe7;
+            --ui-surface: #fffdf8;
+            --ui-surface-2: #f8f5ed;
+            --ui-line: rgba(10, 16, 32, 0.12);
+            --ui-line-strong: rgba(10, 16, 32, 0.2);
+            --ui-muted: #646c7e;
+            --ui-blue: #1746d1;
+            --ui-blue-deep: #0e2a78;
+            --ui-gold: #f2b90f;
+            --ui-gold-ink: #2a2100;
+            --ui-red: #b4232f;
+            --ui-radius: 26px;
+            --ui-shadow: 0 28px 70px -46px rgba(8, 15, 35, 0.6);
+
+            --bg-color: var(--ui-paper);
+            --primary-color: var(--ui-ink);
+            --secondary-color: var(--ui-blue);
+            --accent-gold: var(--ui-gold);
+            --accent-silver: #b8c2d4;
+            --card-bg: var(--ui-surface);
+            --border-color: var(--ui-line);
+            --text-color-dark: var(--ui-ink);
+            --text-color-light: #fbf9f3;
+            --nav-l1-color: #1746d1;
+            --nav-l2-color: #0d7a5f;
+            --nav-l3-color: #b83745;
+            --nav-palmares-color: #32205f;
+            --nav-ldc-color: #16112e;
+            --nav-ldc-accent: #e8c15a;
+            --nav-cdf-color: #7a1e6a;
+            --nav-cdf-accent: #ff67d8;
+            --nav-barrages-color: #b8641d;
+            --nav-base-color: #566174;
+            --nav-classement-color: #8a6a14;
+            --palmares-bg-dark: #11172a;
+            --palmares-border: rgba(242, 185, 15, 0.2);
+            --palmares-text-light: #e8e4d8;
+        }
+
+        body {
+            background-color: var(--ui-paper);
+            background-image:
+                radial-gradient(1100px 700px at 88% -12%, rgba(23, 70, 209, 0.11), transparent 62%),
+                radial-gradient(900px 620px at -8% 16%, rgba(242, 185, 15, 0.13), transparent 60%),
+                repeating-linear-gradient(90deg, transparent 0 95px, rgba(10, 16, 32, 0.028) 95px 96px);
+            background-attachment: fixed;
+            font-size: 15px;
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::selection { background: var(--ui-gold); color: var(--ui-ink); }
+
+        :where(a, button, input, select, textarea, summary):focus-visible {
+            outline: 3px solid var(--ui-gold);
+            outline-offset: 3px;
+        }
+
+        * { scrollbar-width: thin; scrollbar-color: rgba(23, 70, 209, 0.45) transparent; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(23, 70, 209, 0.38); border: 3px solid transparent; border-radius: 999px; background-clip: padding-box; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(23, 70, 209, 0.62); border: 3px solid transparent; background-clip: padding-box; }
+
+        .container { max-width: 1320px; padding-inline: clamp(16px, 3vw, 26px); }
+
+        /* ---------- Header / navigation ---------- */
+        header {
+            padding: 11px 0;
+            background: rgba(10, 16, 32, 0.94);
+            border-bottom: 1px solid rgba(242, 185, 15, 0.26);
+            box-shadow: 0 18px 50px -30px rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(20px) saturate(135%);
+            -webkit-backdrop-filter: blur(20px) saturate(135%);
+        }
+
+        .header-container { max-width: 1380px; gap: 22px; }
+        .logo { gap: 11px; }
+        .logo img {
+            width: 46px;
+            height: 46px;
+            padding: 4px;
+            margin-right: 0;
+            border: 1px solid rgba(242, 185, 15, 0.52);
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .logo h1 {
+            color: #faf7ee;
+            font-size: 1.38rem;
+            letter-spacing: 0.14em;
+            line-height: 1;
+        }
+        .logo h1::after {
+            content: "ÉDITION 2026";
+            display: block;
+            margin-top: 5px;
+            color: var(--ui-gold);
+            font-family: 'Open Sans', sans-serif;
+            font-size: 0.43rem;
+            font-weight: 700;
+            letter-spacing: 0.28em;
+        }
+
+        nav ul { gap: 2px; }
+        nav ul li { margin: 0; }
+        nav ul li a {
+            min-height: 38px;
+            padding: 8px 10px;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            color: rgba(251, 249, 243, 0.68);
+            font-size: 0.68rem;
+            letter-spacing: 0.085em;
+            transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+        }
+        nav a[data-tab-link="ligue1"] { --tab-color: #5b8cff; }
+        nav a[data-tab-link="ligue2"] { --tab-color: #2ec7a0; }
+        nav a[data-tab-link="ligue3"] { --tab-color: #ff7180; }
+        nav a[data-tab-link="ldc"] { --tab-color: #c084fc; }
+        nav a[data-tab-link="cdf"] { --tab-color: #ff72dc; }
+        nav a[data-tab-link="barrages"] { --tab-color: #ffad5c; }
+        nav a[data-tab-link="palmares"] { --tab-color: #d5b46a; }
+        nav a[data-tab-link="classement"] { --tab-color: #e8c15a; }
+        nav a[data-tab-link="joueurs"] { --tab-color: #b9c6e4; }
+        nav ul li a:hover:not(.active-nav-link):not(.tab-active) {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        nav ul li a[data-tab-link].active-nav-link,
+        nav ul li a[data-tab-link].tab-active {
+            color: #fff !important;
+            background: rgba(255, 255, 255, 0.075) !important;
+            border-color: color-mix(in srgb, var(--tab-color, var(--ui-gold)) 42%, transparent) !important;
+            box-shadow: inset 0 -2px 0 var(--tab-color, var(--ui-gold));
+            transform: none;
+        }
+        nav ul li a .trophee { --t: 1.2em; }
+
+        .header-actions { gap: 8px; }
+        #drive-status {
+            padding: 6px 10px;
+            border-color: rgba(255, 255, 255, 0.18);
+            border-radius: 999px;
+            font-size: 0.68rem;
+            opacity: 0.9;
+        }
+        #signin-button {
+            min-height: 38px;
+            padding: 8px 14px;
+            border-radius: 9px;
+            background: var(--ui-gold);
+            color: var(--ui-gold-ink);
+            font-size: 0.72rem;
+            letter-spacing: 0.04em;
+        }
+        #signin-button:hover:not(:disabled) { background: #ffd24d; transform: none; }
+        .hamburger {
+            width: 42px;
+            height: 42px;
+            margin-left: 4px;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-color-light);
+            place-items: center;
+            font-size: 1.15rem;
+        }
+
+        /* ---------- Bandeau d'actualités ---------- */
+        .actu-ticker {
+            margin-bottom: 20px;
+            padding: 14px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            background: linear-gradient(100deg, #080e1d, #18295a 78%, #1b3370);
+            box-shadow: 0 18px 40px -30px rgba(3, 8, 22, 0.9);
+        }
+        .actu-ticker::before {
+            content: "";
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 4px;
+            background: linear-gradient(180deg, var(--ui-gold), #ffdf8a);
+        }
+        .actu-ticker__badge { border-radius: 6px; background: var(--ui-gold); color: var(--ui-gold-ink); }
+        .actu-ticker__logo { width: 34px; height: 34px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25); }
+        .actu-ticker__title { color: var(--ui-gold); }
+        .actu-ticker__text { color: rgba(251, 249, 243, 0.82); }
+
+        /* ---------- Barre audio et barre de saison ---------- */
+        .section.action-buttons:has(.league-music-btn) {
+            margin: 0 0 14px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            box-shadow: none;
+            justify-content: flex-end;
+        }
+        .section.action-buttons:has(.league-music-btn)::before {
+            content: "BANDE SONORE · STADE EN FÊTE";
+            margin-right: auto;
+            padding-left: 7px;
+            color: var(--ui-muted);
+            font-family: 'Open Sans', sans-serif;
+            font-size: 0.58rem;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+        }
+        .league-music-btn {
+            min-height: 38px;
+            padding: 8px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            background: rgba(10, 16, 32, 0.9);
+            color: #f8f2e1;
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            box-shadow: 0 10px 26px -18px rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(12px);
+        }
+        .league-music-btn:hover { background: var(--ui-gold); color: var(--ui-gold-ink); }
+        .league-music-btn i { margin-right: 6px; }
+
+        .section.action-buttons:not(:has(.league-music-btn)) {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px;
+            border: 1px solid var(--ui-line);
+            border-radius: 18px;
+            background: rgba(255, 253, 248, 0.84);
+            box-shadow: 0 18px 40px -38px rgba(10, 16, 32, 0.5);
+        }
+        .season-selector-container { margin-right: auto; gap: 8px; padding-left: 5px; }
+        .season-selector-container label {
+            color: var(--ui-muted);
+            font-family: 'Open Sans', sans-serif;
+            font-size: 0.66rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+        .season-selector-container select {
+            min-height: 42px;
+            min-width: 170px;
+            padding: 9px 36px 9px 12px;
+            border: 1px solid var(--ui-line-strong);
+            border-radius: 10px;
+            background-color: var(--ui-surface);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230a1020' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            color: var(--ui-ink);
+            font-family: 'Open Sans', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .action-buttons button,
+        .section-header .btn,
+        .section-header .nouvelle-saison-btn,
+        .section-header .sauvegarde-json-btn,
+        .section-header .delete-season-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 42px;
+            padding: 9px 13px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            box-shadow: none;
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.065em;
+            line-height: 1.15;
+            text-transform: uppercase;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+        .action-buttons button:hover:not(:disabled),
+        .section-header .btn:hover:not(:disabled),
+        .section-header .nouvelle-saison-btn:hover:not(:disabled),
+        .section-header .sauvegarde-json-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: none; }
+        .nouvelle-saison-btn { background: var(--ui-ink); color: #fff; }
+        .nouvelle-saison-btn:hover:not(:disabled) { background: var(--ui-blue-deep); }
+        .sauvegarde-json-btn { background: var(--ui-gold); color: var(--ui-gold-ink); }
+        .sauvegarde-json-btn:hover:not(:disabled) { background: #ffd24d; }
+        .swap-club-btn { background: transparent !important; color: var(--ui-ink) !important; border-color: var(--ui-line-strong) !important; }
+        .swap-club-btn:hover:not(:disabled) { background: var(--ui-surface-2) !important; }
+        .cloture-saison-btn { background: transparent !important; color: var(--ui-ink) !important; border-color: var(--ui-line-strong) !important; }
+        .cloture-saison-btn:hover:not(:disabled) { background: rgba(23, 70, 209, 0.07) !important; border-color: var(--ui-blue) !important; }
+        .delete-season-btn {
+            width: 42px !important;
+            min-width: 42px;
+            padding: 0 !important;
+            border-color: rgba(180, 35, 47, 0.22) !important;
+            background: rgba(180, 35, 47, 0.07) !important;
+            color: var(--ui-red) !important;
+        }
+        .delete-season-btn:hover:not(:disabled) { background: rgba(180, 35, 47, 0.14) !important; }
+        #tirage-ldc-btn { background: var(--ui-ink) !important; color: var(--ui-gold) !important; }
+        #tirage-cdf-btn { background: var(--nav-cdf-color) !important; color: #fff !important; }
+        #reset-ldc-btn,
+        #reset-cdf-btn { background: transparent !important; color: var(--ui-red) !important; border-color: rgba(180, 35, 47, 0.25) !important; }
+
+        /* ---------- Hero éditorial ---------- */
+        .carousel {
+            height: clamp(430px, 47vw, 590px);
+            margin-bottom: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: var(--ui-radius);
+            box-shadow: 0 34px 90px -48px rgba(5, 10, 24, 0.9);
+            background: var(--ui-ink);
+        }
+        .carousel::after { display: none; }
+        .carousel-item::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background:
+                linear-gradient(90deg, rgba(6, 10, 23, 0.9) 0%, rgba(6, 10, 23, 0.42) 45%, transparent 72%),
+                linear-gradient(0deg, rgba(6, 10, 23, 0.72), transparent 46%);
+        }
+        .carousel-item { opacity: 0; transition: none; }
+        .carousel-item.active { opacity: 1; }
+        .carousel-item img { filter: saturate(1.04) contrast(1.04); transform: scale(1.01); transition: transform 7s ease-out; }
+        .carousel-item.active img { transform: scale(1.055); }
+        .carousel-caption {
+            position: absolute;
+            left: clamp(18px, 4vw, 54px);
+            bottom: clamp(54px, 7vw, 72px);
+            z-index: 3;
+            width: min(620px, 72%);
+            padding: clamp(20px, 2.6vw, 32px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-left: 3px solid var(--ui-gold);
+            border-radius: 0 22px 22px 0;
+            background: linear-gradient(100deg, rgba(8, 13, 28, 0.94), rgba(8, 13, 28, 0.68) 74%, rgba(8, 13, 28, 0.16));
+            text-align: left;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 22px 50px -30px rgba(0, 0, 0, 0.8);
+        }
+        .carousel-caption::before {
+            content: "LE MAGAZINE DES PELUCHES · ÉDITION 2026";
+            display: block;
+            margin-bottom: 10px;
+            color: var(--ui-gold);
+            font-family: 'Open Sans', sans-serif;
+            font-size: 0.58rem;
+            font-weight: 800;
+            letter-spacing: 0.2em;
+        }
+        .carousel-caption h2 {
+            max-width: 14ch;
+            margin-bottom: 11px;
+            color: #fffdf7;
+            font-size: clamp(2rem, 3.9vw, 3.45rem);
+            line-height: 0.95;
+            letter-spacing: -0.018em;
+            text-wrap: balance;
+        }
+        .carousel-caption p {
+            max-width: 48ch;
+            margin-bottom: 18px;
+            color: rgba(251, 249, 243, 0.76);
+            font-size: clamp(0.88rem, 1.15vw, 1.04rem);
+            line-height: 1.55;
+        }
+        .carousel-caption .btn {
+            min-height: 40px;
+            padding: 10px 16px;
+            border-radius: 9px;
+            background: var(--ui-gold);
+            color: var(--ui-gold-ink);
+            font-size: 0.72rem;
+            letter-spacing: 0.07em;
+            box-shadow: none;
+        }
+        .carousel-caption .btn:hover { background: #ffd24d; transform: translateY(-1px); }
+        .carousel-arrow {
+            display: grid;
+            place-items: center;
+            width: 46px;
+            height: 46px;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(7, 12, 26, 0.55);
+            color: #fff;
+            font-size: 1.05rem;
+            backdrop-filter: blur(12px);
+        }
+        .carousel-arrow:hover { background: var(--ui-gold); color: var(--ui-gold-ink); transform: translateY(-50%) scale(1.03); }
+        .carousel-prev { left: 18px; }
+        .carousel-next { right: 18px; }
+        .carousel-controls {
+            left: auto;
+            right: clamp(18px, 4vw, 54px);
+            bottom: clamp(16px, 2.6vw, 26px);
+            transform: none;
+            z-index: 5;
+            gap: 6px;
+            padding: 9px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+            background: rgba(7, 12, 26, 0.58);
+            backdrop-filter: blur(12px);
+        }
+        .carousel-dot { width: 7px; height: 7px; margin: 0; background: rgba(255, 255, 255, 0.32); }
+        .carousel-dot.active { width: 26px; border-radius: 999px; background: var(--ui-gold); transform: none; }
+</style>
+    <style id="ui-elevation-components">
+        /* ---------- Sections & titres ---------- */
+        .tab-content { padding: 30px 0 44px; }
+        .section {
+            margin-bottom: 26px;
+            padding: clamp(21px, 2.8vw, 34px);
+            border: 1px solid var(--ui-line);
+            border-radius: var(--ui-radius);
+            background: rgba(255, 253, 248, 0.92);
+            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.85) inset, var(--ui-shadow);
+        }
+        .section-header {
+            align-items: flex-end;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--ui-line);
+        }
+        .section > .section-header .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            color: var(--ui-ink);
+            font-size: clamp(1.35rem, 2.1vw, 2.05rem);
+            line-height: 1.02;
+            letter-spacing: 0.025em;
+        }
+        .section > .section-header .section-title::before {
+            content: "";
+            flex: 0 0 5px;
+            width: 5px;
+            height: 1.1em;
+            border-radius: 3px;
+            background: linear-gradient(180deg, var(--ui-gold), var(--ui-blue));
+        }
+        .section > .section-header .section-title .trophee { --t: 1.35em; }
+        .section-link {
+            color: var(--ui-blue);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+        }
+        .section-link:hover { color: var(--ui-ink); }
+
+        /* ---------- Tableaux ---------- */
+        .table-container { padding-bottom: 2px; }
+        .tab-content .standings-table,
+        .tab-content .classement-table {
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.86rem;
+        }
+        .tab-content .standings-table thead th,
+        .tab-content .classement-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 3;
+            padding: 12px 10px;
+            border: 0 !important;
+            border-bottom: 2px solid var(--ui-gold) !important;
+            background: var(--ui-ink) !important;
+            color: #f7f1df !important;
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            text-shadow: none;
+        }
+        .tab-content .standings-table thead th:first-child { border-radius: 10px 0 0 0; }
+        .tab-content .standings-table thead th:last-child { border-radius: 0 10px 0 0; }
+        .tab-content .standings-table tbody td,
+        .tab-content .classement-table tbody td {
+            padding: 11px 10px;
+            border-bottom: 1px solid var(--ui-line);
+            background: var(--ui-surface);
+            color: var(--ui-ink);
+            font-variant-numeric: tabular-nums;
+        }
+        .tab-content .standings-table tbody tr:nth-child(even) td,
+        .tab-content .classement-table tbody tr:nth-child(even) td { background: #fbf8f0; }
+        .tab-content .standings-table tbody tr:hover td,
+        .tab-content .classement-table tbody tr:hover td { background: #eef3ff; }
+        .tab-content .standings-table tbody tr:last-child td { border-bottom: 0; }
+        .tab-content .standings-table .rank-cell {
+            color: var(--ui-muted);
+            font-family: 'Roboto Mono', monospace;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+        .tab-content .standings-table tbody tr:nth-child(-n+3) .rank-cell { color: var(--ui-ink); }
+        .tab-content .standings-table .team-info,
+        .tab-content .classement-table .team-info { font-weight: 700; }
+        .team-info .team-logo,
+        .team-info img.team-logo {
+            width: 30px;
+            height: 30px;
+            padding: 3px;
+            border: 1px solid var(--ui-line);
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 3px 8px -3px rgba(10, 16, 32, 0.28);
+        }
+        .form-pill {
+            width: 22px;
+            height: 22px;
+            font-size: 0.64rem;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3), 0 2px 5px -3px rgba(10, 16, 32, 0.4);
+        }
+        .form-streak { color: var(--ui-muted); }
+        .rank-delta.is-up { color: #0d7a5f; }
+        .rank-delta.is-down { color: var(--ui-red); }
+
+        .palmares-content .palmares-table{
+            border: 1px solid rgba(242, 185, 15, 0.2);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+        .palmares-content .palmares-table th {
+            background: #080d1b !important;
+            border-bottom-color: rgba(242, 185, 15, 0.5) !important;
+        }
+        .palmares-content .palmares-table td { border-color: rgba(242, 185, 15, 0.13); }
+        .palmares-content .palmares-table tbody tr:hover td { background: rgba(255, 255, 255, 0.045); }
+        .palmares-content .palmares-table .team-info { font-family: 'Oswald', sans-serif; letter-spacing: 0.025em; }
+
+        .fixtures-table tbody tr { border-radius: 13px; }
+        .fixtures-table .fixture-match { border-radius: 13px; }
+        .fixtures-table .fixture-score-inputs input { border-radius: 8px; }
+
+        /* ---------- Cartes, graphiques et outils ---------- */
+        .teams-grid { gap: 18px; }
+        .team-card {
+            border: 1px solid var(--ui-line);
+            border-radius: 20px;
+            background: var(--ui-surface);
+            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 18px 38px -34px rgba(10, 16, 32, 0.5);
+        }
+        .team-card:hover {
+            border-color: rgba(23, 70, 209, 0.28);
+            box-shadow: 0 26px 46px -36px rgba(10, 16, 32, 0.58);
+        }
+        .team-card__body { padding: 19px 16px 21px; }
+        .team-card__body h4 { margin-bottom: 5px; font-size: 1.16rem; letter-spacing: 0.025em; }
+        .club-alias { color: var(--ui-muted); }
+        .team-trophies span { border-color: rgba(242, 185, 15, 0.3); background: rgba(242, 185, 15, 0.09); }
+
+        .matchday-entry {
+            padding: 18px;
+            border: 1px solid rgba(242, 185, 15, 0.32);
+            border-radius: 18px;
+            background: linear-gradient(135deg, #0c142a, #172852 62%, #122043);
+            color: #f8f4e9;
+            box-shadow: 0 20px 40px -34px rgba(10, 16, 32, 0.75);
+        }
+        .matchday-entry__kicker { color: var(--ui-gold); opacity: 0.95; }
+        .matchday-entry__title { color: #fffdf7; font-size: 1.15rem; }
+        .matchday-entry__progress {
+            border: 1px solid rgba(242, 185, 15, 0.32);
+            background: rgba(242, 185, 15, 0.14);
+            color: #ffe7a4;
+        }
+        .matchday-card { border-color: rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.065); }
+        .matchday-team { color: #f8f4e9; }
+        .matchday-team img { padding: 2px; border-radius: 50%; background: #fff; }
+        .matchday-score input {
+            width: 52px;
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            border-radius: 8px;
+            background: #fffdf8;
+            color: var(--ui-ink);
+            font-family: 'Roboto Mono', monospace;
+        }
+        .matchday-entry__hint { color: rgba(248, 244, 233, 0.62); }
+        .matchday-entry__validate { border-radius: 9px; background: var(--ui-gold); color: var(--ui-gold-ink); }
+
+        .chart-card {
+            padding: 18px;
+            border: 1px solid var(--ui-line);
+            border-radius: 18px;
+            background: linear-gradient(180deg, #fffdf8, #f8f4eb);
+            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+        }
+        .chart-card__title { color: var(--ui-ink); letter-spacing: 0.05em; }
+        .chart-card__hint { color: var(--ui-muted); opacity: 1; }
+        .chart-legend { color: var(--ui-muted); }
+        .chart-data summary { color: var(--ui-blue); }
+
+        .records-grid { gap: 14px; }
+        .record-card, .season-story {
+            border-radius: 16px;
+            transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+        }
+        .record-card:hover, .season-story:hover {
+            border-color: rgba(242, 185, 15, 0.55);
+            transform: translateY(-2px);
+        }
+        .record-card__kicker, .season-story__kicker { letter-spacing: 0.11em; }
+
+        .classement-podium { gap: 14px; }
+        .podium-club {
+            border-radius: 18px;
+            border: 1px solid rgba(242, 185, 15, 0.26);
+            background: linear-gradient(150deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.02));
+            box-shadow: 0 18px 34px -30px rgba(0, 0, 0, 0.55);
+        }
+        .podium-club.podium-1 { box-shadow: 0 24px 44px -32px rgba(242, 185, 15, 0.55); }
+
+        .barrage-match {
+            border-radius: 20px;
+            border-color: rgba(184, 100, 29, 0.24);
+            box-shadow: 0 22px 48px -38px rgba(10, 16, 32, 0.7);
+        }
+
+        /* ---------- Modales ---------- */
+        .modal-overlay {
+            padding: clamp(12px, 3vw, 28px);
+            background: rgba(4, 8, 18, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .modal-content {
+            padding: clamp(20px, 3vw, 32px);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: 24px;
+            background: var(--ui-surface);
+            box-shadow: 0 40px 100px -35px rgba(0, 0, 0, 0.85);
+        }
+        .modal-header {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--ui-line);
+        }
+        .modal-header h2, .modal-title {
+            color: var(--ui-ink);
+            font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+            letter-spacing: 0.03em;
+        }
+        .modal-close {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            border: 1px solid var(--ui-line);
+            border-radius: 50%;
+            background: var(--ui-surface-2);
+            color: var(--ui-muted);
+            font-size: 1.45rem;
+            line-height: 1;
+        }
+        .modal-close:hover { background: var(--ui-ink); color: #fff; }
+        .modal-footer { gap: 10px; flex-wrap: wrap; }
+        .modal-footer .btn { border-radius: 9px; }
+
+        .season-assistant.modal-content {
+            border-color: rgba(242, 185, 15, 0.3);
+            background: linear-gradient(160deg, #111b35, #080d1a);
+            color: #f2eee2;
+        }
+        .season-assistant .modal-header { border-bottom-color: rgba(255, 255, 255, 0.12); }
+        .season-assistant .modal-header h2 { color: var(--ui-gold); }
+        .season-assistant .assistant-block {
+            border-color: rgba(255, 255, 255, 0.13);
+            background: rgba(255, 255, 255, 0.055);
+        }
+        .season-assistant .modal-footer { border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 16px; }
+        .season-assistant .modal-footer .btn { border-radius: 9px; }
+        #cancel-season-assistant { background: transparent !important; border: 1px solid rgba(255, 255, 255, 0.24); color: #fff !important; }
+        #confirm-season-assistant { background: var(--ui-gold) !important; border-color: var(--ui-gold) !important; color: var(--ui-gold-ink) !important; }
+
+        /* ---------- Pied de page ---------- */
+        footer {
+            position: relative;
+            overflow: hidden;
+            margin-top: 34px;
+            padding: 62px 0 28px;
+            border-top: 1px solid rgba(242, 185, 15, 0.28);
+            background: var(--ui-ink);
+        }
+        footer::before {
+            content: "PELUCHE ÉLITE";
+            position: absolute;
+            left: 50%;
+            bottom: -0.22em;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.035);
+            font-family: 'Oswald', sans-serif;
+            font-size: clamp(5rem, 15vw, 13rem);
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            line-height: 1;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+        .footer-container { position: relative; z-index: 1; gap: 26px; }
+        .footer-section h3 {
+            margin-bottom: 14px;
+            padding-bottom: 0;
+            border-bottom: 0;
+            color: var(--ui-gold);
+            font-size: 0.74rem;
+            letter-spacing: 0.16em;
+        }
+        .footer-section ul li { margin-bottom: 8px; }
+        .footer-section ul li a {
+            display: inline-block;
+            color: rgba(251, 249, 243, 0.62);
+            font-size: 0.82rem;
+        }
+        .footer-section ul li a:hover { color: #fff; padding-left: 4px; }
+        .copyright {
+            position: relative;
+            z-index: 1;
+            margin-top: 34px;
+            padding-top: 20px;
+            border-top-color: rgba(255, 255, 255, 0.09);
+            color: rgba(251, 249, 243, 0.38);
+            font-size: 0.72rem;
+            letter-spacing: 0.03em;
+        }
+        .message-area {
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 12px;
+            background: rgba(10, 16, 32, 0.94);
+            box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.7);
+        }
+
+        /* ---------- Corrections de contraste sur les vues sombres ---------- */
+        .classement-content .section-title {
+            color: var(--ui-gold) !important;
+            text-shadow: 0 0 18px rgba(242, 185, 15, 0.3) !important;
+        }
+        .classement-content .classement-table tbody td {
+            border-color: rgba(255, 255, 255, 0.09) !important;
+            background: transparent !important;
+            color: rgba(255, 255, 255, 0.8) !important;
+        }
+        .classement-content .classement-table tbody tr:nth-child(even) td { background: rgba(255, 255, 255, 0.025) !important; }
+        .classement-content .classement-table tbody tr.is-podium td { background: rgba(242, 185, 15, 0.065) !important; }
+        .classement-content .classement-table tbody tr.is-podium:hover td { background: rgba(242, 185, 15, 0.13) !important; }
+        .classement-content .classement-table tbody tr.is-podium td:first-child { box-shadow: inset 3px 0 0 var(--ui-gold); }
+        .classement-content .classement-table .team-info { color: #fffdf7 !important; }
+        .classement-content .classement-table .team-info img {
+            width: 34px;
+            height: 34px;
+            padding: 3px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 50%;
+            background: #fff;
+            filter: none;
+        }
+        .classement-content .classement-table .rank-cell { color: rgba(255, 255, 255, 0.82) !important; }
+        .classement-content .classement-table .rank-cell.rank-1 { color: #ffd700 !important; }
+        .classement-content .classement-table .rank-cell.rank-2 { color: #d7dce5 !important; }
+        .classement-content .classement-table .rank-cell.rank-3 { color: #d89252 !important; }
+        .classement-content .classement-table .medal-count { color: #fffdf7 !important; }
+        .classement-content .classement-table .medal-count.is-zero { color: rgba(255, 255, 255, 0.38) !important; }
+        .classement-content .classement-table .classement-total {
+            color: var(--ui-gold) !important;
+            background: rgba(242, 185, 15, 0.13);
+            border-color: rgba(242, 185, 15, 0.34);
+        }
+
+        .palmares-content .palmares-table .trophy-cell__value { gap: 7px; }
+        .palmares-content .palmares-table .trophy-cell__value .trophee { --t: 1.55em; opacity: 1; }
+        .palmares-content .palmares-table .trophy-cell__value.is-zero .trophee { opacity: 0.55; }
+        .palmares-content .palmares-table .trophy-cell__count { color: #fffdf7; }
+        .palmares-content .palmares-table .trophy-cell__value.is-zero .trophy-cell__count { color: rgba(255, 253, 247, 0.45); }
+        .palmares-content .palmares-table .action-cell button {
+            width: 31px;
+            height: 31px;
+            border-color: rgba(255, 255, 255, 0.24);
+            background: rgba(255, 255, 255, 0.09);
+            color: #fffdf7;
+        }
+        .palmares-content .palmares-table .action-cell button:hover {
+            background: rgba(242, 185, 15, 0.2);
+            border-color: rgba(242, 185, 15, 0.55);
+            color: var(--ui-gold);
+        }
+
+        section[id], [id$="-section"] { scroll-margin-top: 96px; }
+        .matchday-empty,
+        .club-profile__empty {
+            margin: 0;
+            padding: 18px;
+            border: 1px dashed var(--ui-line-strong);
+            border-radius: 13px;
+            background: rgba(255, 253, 248, 0.55);
+            color: var(--ui-muted);
+            text-align: center;
+            font-size: 0.84rem;
+        }
+        .palmares-content .hall-of-fame__empty,
+        #records-content .hall-of-fame__empty {
+            padding: 20px;
+            border: 1px dashed rgba(255, 255, 255, 0.18);
+            border-radius: 13px;
+            background: rgba(255, 255, 255, 0.035);
+            color: rgba(251, 249, 243, 0.58);
+            text-align: center;
+        }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 1200px) {
+            .logo h1 { font-size: 1.2rem; }
+            nav ul li a { padding-inline: 8px; font-size: 0.62rem; }
+            .header-container { gap: 12px; }
+        }
+
+        @media (max-width: 992px) {
+            .header-container { position: relative; flex-wrap: nowrap; gap: 10px; }
+            .logo h1 { font-size: 1.12rem; }
+            .logo h1::after { font-size: 0.38rem; }
+            .header-actions { order: 2; width: auto; margin: 0 0 0 auto; }
+            .hamburger { display: grid; order: 3; }
+            nav {
+                position: absolute;
+                top: calc(100% + 10px);
+                left: 0;
+                right: 0;
+                z-index: 1100;
+                display: none;
+                max-height: min(70vh, 560px);
+                padding: 9px;
+                overflow-y: auto;
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                border-radius: 16px;
+                background: rgba(10, 16, 32, 0.985);
+                box-shadow: 0 28px 60px -25px rgba(0, 0, 0, 0.85);
+            }
+            nav.active { display: block; max-height: min(70vh, 560px); }
+            nav ul { flex-direction: column; padding: 0; gap: 2px; }
+            nav ul li { width: 100%; }
+            nav ul li a {
+                justify-content: flex-start;
+                width: 100%;
+                min-height: 45px;
+                padding: 11px 13px;
+                border: 1px solid transparent;
+                border-radius: 9px;
+                font-size: 0.78rem;
+            }
+            .tab-content { padding-top: 22px; }
+            .section { border-radius: 22px; }
+        }
+
+        @media (max-width: 768px) {
+            body { background-attachment: scroll; }
+            .container { padding-inline: 15px; }
+            .carousel { height: 460px; border-radius: 20px; }
+            .carousel-caption {
+                left: 14px;
+                right: 14px;
+                bottom: 54px;
+                width: auto;
+                max-width: none;
+                padding: 18px 18px 19px;
+                border-radius: 0 17px 17px 0;
+            }
+            .carousel-caption::before { margin-bottom: 8px; font-size: 0.5rem; letter-spacing: 0.15em; }
+            .carousel-caption h2 { max-width: 13ch; font-size: clamp(1.7rem, 7.6vw, 2.6rem); }
+            .carousel-caption p { margin-bottom: 14px; font-size: 0.84rem; }
+            .carousel-caption .btn { min-height: 37px; font-size: 0.66rem; }
+            .carousel-arrow { width: 38px; height: 38px; font-size: 0.9rem; }
+            .carousel-prev { left: 9px; }
+            .carousel-next { right: 9px; }
+            .carousel-controls { right: 14px; bottom: 13px; padding: 8px 10px; }
+            .section { padding: 18px 15px; border-radius: 19px; margin-bottom: 18px; }
+            .section-header { margin-bottom: 18px; padding-bottom: 13px; }
+            .section > .section-header .section-title { font-size: clamp(1.25rem, 5vw, 1.55rem); gap: 8px; }
+            .section > .section-header .section-title::before { flex-basis: 4px; width: 4px; }
+            .section.action-buttons:not(:has(.league-music-btn)) { flex-direction: column; align-items: stretch; }
+            .season-selector-container {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 42px;
+                align-items: center;
+                width: 100%;
+                margin: 0 0 4px;
+                padding: 0;
+            }
+            .season-selector-container label { grid-column: 1 / -1; }
+            .season-selector-container select { min-width: 0; width: 100%; }
+            .action-buttons button { width: 100%; }
+            .action-buttons .delete-season-btn { width: 42px !important; min-width: 42px; }
+            .actu-ticker { padding: 12px 13px; gap: 9px; border-radius: 13px; }
+            .section.action-buttons:has(.league-music-btn)::before { display: none; }
+            .actu-ticker__logo { width: 28px; height: 28px; }
+            .actu-ticker__text { font-size: 0.78rem; }
+            .matchday-entry { padding: 15px; border-radius: 15px; }
+            .matchday-grid { grid-template-columns: 1fr; }
+            .matchday-entry__footer { align-items: stretch; }
+            .matchday-entry__validate { width: 100%; }
+            .modal-content { border-radius: 19px; }
+            .palmares-content .section { border-radius: 19px; }
+            .footer-container { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 18px; }
+            .footer-section h3 { font-size: 0.68rem; }
+            footer::before { font-size: 22vw; }
+        }
+
+        @media (max-width: 520px) {
+            .logo img { width: 40px; height: 40px; }
+            .logo h1 { font-size: 1rem; letter-spacing: 0.1em; }
+            .logo h1::after { font-size: 0.34rem; letter-spacing: 0.2em; }
+            .header-actions #drive-status span { display: none; }
+            #signin-button { padding-inline: 11px; }
+            .carousel { height: 430px; }
+            .carousel-caption { left: 10px; right: 10px; bottom: 48px; padding: 16px; }
+            .carousel-caption p { display: none; }
+            .carousel-caption h2 { font-size: clamp(1.65rem, 8vw, 2.2rem); }
+            .carousel-controls { bottom: 10px; right: 10px; }
+            .carousel-arrow { display: none; }
+            .actu-ticker__badge { padding: 4px 7px; font-size: 0.54rem; }
+            .actu-ticker__logo { display: none; }
+            .footer-container { grid-template-columns: 1fr; }
+            .copyright { font-size: 0.68rem; }
+            .modal-header h2, .modal-title { font-size: 1.15rem; }
+            .modal-content { padding: 18px 15px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .carousel-item, .carousel-item.active { animation: none !important; transition: none !important; }
+            .carousel-item img, .carousel-item.active img { transform: none; transition: none; }
+            .carousel-caption, .carousel-controls, .league-music-btn { backdrop-filter: none; -webkit-backdrop-filter: none; }
+        }
+    </style>
 </head>
 
 <body>
@@ -6722,7 +7678,7 @@
                 <img width="45" height="45" src="embleme-peluche.svg" alt="" loading="eager" decoding="async">
                 <h1>Peluche Élite</h1>
             </a>
-            <nav>
+            <nav id="primary-nav" aria-label="Navigation principale">
                 <ul>
                     <li><a href="#" class="nav-link active-nav-link" data-tab-link="ligue1"><i
                                 class="fas fa-futbol"></i> L1</a></li>
@@ -6748,7 +7704,7 @@
                 </div>
                 <button id="signin-button" disabled><i class="fab fa-google"></i> Drive</button>
             </div>
-            <div class="hamburger"><i class="fas fa-bars"></i></div>
+            <button class="hamburger" type="button" aria-label="Ouvrir le menu" aria-controls="primary-nav" aria-expanded="false"><i class="fas fa-bars"></i></button>
         </div>
     </header>
 
@@ -12580,17 +13536,18 @@
             const maxPosition = Math.max(2, progression.teamNames.length);
             const x = round => progression.roundCount === 1 ? left + plotW / 2 : left + (round * plotW) / (progression.roundCount - 1);
             const y = position => top + ((position - 1) * plotH) / (maxPosition - 1);
+            const ordinal = position => position === 1 ? '1er' : `${position}e`;
             const palette = ['#d4af37', '#5dade2', '#58d68d', '#ec7063', '#af7ac5', '#f5b041', '#48c9b0', '#dc7633'];
             const gridLines = [];
             const step = maxPosition <= 8 ? 1 : 2;
             for (let position = 1; position <= maxPosition; position += step) {
                 gridLines.push(`<line x1="${left}" y1="${y(position)}" x2="${width - right}" y2="${y(position)}" stroke="rgba(16,28,58,0.13)" stroke-width="1"/>`);
-                gridLines.push(`<text x="${left - 7}" y="${y(position) + 3}" text-anchor="end" font-size="9" fill="#53627a">${position}e</text>`);
+                gridLines.push(`<text x="${left - 7}" y="${y(position) + 3}" text-anchor="end" font-size="9" fill="#53627a">${ordinal(position)}</text>`);
             }
             const paths = names.map((name, index) => {
                 const color = palette[index % palette.length];
                 const points = progression.series[name].map(point => `${x(point.round).toFixed(1)},${y(point.position).toFixed(1)}`).join(' ');
-                const dots = progression.series[name].map(point => `<circle cx="${x(point.round).toFixed(1)}" cy="${y(point.position).toFixed(1)}" r="3" fill="${color}" stroke="#fff" stroke-width="1.2"><title>J${point.round + 1} · ${escapeStandingsHTML(resolveCurrentClubName(name))} : ${point.position}e</title></circle>`).join('');
+                const dots = progression.series[name].map(point => `<circle cx="${x(point.round).toFixed(1)}" cy="${y(point.position).toFixed(1)}" r="3.4" fill="${color}" stroke="#fff" stroke-width="1.4"><title>J${point.round + 1} · ${escapeStandingsHTML(resolveCurrentClubName(name))} : ${ordinal(point.position)}</title></circle>`).join('');
                 return `<polyline points="${points}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${dots}`;
             }).join('');
             const legend = names.map((name, index) => `<span class="chart-legend__item"><span class="chart-legend__dot" style="background:${palette[index % palette.length]}"></span>${escapeStandingsHTML(resolveCurrentClubName(name))}</span>`).join('');
@@ -12598,7 +13555,7 @@
             const rows = Array.from({ length: progression.roundCount }, (_, round) => {
                 const cells = names.map(name => {
                     const point = progression.series[name].find(item => item.round === round);
-                    return `<td>${point ? point.position + 'e' : '—'}</td>`;
+                    return `<td>${point ? ordinal(point.position) : '—'}</td>`;
                 }).join('');
                 return `<tr><td>J${round + 1}</td>${cells}</tr>`;
             }).join('');
@@ -13402,8 +14359,27 @@
 
         const hamburger = document.querySelector('.hamburger');
         const nav = document.querySelector('header nav');
-        hamburger.addEventListener('click', () => { nav.classList.toggle('active'); const icon = hamburger.querySelector('i'); icon.classList.toggle('fa-bars'); icon.classList.toggle('fa-times'); });
-        document.addEventListener('click', (e) => { const target = e.target; const isClickInsideNav = nav.contains(target) || hamburger.contains(target); if (!isClickInsideNav && nav.classList.contains('active')) { nav.classList.remove('active'); hamburger.querySelector('i').className = 'fas fa-bars'; } });
+        const setMobileNavState = (open) => {
+            nav.classList.toggle('active', open);
+            hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+            hamburger.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+            hamburger.querySelector('i').className = open ? 'fas fa-times' : 'fas fa-bars';
+        };
+        hamburger.addEventListener('click', (e) => {
+            e.preventDefault();
+            setMobileNavState(!nav.classList.contains('active'));
+        });
+        nav.querySelectorAll('a[data-tab-link]').forEach(link => {
+            link.addEventListener('click', () => setMobileNavState(false));
+        });
+        document.addEventListener('click', (e) => {
+            const target = e.target;
+            const isClickInsideNav = nav.contains(target) || hamburger.contains(target);
+            if (!isClickInsideNav && nav.classList.contains('active')) setMobileNavState(false);
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && nav.classList.contains('active')) setMobileNavState(false);
+        });
 
         // ==================== EVENT LISTENERS BOUTONS ====================
         document.querySelectorAll('.nouvelle-saison-btn').forEach(btn => {

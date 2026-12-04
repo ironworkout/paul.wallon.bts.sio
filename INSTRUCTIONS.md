@@ -13,7 +13,7 @@ Créé le **7 novembre 2026**, après une vérification complète du dépôt et 
 | Visibilité | publique |
 | Branches | `main` uniquement (branche par défaut) |
 | Tête de `main` | `c5dbd37` — « Merge remote-tracking branch 'origin/main' », 6 août 2026 11:52 UTC |
-| `index.html` | 755 570 octets, **16 080 lignes** (HTML + CSS + JS tout-en-un) |
+| `index.html` | 799 946 octets, **17 017 lignes** (HTML + CSS + JS tout-en-un ; mise à jour du 4 déc. 2026) |
 | Suite de tests | `cdf_format_test.js` → **185 réussis, 0 échec** |
 | Taille du dépôt | ~22 Mo |
 | Build | **aucun** (pas de bundler) ; Node ne sert qu'aux tests |

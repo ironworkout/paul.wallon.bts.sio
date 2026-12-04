@@ -58,8 +58,12 @@ Il sort en **code 1** dès qu'une assertion échoue, et tourne automatiquement e
 ## Structure du dépôt
 
 ```
-index.html            # TOUT le site : HTML + CSS + JS (738 Ko, ~16 000 lignes)
+index.html            # TOUT le site : HTML + CSS + JS (799 Ko, ~17 000 lignes)
 cdf_format_test.js    # Suite de tests Node (185 assertions)
+illustrations/        # Affiche officielle 2026 (WebP 1392 et 800 px)
+icons/                # Icônes d'écran d'accueil et favicons
+favicon.ico           # Favicon multi-tailles
+site.webmanifest      # Manifeste d'installation (nom court, couleurs, icônes)
 AMELIORATIONS.md      # Feuille de route : 20 idées, cases cochées quand c'est fait
 INSTRUCTIONS.md       # Consignes de travail : conventions, modèle de données, vérifications
 VISUELS.md            # Direction artistique LDC/CDF et prompts des visuels à produire
@@ -96,6 +100,7 @@ les consignes de travail (modèle de données, pièges, protocole de vérificati
 
 ## Poids du dépôt
 
-Les médias pèsent ~6,9 Mo : WebP pour les illustrations, PNG pour les logos, MP3 pour les hymnes.
+Les médias pèsent ~15 Mo : WebP pour les illustrations, PNG pour les logos, MP3 pour les hymnes.
 Les 6 illustrations ont été converties en WebP le 7 novembre 2026 (11,8 Mo → 0,7 Mo, −94 %).
+L'affiche de clôture 2026 est livrée en deux tailles WebP (1392 px, 206 Ko ; 800 px, 59 Ko).
 Toute nouvelle image doit arriver en WebP compressé (`cwebp -q 80`), jamais en PNG de plusieurs Mo.

@@ -21,7 +21,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Oswald:wght@400;500;700&family=Roboto+Mono:wght@400;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Open+Sans:wght@400;600;700&family=Oswald:wght@400;500;700&family=Roboto+Mono:wght@400;700&display=swap"
         rel="stylesheet">
     <style>
         :root {
@@ -6139,9 +6139,14 @@
             font-size: 1rem;
         }
 
-        .classement-table .medal-count.is-zero { opacity: 0.32; font-weight: 400; }
+        .classement-table .medal-count.is-zero { opacity: 1; font-weight: 400; }
 
         .classement-table .classement-total {
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .classement-table .classement-total > span {
             display: inline-block;
             min-width: 44px;
             padding: 3px 10px;
@@ -6942,10 +6947,8 @@
             border: 1px solid rgba(255, 255, 255, 0.14);
             border-left: 3px solid var(--ui-gold);
             border-radius: 0 22px 22px 0;
-            background: linear-gradient(100deg, rgba(8, 13, 28, 0.94), rgba(8, 13, 28, 0.68) 74%, rgba(8, 13, 28, 0.16));
+            background: linear-gradient(100deg, rgba(8, 13, 28, 0.95), rgba(8, 13, 28, 0.74) 74%, rgba(8, 13, 28, 0.22));
             text-align: left;
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
             box-shadow: 0 22px 50px -30px rgba(0, 0, 0, 0.8);
         }
         .carousel-caption::before {
@@ -6992,10 +6995,9 @@
             height: 46px;
             padding: 0;
             border: 1px solid rgba(255, 255, 255, 0.2);
-            background: rgba(7, 12, 26, 0.55);
+            background: rgba(7, 12, 26, 0.72);
             color: #fff;
             font-size: 1.05rem;
-            backdrop-filter: blur(12px);
         }
         .carousel-arrow:hover { background: var(--ui-gold); color: var(--ui-gold-ink); transform: translateY(-50%) scale(1.03); }
         .carousel-prev { left: 18px; }
@@ -7010,8 +7012,7 @@
             padding: 9px 12px;
             border: 1px solid rgba(255, 255, 255, 0.16);
             border-radius: 999px;
-            background: rgba(7, 12, 26, 0.58);
-            backdrop-filter: blur(12px);
+            background: rgba(7, 12, 26, 0.72);
         }
         .carousel-dot { width: 7px; height: 7px; margin: 0; background: rgba(255, 255, 255, 0.32); }
         .carousel-dot.active { width: 26px; border-radius: 999px; background: var(--ui-gold); transform: none; }
@@ -7372,11 +7373,11 @@
         .classement-content .classement-table .rank-cell.rank-2 { color: #d7dce5 !important; }
         .classement-content .classement-table .rank-cell.rank-3 { color: #d89252 !important; }
         .classement-content .classement-table .medal-count { color: #fffdf7 !important; }
-        .classement-content .classement-table .medal-count.is-zero { color: rgba(255, 255, 255, 0.38) !important; }
-        .classement-content .classement-table .classement-total {
-            color: var(--ui-gold) !important;
+        .classement-content .classement-table .medal-count.is-zero { color: rgba(255, 255, 255, 0.62) !important; }
+        .classement-content .classement-table .classement-total { color: var(--ui-gold) !important; }
+        .classement-content .classement-table .classement-total > span {
             background: rgba(242, 185, 15, 0.13);
-            border-color: rgba(242, 185, 15, 0.34);
+            border: 1px solid rgba(242, 185, 15, 0.34);
         }
 
         .palmares-content .palmares-table .trophy-cell__value { gap: 7px; }
@@ -7542,9 +7543,727 @@
             .carousel-caption, .carousel-controls, .league-music-btn { backdrop-filter: none; -webkit-backdrop-filter: none; }
         }
     </style>
+    <style id="ui-album-2026">
+        /* =====================================================================
+           PELUCHE ÉLITE — ALBUM 2026
+           Couche de finition : papier, or foil, sceau, affiche et mouvement.
+           Additive uniquement : aucune logique métier, aucun script requis.
+           ===================================================================== */
+        :root {
+            --album-ink: #070c18;
+            --album-ink-2: #0d1730;
+            --album-paper: #f4f0e5;
+            --album-gold: #f0b429;
+            --album-gold-deep: #8a5a08;
+            --album-gold-light: #ffe7ab;
+            --album-line: rgba(7, 12, 24, 0.13);
+            --album-muted: #5d6375;
+            --album-serif: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+            --album-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+            --album-comp: #1746d1;
+        }
+
+        #ligue1-content { --album-comp: #1746d1; }
+        #ligue2-content { --album-comp: #0d7a5f; }
+        #ligue3-content { --album-comp: #b83745; }
+        #ldc-content { --album-comp: #a855f7; }
+        #cdf-content { --album-comp: #d43fbe; }
+        #barrages-content { --album-comp: #c2762b; }
+        #palmares-content { --album-comp: #e8c15a; }
+        #classement-content { --album-comp: #e8c15a; }
+        #joueurs-content { --album-comp: #5b8cff; }
+
+        /* ---------- Ambiance papier ---------- */
+        body {
+            background-color: var(--album-paper);
+            background-image:
+                radial-gradient(1300px 760px at 90% -16%, rgba(23, 70, 209, 0.17), transparent 64%),
+                radial-gradient(960px 660px at -8% 4%, rgba(240, 180, 41, 0.20), transparent 62%),
+                radial-gradient(1100px 900px at 52% 118%, rgba(122, 30, 106, 0.09), transparent 68%),
+                repeating-linear-gradient(90deg, transparent 0 149px, rgba(7, 12, 24, 0.028) 149px 150px);
+            background-attachment: fixed;
+        }
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: 9990;
+            pointer-events: none;
+            background-image: var(--album-noise);
+            opacity: 0.045;
+        }
+
+        /* ---------- Progression de lecture ---------- */
+        .page-progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: 1200; pointer-events: none; }
+        .page-progress > i {
+            display: block;
+            height: 100%;
+            transform: scaleX(0);
+            transform-origin: 0 50%;
+            background: linear-gradient(90deg, var(--album-gold-deep), var(--album-gold) 45%, var(--album-gold-light));
+            box-shadow: 0 0 14px rgba(240, 180, 41, 0.55);
+            will-change: transform;
+        }
+
+        /* ---------- En-tête ---------- */
+        header {
+            background: linear-gradient(180deg, rgba(7, 12, 24, 0.985), rgba(8, 15, 31, 0.94));
+            border-bottom-color: rgba(240, 180, 41, 0.22);
+            box-shadow: 0 26px 60px -38px rgba(0, 0, 0, 0.9);
+        }
+        header::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -1px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(240, 180, 41, 0.7) 16%, rgba(255, 255, 255, 0.22) 50%, rgba(240, 180, 41, 0.7) 84%, transparent);
+            pointer-events: none;
+        }
+        .logo img {
+            border-color: rgba(240, 180, 41, 0.62);
+            background: radial-gradient(circle at 38% 28%, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.03) 60%);
+            box-shadow: 0 0 0 1px rgba(240, 180, 41, 0.18), 0 8px 24px -12px rgba(240, 180, 41, 0.6);
+            transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.3, 1), box-shadow 0.5s ease;
+        }
+        .logo:hover img {
+            transform: rotate(-7deg) scale(1.05);
+            box-shadow: 0 0 0 1px rgba(240, 180, 41, 0.5), 0 12px 30px -10px rgba(240, 180, 41, 0.7);
+        }
+        .logo h1 { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.4); }
+        nav ul li a { border-radius: 10px; }
+        nav ul li a[data-tab-link].active-nav-link,
+        nav ul li a[data-tab-link].tab-active {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.035)) !important;
+            box-shadow: inset 0 -2px 0 var(--tab-color, var(--album-gold)), 0 12px 26px -20px var(--tab-color, var(--album-gold));
+        }
+        #signin-button { background: linear-gradient(160deg, #ffe6a4, var(--album-gold) 60%, #d99a12); }
+        #signin-button:hover:not(:disabled) { background: linear-gradient(160deg, #ffefc4, #ffc94d 60%, #e0a51a); }
+
+        /* ---------- Bandeau d'actualités ---------- */
+        .actu-ticker {
+            border: 1px solid rgba(240, 180, 41, 0.24);
+            border-radius: 3px 15px 15px 3px;
+            background:
+                radial-gradient(120% 180% at 100% 0%, rgba(23, 70, 209, 0.42), transparent 55%),
+                linear-gradient(100deg, #060b17, #101d3c 58%, #17294f);
+            box-shadow: 0 24px 44px -34px rgba(3, 8, 22, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+        .actu-ticker::before { width: 5px; background: linear-gradient(180deg, var(--album-gold-light), var(--album-gold) 45%, #b5830f); }
+        .actu-ticker__badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+            border-radius: 5px;
+            background: linear-gradient(160deg, #ffe6a4, var(--album-gold) 62%, #d99a12);
+            box-shadow: 0 5px 16px -8px rgba(240, 180, 41, 0.9);
+        }
+        .actu-ticker__badge::before {
+            content: "";
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #a3230d;
+            box-shadow: 0 0 0 3px rgba(163, 35, 13, 0.18);
+            animation: albumLive 1.8s ease-in-out infinite;
+        }
+        .actu-ticker__title { color: var(--album-gold-light); letter-spacing: 0.16em; }
+        .actu-ticker__text { font-family: var(--album-serif); font-size: 0.98rem; letter-spacing: 0.01em; }
+
+        /* ---------- Héros : affiche encadrée ---------- */
+        .carousel {
+            border-radius: 30px;
+            border: 1px solid rgba(240, 180, 41, 0.28);
+            box-shadow: 0 48px 110px -58px rgba(4, 9, 22, 0.95), 0 0 0 1px rgba(240, 180, 41, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+            isolation: isolate;
+        }
+        .carousel::before {
+            content: "";
+            position: absolute;
+            inset: 13px;
+            z-index: 6;
+            border: 1px solid rgba(255, 247, 226, 0.2);
+            border-radius: 19px;
+            pointer-events: none;
+        }
+        .carousel-item::after {
+            background:
+                linear-gradient(90deg, rgba(5, 9, 20, 0.92) 0%, rgba(5, 9, 20, 0.52) 44%, rgba(5, 9, 20, 0.08) 72%, transparent 100%),
+                linear-gradient(0deg, rgba(5, 9, 20, 0.8), transparent 48%),
+                radial-gradient(120% 90% at 84% 8%, rgba(240, 180, 41, 0.13), transparent 60%);
+        }
+        .carousel-item::before {
+            content: "";
+            position: absolute;
+            right: -3%;
+            bottom: -9%;
+            width: clamp(210px, 28vw, 360px);
+            aspect-ratio: 1;
+            z-index: 2;
+            background: url("embleme-peluche.svg") center / contain no-repeat;
+            opacity: 0.10;
+            filter: brightness(1.8) saturate(0.4);
+            transform: rotate(-9deg);
+            pointer-events: none;
+        }
+        .carousel-item {
+            background: radial-gradient(120% 90% at 72% 8%, #1a2b50 0%, #0a1122 58%, #060a14 100%);
+        }
+        .carousel-caption {
+            border-left: 3px solid var(--album-gold);
+            border-radius: 2px 24px 24px 2px;
+            background: linear-gradient(105deg, rgba(6, 11, 24, 0.97), rgba(6, 11, 24, 0.9) 52%, rgba(6, 11, 24, 0.45));
+            box-shadow: 0 32px 70px -34px #000, inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        .carousel-caption::before {
+            content: "Le magazine des peluches · Édition 2026";
+            margin-bottom: 12px;
+            color: var(--album-gold-light);
+            font-family: var(--album-serif);
+            font-style: italic;
+            font-size: 0.92rem;
+            font-weight: 400;
+            letter-spacing: 0.03em;
+            text-transform: none;
+        }
+        .carousel-caption h2 {
+            max-width: 15ch;
+            font-size: clamp(1.95rem, 3.5vw, 3.2rem);
+            line-height: 0.94;
+            letter-spacing: -0.012em;
+            text-wrap: balance;
+        }
+        .carousel-caption p {
+            font-family: var(--album-serif);
+            font-style: italic;
+            font-size: clamp(1.02rem, 1.3vw, 1.24rem);
+            line-height: 1.35;
+            letter-spacing: 0.005em;
+            color: rgba(251, 246, 232, 0.84);
+        }
+        .carousel-caption .btn {
+            background: linear-gradient(160deg, #ffe6a4, var(--album-gold) 58%, #d99a12);
+            box-shadow: 0 12px 26px -16px rgba(240, 180, 41, 0.85);
+        }
+        .carousel-caption .btn::after { content: " →"; }
+        .carousel-controls {
+            gap: 5px;
+            padding: 6px;
+            border-radius: 10px;
+            background: rgba(5, 9, 20, 0.66);
+            counter-reset: albumSlide;
+        }
+        .carousel-dot {
+            display: grid;
+            place-items: center;
+            width: 30px;
+            height: 26px;
+            margin: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: rgba(255, 247, 230, 0.52);
+            font-family: 'Roboto Mono', monospace;
+            font-size: 0.62rem;
+            font-weight: 700;
+            counter-increment: albumSlide;
+            transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+        .carousel-dot::before { content: counter(albumSlide, decimal-leading-zero); }
+        .carousel-dot:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+        .carousel-dot.active {
+            width: 30px;
+            height: 26px;
+            border-radius: 6px;
+            background: linear-gradient(160deg, #ffe6a4, var(--album-gold));
+            color: #231a00;
+            transform: none;
+            box-shadow: 0 5px 14px -6px rgba(240, 180, 41, 0.9);
+        }
+        .carousel-arrow {
+            border-radius: 50%;
+            border-color: rgba(255, 247, 230, 0.2);
+            background: rgba(5, 9, 20, 0.5);
+            color: #fff6df;
+        }
+        .carousel-arrow:hover { background: var(--album-gold); color: #231a00; }
+
+        .hero-live {
+            position: absolute;
+            top: 27px;
+            left: 29px;
+            z-index: 7;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            background: rgba(5, 9, 20, 0.74);
+            color: #fff8e8;
+            font-family: 'Open Sans', sans-serif;
+            font-size: 0.58rem;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            box-shadow: 0 10px 24px -18px #000;
+        }
+        .hero-live i {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #ff4b5c;
+            box-shadow: 0 0 0 4px rgba(255, 75, 92, 0.18);
+            animation: albumLive 1.8s ease-in-out infinite;
+        }
+        .hero-seal {
+            position: absolute;
+            top: 22px;
+            right: 24px;
+            z-index: 7;
+            display: grid;
+            place-items: center;
+            width: clamp(82px, 8.6vw, 112px);
+            aspect-ratio: 1;
+            pointer-events: none;
+        }
+        .hero-seal::before {
+            content: "";
+            position: absolute;
+            inset: 14%;
+            border: 1px solid rgba(240, 180, 41, 0.42);
+            border-radius: 50%;
+            background: radial-gradient(circle at 36% 26%, rgba(255, 255, 255, 0.2), rgba(5, 9, 20, 0.86) 72%);
+            box-shadow: 0 16px 34px -18px rgba(0, 0, 0, 0.8);
+        }
+        .hero-seal__ring { position: absolute; inset: 0; width: 100%; height: 100%; color: #fff4d6; }
+        .hero-seal__ring text { font-family: 'Open Sans', sans-serif; font-size: 7.2px; font-weight: 700; letter-spacing: 1.45px; fill: currentColor; }
+        .hero-seal img { position: relative; z-index: 2; width: 44%; height: 44%; border-radius: 50%; box-shadow: 0 0 0 1px rgba(240, 180, 41, 0.55); }
+        @keyframes albumLive { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.82); } }
+
+        /* ---------- Sections : feuillets ---------- */
+        .tab-content { padding-top: 34px; }
+        .section {
+            position: relative;
+            isolation: isolate;
+            border-radius: 26px;
+            border-color: var(--album-line);
+            background-color: var(--ui-surface);
+            background-image:
+                radial-gradient(560px circle at var(--mx, 92%) var(--my, -8%), rgba(240, 180, 41, 0.10), transparent 62%),
+                linear-gradient(180deg, rgba(255, 253, 248, 0.98), rgba(249, 244, 233, 0.96));
+            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 34px 74px -56px rgba(7, 12, 24, 0.6);
+        }
+        .section:not(.action-buttons)::before {
+            content: "";
+            position: absolute;
+            inset: 9px;
+            z-index: -1;
+            border: 1px solid rgba(7, 12, 24, 0.06);
+            border-radius: 19px;
+            pointer-events: none;
+        }
+        .section:not(.action-buttons)::after {
+            content: "";
+            position: absolute;
+            top: 17px;
+            right: 17px;
+            width: 22px;
+            height: 22px;
+            z-index: -1;
+            border-top: 1px solid rgba(240, 180, 41, 0.55);
+            border-right: 1px solid rgba(240, 180, 41, 0.55);
+            border-radius: 0 8px 0 0;
+            pointer-events: none;
+        }
+        .section-header { position: relative; border-bottom-color: var(--album-line); }
+        .section-header::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -1px;
+            width: 104px;
+            height: 2px;
+            border-radius: 2px;
+            background: linear-gradient(90deg, var(--album-comp), rgba(240, 180, 41, 0.25));
+            pointer-events: none;
+        }
+        .section > .section-header .section-title::before {
+            background: linear-gradient(180deg, var(--album-comp) 0%, var(--album-gold) 100%);
+            box-shadow: 0 0 18px -6px var(--album-comp);
+        }
+        .section > .section-header .section-title { letter-spacing: 0.02em; }
+
+        .section.action-buttons:not(:has(.league-music-btn)) {
+            border-color: rgba(7, 12, 24, 0.12);
+            background: linear-gradient(180deg, rgba(255, 253, 248, 0.92), rgba(248, 243, 232, 0.9));
+            box-shadow: 0 26px 50px -46px rgba(7, 12, 24, 0.55);
+        }
+        .league-music-btn {
+            border-color: rgba(240, 180, 41, 0.34);
+            background: linear-gradient(160deg, #0a1122, #121f3d);
+            color: #ffe9b0;
+            box-shadow: 0 16px 30px -22px #000, inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        .league-music-btn:hover { background: linear-gradient(160deg, #ffe6a4, var(--album-gold)); color: #241b00; }
+        .sauvegarde-json-btn { background-image: linear-gradient(160deg, #ffe6a4, var(--album-gold) 60%, #d99a12); }
+        .btn:hover:not(:disabled) { transform: translateY(-1px); }
+
+        /* ---------- Tableaux ---------- */
+        .table-container { border-radius: 15px; }
+        .tab-content .standings-table thead th,
+        .tab-content .classement-table thead th {
+            background: linear-gradient(180deg, #0a1223, #070d1a) !important;
+            border-bottom-color: var(--album-gold) !important;
+            letter-spacing: 0.12em;
+        }
+        .tab-content .standings-table tbody td { border-bottom-color: rgba(7, 12, 24, 0.085); }
+        .tab-content .standings-table tbody tr:hover td { background: #fff7e2; }
+        .tab-content .standings-table tbody tr:nth-child(-n+3) td:first-child { box-shadow: inset 3px 0 0 var(--album-gold); }
+        .tab-content .standings-table tbody tr:nth-child(2) td:first-child { box-shadow: inset 3px 0 0 #b9c2d0; }
+        .tab-content .standings-table tbody tr:nth-child(3) td:first-child { box-shadow: inset 3px 0 0 #c98a52; }
+        .tab-content .fixtures-table thead th { border-radius: 0; }
+        .tab-content .fixtures-table thead th:first-child { border-radius: 10px 0 0 0; }
+        .tab-content .fixtures-table thead th:last-child { border-radius: 0 10px 0 0; }
+        .tab-content .fixtures-table tbody tr td[colspan],
+        .tab-content .standings-table tbody tr td[colspan] {
+            background: linear-gradient(180deg, rgba(255, 253, 248, 0.96), rgba(247, 241, 227, 0.9)) !important;
+            color: var(--album-muted) !important;
+            text-align: center;
+            font-family: 'Open Sans', sans-serif;
+            font-size: 0.86rem;
+            font-weight: 600;
+            border-radius: 12px !important;
+            box-shadow: inset 0 0 0 1px rgba(7, 12, 24, 0.08), inset 3px 0 0 var(--album-gold) !important;
+        }
+        .tab-content .fixtures-table tbody tr td[colspan]::before,
+        .tab-content .standings-table tbody tr td[colspan]::before {
+            content: "✦";
+            margin-right: 9px;
+            color: var(--album-gold-deep);
+        }
+
+        /* ---------- Cartes ---------- */
+        .team-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 22px;
+            border-color: rgba(7, 12, 24, 0.14);
+            background: linear-gradient(180deg, #fffdf8, #faf5e9);
+            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 26px 54px -46px rgba(7, 12, 24, 0.55);
+            transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.3, 1), box-shadow 0.45s ease, border-color 0.45s ease;
+        }
+        .team-card:hover {
+            transform: translateY(-7px);
+            border-color: rgba(240, 180, 41, 0.55);
+            box-shadow: 0 38px 70px -46px rgba(7, 12, 24, 0.65);
+        }
+        .team-card__shot:not(.has-photo) {
+            background:
+                radial-gradient(circle at 50% 128%, rgba(240, 180, 41, 0.22), transparent 56%),
+                repeating-radial-gradient(circle at 50% 132%, rgba(255, 255, 255, 0.055) 0 2px, transparent 2px 10px),
+                linear-gradient(180deg, #1a2b4f, #080d1a 78%);
+        }
+        .team-card .team-card__crest {
+            transition: transform 0.45s ease;
+            box-shadow: 0 0 0 1px rgba(240, 180, 41, 0.35), 0 12px 26px rgba(0, 0, 0, 0.4);
+        }
+        .team-card:hover .team-card__crest { transform: scale(1.04) rotate(-3deg); }
+        .team-card__body h4::after {
+            content: "";
+            display: block;
+            width: 26px;
+            height: 2px;
+            margin: 8px auto 0;
+            border-radius: 2px;
+            background: linear-gradient(90deg, var(--album-gold), transparent);
+        }
+
+        .chart-card {
+            border-color: rgba(7, 12, 24, 0.12);
+            border-radius: 18px;
+            background: linear-gradient(180deg, #fffdf8, #f7f1e3);
+            box-shadow: inset 0 1px 0 #fff, 0 26px 50px -48px rgba(7, 12, 24, 0.5);
+        }
+        .chart-card__title { letter-spacing: 0.08em; }
+        .record-card {
+            border-radius: 14px;
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+        .record-card:hover { box-shadow: 0 20px 38px -30px rgba(0, 0, 0, 0.7); }
+        .podium-club { border-radius: 16px 16px 0 0; }
+        .podium-club.podium-1 {
+            box-shadow: 0 0 0 1px rgba(255, 215, 0, 0.35), 0 0 40px rgba(240, 180, 41, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        }
+
+        /* ---------- Panthéon et classement (vues sombres) ---------- */
+        .classement-content .section,
+        .palmares-content .section {
+            border-color: rgba(240, 180, 41, 0.16);
+            background-image:
+                radial-gradient(900px 500px at 50% -18%, rgba(240, 180, 41, 0.13), transparent 62%),
+                linear-gradient(145deg, #0e1526 0%, #1a2130 100%);
+            box-shadow: 0 40px 90px -60px #000, inset 0 0 0 1px rgba(240, 180, 41, 0.06);
+        }
+        .classement-content .section:not(.action-buttons)::before,
+        .palmares-content .section:not(.action-buttons)::before { border-color: rgba(240, 180, 41, 0.14); }
+        .classement-content .section:not(.action-buttons)::after,
+        .palmares-content .section:not(.action-buttons)::after { border-color: rgba(240, 180, 41, 0.7); }
+
+        /* ---------- Logos indisponibles ---------- */
+        img.is-logo-fallback {
+            object-fit: contain;
+            padding: 4px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 38%, rgba(240, 180, 41, 0.22), rgba(7, 12, 24, 0.05));
+        }
+        img.is-logo-fallback.is-logo-monogram {
+            padding: 0;
+            background: none;
+        }
+        .carousel-dot:focus-visible,
+        .carousel-arrow:focus-visible {
+            outline: 2px solid var(--album-gold);
+            outline-offset: 3px;
+        }
+
+        /* ---------- Pied de page ---------- */
+        footer {
+            margin-top: 0;
+            padding: 74px 0 30px;
+            border-top-color: rgba(240, 180, 41, 0.35);
+            background:
+                radial-gradient(900px 420px at 50% 0%, rgba(240, 180, 41, 0.10), transparent 64%),
+                linear-gradient(180deg, #080d1a 0%, #050912 100%);
+        }
+        footer .footer-container { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        footer .footer-container::before {
+            content: "L'album officiel du championnat — saison 2026";
+            grid-column: 1 / -1;
+            width: 100%;
+            padding: 0 0 20px;
+            margin-bottom: 2px;
+            border-bottom: 1px solid rgba(240, 180, 41, 0.16);
+            color: rgba(255, 247, 230, 0.62);
+            font-family: var(--album-serif);
+            font-style: italic;
+            font-size: 1.06rem;
+            letter-spacing: 0.02em;
+        }
+        footer::before {
+            color: rgba(240, 180, 41, 0.07);
+            -webkit-text-stroke: 1px rgba(240, 180, 41, 0.18);
+            text-shadow: none;
+        }
+        .footer-section h3::before {
+            content: "";
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            margin-right: 8px;
+            border-radius: 50%;
+            background: var(--album-gold);
+            box-shadow: 0 0 0 4px rgba(240, 180, 41, 0.12);
+            vertical-align: 1px;
+        }
+        .footer-section ul li a:hover { color: var(--album-gold-light); }
+        .copyright { border-top-color: rgba(240, 180, 41, 0.16); color: rgba(251, 249, 243, 0.52); }
+
+        /* ---------- Affiche de clôture ---------- */
+        .backcover {
+            position: relative;
+            margin-top: 46px;
+            padding: clamp(30px, 4.4vw, 64px) 0 clamp(34px, 4vw, 58px);
+            border-top: 1px solid rgba(7, 12, 24, 0.12);
+            background:
+                radial-gradient(900px 420px at 8% 20%, rgba(240, 180, 41, 0.14), transparent 64%),
+                linear-gradient(180deg, rgba(255, 253, 248, 0.62), rgba(244, 240, 229, 0));
+        }
+        .backcover__grid {
+            display: grid;
+            grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+            gap: clamp(26px, 4.4vw, 68px);
+            align-items: center;
+        }
+        .backcover__kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 16px;
+            color: var(--album-gold-deep);
+            font-family: 'Open Sans', sans-serif;
+            font-size: 0.62rem;
+            font-weight: 800;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+        .backcover__kicker::before { content: ""; width: 30px; height: 1px; background: currentColor; }
+        .backcover__title {
+            margin: 0;
+            color: var(--album-ink);
+            font-family: 'Oswald', sans-serif;
+            font-size: clamp(2.4rem, 5vw, 4.4rem);
+            font-weight: 700;
+            line-height: 0.92;
+            letter-spacing: -0.012em;
+            text-transform: uppercase;
+        }
+        .backcover__title em {
+            display: inline-block;
+            color: #8a5a08;
+            font-family: var(--album-serif);
+            font-style: italic;
+            font-size: 1.08em;
+            font-weight: 400;
+            letter-spacing: -0.02em;
+            text-transform: none;
+        }
+        .backcover__lede {
+            max-width: 44ch;
+            margin: 18px 0 0;
+            color: #4b5366;
+            font-family: var(--album-serif);
+            font-size: clamp(1.08rem, 1.45vw, 1.32rem);
+            line-height: 1.5;
+        }
+        .backcover__tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 22px 0 0;
+            padding: 0;
+            list-style: none;
+        }
+        .backcover__tags li {
+            padding: 6px 9px;
+            border: 1px solid rgba(7, 12, 24, 0.18);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.42);
+            color: #2b3447;
+            font-size: 0.58rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+        .backcover__signature { display: flex; align-items: center; gap: 14px; margin-top: 30px; }
+        .backcover__seal { width: 86px; height: 86px; flex: none; color: #8a5a08; }
+        .backcover__seal-text { font-family: 'Open Sans', sans-serif; font-size: 7px; font-weight: 700; letter-spacing: 1.05px; fill: currentColor; }
+        .backcover__signature-text {
+            color: var(--album-muted);
+            font-size: 0.6rem;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            line-height: 1.5;
+            text-transform: uppercase;
+        }
+        .backcover__signature-text b { display: block; color: var(--album-ink); font-family: 'Oswald', sans-serif; font-size: 1.1rem; letter-spacing: 0.08em; }
+        .backcover__poster {
+            position: relative;
+            margin: 0;
+            transform: rotate(-1.2deg);
+            transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.3, 1);
+        }
+        .backcover__poster:hover { transform: rotate(0deg) translateY(-4px); }
+        .backcover__poster::before {
+            content: "";
+            position: absolute;
+            inset: -11px -11px 30px;
+            z-index: -1;
+            border: 1px solid rgba(7, 12, 24, 0.12);
+            border-radius: 4px;
+            background: #fffdf8;
+            box-shadow: 0 40px 80px -52px rgba(7, 12, 24, 0.7);
+        }
+        .backcover__poster::after {
+            content: "";
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            width: 112px;
+            height: 26px;
+            transform: translateX(-50%) rotate(-2deg);
+            border: 1px solid rgba(7, 12, 24, 0.06);
+            background: rgba(255, 250, 235, 0.62);
+            box-shadow: 0 2px 6px rgba(7, 12, 24, 0.08);
+            backdrop-filter: blur(2px);
+        }
+        .backcover__poster img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 3px;
+            filter: saturate(1.02) contrast(1.02);
+            box-shadow: 0 40px 80px -46px rgba(7, 12, 24, 0.7);
+        }
+        .backcover__poster figcaption {
+            display: flex;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 12px 2px 0;
+            color: var(--album-muted);
+            font-family: 'Roboto Mono', monospace;
+            font-size: 0.56rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        /* ---------- Mouvement ---------- */
+        html.ui-motion .reveal {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.9s cubic-bezier(0.2, 0.65, 0.3, 1), transform 0.9s cubic-bezier(0.2, 0.65, 0.3, 1);
+            transition-delay: calc(var(--reveal-i, 0) * 45ms);
+        }
+        html.ui-motion .reveal.is-in { opacity: 1; transform: none; }
+
+        @media (max-width: 960px) {
+            footer .footer-container { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .backcover__grid { grid-template-columns: 1fr; gap: 34px; }
+            .backcover__copy { max-width: 640px; }
+            .backcover__poster { width: 100%; max-width: 680px; margin: 0 auto; transform: none; }
+            .backcover__poster:hover { transform: translateY(-3px); }
+        }
+
+        @media (max-width: 768px) {
+            .hero-seal { width: 76px; top: 18px; right: 18px; }
+            .hero-live { top: 20px; left: 20px; padding: 6px 10px; font-size: 0.52rem; letter-spacing: 0.14em; }
+            .carousel::before { inset: 9px; border-radius: 14px; }
+            .section:not(.action-buttons)::before { inset: 7px; border-radius: 16px; }
+            .section:not(.action-buttons)::after { top: 13px; right: 13px; width: 17px; height: 17px; }
+            .backcover { margin-top: 30px; }
+            .backcover__poster::before { inset: -7px -7px 24px; }
+            .backcover__signature { margin-top: 22px; }
+            .actu-ticker__text { font-size: 0.86rem; }
+        }
+
+        @media (max-width: 520px) {
+            footer .footer-container { grid-template-columns: 1fr; }
+            .hero-seal { display: none; }
+            .hero-live { font-size: 0.48rem; letter-spacing: 0.12em; }
+            .carousel-caption::before { font-size: 0.8rem; }
+            .backcover { padding-top: 24px; }
+            .backcover__title { font-size: clamp(2.15rem, 10.5vw, 3rem); }
+            .backcover__tags { margin-top: 16px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .hero-seal__ring,
+            .hero-live i,
+            .actu-ticker__badge::before { animation: none !important; }
+            html.ui-motion .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+            .section { transition: none !important; }
+        }
+
+        @media print {
+            .page-progress, .backcover, .hero-seal, .hero-live, body::after { display: none !important; }
+        }
+    </style>
 </head>
 
 <body>
+    <div class="page-progress" aria-hidden="true"><i></i></div>
     <!-- ===== Sprite : trophées réels (LDC = coupe aux grandes oreilles 73,5 cm ; CDF = coupe Charles-Simon 3,2 kg) ===== -->
     <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
         <defs>
@@ -8431,6 +9150,43 @@
         </div>
     </div>
 
+    <!-- AFFICHE DE CLÔTURE -->
+    <section class="backcover" aria-labelledby="backcover-title">
+        <div class="container backcover__grid">
+            <div class="backcover__copy">
+                <p class="backcover__kicker">Le grand format · Édition 2026</p>
+                <h2 class="backcover__title" id="backcover-title">Le championnat<br><em>des peluches</em></h2>
+                <p class="backcover__lede">Trois ligues, deux coupes, un Panthéon. Chaque but, chaque arrêt et chaque titre de la saison sont consignés dans cet album.</p>
+                <ul class="backcover__tags" aria-label="Compétitions du championnat">
+                    <li>Ligue 1</li>
+                    <li>Ligue 2</li>
+                    <li>Ligue 3</li>
+                    <li>Ligue des Champions</li>
+                    <li>Coupe de France</li>
+                    <li>Barrages</li>
+                </ul>
+                <div class="backcover__signature">
+                    <svg class="backcover__seal" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+                        <defs>
+                            <path id="cover-seal-path" d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0"/>
+                        </defs>
+                        <circle cx="60" cy="60" r="57.5" fill="none" stroke="currentColor" stroke-width="1"/>
+                        <circle cx="60" cy="60" r="33" fill="none" stroke="currentColor" stroke-width=".6" stroke-dasharray="1.4 3"/>
+                        <text class="backcover__seal-text"><textPath href="#cover-seal-path" startOffset="0">CHAMPIONNAT DES PELUCHES · ÉDITION 2026 · </textPath></text>
+                        <image href="embleme-peluche.svg" x="42" y="42" width="36" height="36"/>
+                    </svg>
+                    <span class="backcover__signature-text">Peluches Élite<br><b>Album 2026</b></span>
+                </div>
+            </div>
+            <figure class="backcover__poster">
+                <img src="illustrations/affiche-2026.webp"
+                    srcset="illustrations/affiche-2026-800.webp 800w, illustrations/affiche-2026.webp 1392w"
+                    sizes="(max-width: 960px) 92vw, 640px" width="1392" height="752" loading="lazy" decoding="async"
+                    alt="Illustration officielle : un ours en peluche soulève le trophée devant un stade comble">
+                <figcaption><span>Affiche officielle</span><span>Saison 2026</span></figcaption>
+            </figure>
+        </div>
+    </section>
 
     <footer>
         <div class="container footer-container">
@@ -10182,7 +10938,7 @@
                 renderStandingsChart(leagueId);
             } else {
                 if (fixturesBody) fixturesBody.innerHTML = '<tr><td colspan="4">Sélectionnez ou créez une saison.</td></tr>';
-                if (standingsBody) standingsBody.innerHTML = '<tr><td colspan="7">Sélectionnez ou créez une saison.</td></tr>';
+                if (standingsBody) standingsBody.innerHTML = '<tr><td colspan="8">Sélectionnez ou créez une saison.</td></tr>';
                 const matchday = document.getElementById(`${leagueId}-matchday-entry`);
                 if (matchday) matchday.innerHTML = '';
                 const chart = document.getElementById(`${leagueId}-standings-chart`);
@@ -14162,7 +14918,7 @@
                     <td class="rank-cell${rankClass}">${rank}${rankMedal}</td>
                     <td class="team-info text-left"><img src="${getClubLogo(displayRowName)}" alt="${displayRowName}" class="team-logo"><span>${displayRowName}</span></td>
                     ${countsHTML}
-                    <td class="classement-total">${row.total}</td>
+                    <td class="classement-total"><span>${row.total}</span></td>
                 `;
                 tableBody.appendChild(tr);
             });
@@ -14281,6 +15037,22 @@
             });
         });
 
+        // Le logo est hors du <nav> : il ramène toujours à l'accueil Ligue 1.
+        const brandHome = document.querySelector('header .logo[data-tab-link]');
+        if (brandHome) {
+            brandHome.addEventListener('click', (event) => {
+                event.preventDefault();
+                initAudioContext();
+                setActiveTab(brandHome.dataset.tabLink || 'ligue1');
+                const reduceScroll = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                window.scrollTo({ top: 0, behavior: reduceScroll ? 'auto' : 'smooth' });
+                if (window.innerWidth <= 768 && nav.classList.contains('active')) {
+                    nav.classList.remove('active');
+                    hamburger.querySelector('i').className = 'fas fa-bars';
+                }
+            });
+        }
+
         // ==================== AUDIO ====================
         function playLeagueMusic(leagueId) {
             initAudioContext();
@@ -14353,12 +15125,29 @@
             const slideCount = items.length;
             let interval = null;
 
-            function updateCarousel() { items.forEach((item, idx) => item.classList.toggle('active', idx === currentSlide)); if (dots.length > 0) dots.forEach((dot, index) => dot.classList.toggle('active', index === currentSlide)); }
+            function updateCarousel() { items.forEach((item, idx) => item.classList.toggle('active', idx === currentSlide)); if (dots.length > 0) dots.forEach((dot, index) => { dot.classList.toggle('active', index === currentSlide); dot.setAttribute('aria-current', index === currentSlide ? 'true' : 'false'); }); }
             function startAutoSlide() { stopAutoSlide(); if (carousel.closest('.tab-content.active') && slideCount > 1) interval = setInterval(() => { currentSlide = (currentSlide + 1) % slideCount; updateCarousel(); }, 5000); }
             function stopAutoSlide() { if (interval) clearInterval(interval); interval = null; }
             function resetAutoSlide() { stopAutoSlide(); startAutoSlide(); }
 
-            if (dots.length > 0) dots.forEach((dot, index) => dot.addEventListener('click', () => { currentSlide = index; updateCarousel(); resetAutoSlide(); }));
+            if (dots.length > 0) dots.forEach((dot, index) => {
+                dot.setAttribute('role', 'button');
+                dot.setAttribute('tabindex', '0');
+                dot.setAttribute('aria-label', `Aller à la diapositive ${index + 1}`);
+                const goToSlide = () => { currentSlide = index; updateCarousel(); resetAutoSlide(); };
+                dot.addEventListener('click', goToSlide);
+                dot.addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); goToSlide(); }
+                });
+            });
+            [[prevBtn, 'Diapositive précédente'], [nextBtn, 'Diapositive suivante']].forEach(([button, label]) => {
+                button.setAttribute('role', 'button');
+                button.setAttribute('tabindex', '0');
+                button.setAttribute('aria-label', label);
+                button.addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); button.click(); }
+                });
+            });
             prevBtn.addEventListener('click', () => { currentSlide = (currentSlide - 1 + slideCount) % slideCount; updateCarousel(); resetAutoSlide(); });
             nextBtn.addEventListener('click', () => { currentSlide = (currentSlide + 1) % slideCount; updateCarousel(); resetAutoSlide(); });
             carousel.addEventListener('mouseenter', stopAutoSlide);
@@ -16074,6 +16863,154 @@
         initActuTickers();
 
 
+    </script>
+
+    <script>
+        /* =================================================================
+           PELUCHE ÉLITE — HABILLAGE 2026
+           Sceau, pastille de saison, révélation au défilement, projecteur.
+           Aucune dépendance aux données : le site fonctionne sans ce bloc.
+           ================================================================= */
+        (() => {
+            'use strict';
+            const doc = document.documentElement;
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+            /* Progression de lecture */
+            const progress = document.querySelector('.page-progress > i');
+            if (progress) {
+                let frame = 0;
+                const paint = () => {
+                    frame = 0;
+                    const max = doc.scrollHeight - window.innerHeight;
+                    const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+                    progress.style.transform = `scaleX(${ratio.toFixed(4)})`;
+                };
+                const requestPaint = () => { if (!frame) frame = window.requestAnimationFrame(paint); };
+                window.addEventListener('scroll', requestPaint, { passive: true });
+                window.addEventListener('resize', requestPaint, { passive: true });
+                paint();
+            }
+
+            /* Filet de sécurité : logos absents ou indisponibles */
+            const monogramLogo = (label) => {
+                const initials = (label.match(/[A-Za-zÀ-ÖØ-öø-ÿ]+/g) || [])
+                    .slice(0, 3).map((word) => word[0]).join('').toUpperCase() || 'PE';
+                const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+                    + '<circle cx="50" cy="50" r="48" fill="#0d1730" stroke="#f0b429" stroke-width="3"/>'
+                    + '<circle cx="50" cy="50" r="39" fill="none" stroke="#f0b429" stroke-opacity=".35" stroke-width=".8" stroke-dasharray="1.5 3"/>'
+                    + '<text x="50" y="59" text-anchor="middle" font-family="Oswald, Arial, sans-serif" font-size="' + (initials.length > 2 ? 27 : 33) + '" font-weight="700" fill="#ffe7ab" letter-spacing="1">' + initials + '</text></svg>';
+                return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+            };
+            document.addEventListener('error', (event) => {
+                const image = event.target;
+                if (!(image instanceof HTMLImageElement) || image.dataset.logoFallback === '1') return;
+                image.dataset.logoFallback = '1';
+                const label = (image.alt || '').trim();
+                const isClubLogo = image.classList.contains('team-logo') || image.classList.contains('logo-preview');
+                image.classList.add('is-logo-fallback');
+                if (isClubLogo && label) {
+                    image.classList.add('is-logo-monogram');
+                    image.src = monogramLogo(label);
+                } else {
+                    image.src = 'embleme-peluche.svg';
+                }
+            }, true);
+
+            /* Préchargement discret des visuels du carrousel */
+            const warmCarouselImages = () => {
+                document.querySelectorAll('.tab-content.active .carousel img').forEach((image) => {
+                    if (!image.getAttribute('src')) return;
+                    const warm = new Image();
+                    warm.decoding = 'async';
+                    warm.src = image.getAttribute('src');
+                });
+            };
+            if ('requestIdleCallback' in window) {
+                window.requestIdleCallback(warmCarouselImages, { timeout: 2600 });
+            } else {
+                window.setTimeout(warmCarouselImages, 1200);
+            }
+            const warmAfterNavigation = (event) => {
+                const link = event.target.closest ? event.target.closest('[data-tab-link]') : null;
+                if (!link) return;
+                window.setTimeout(warmCarouselImages, 180);
+            };
+            document.addEventListener('click', warmAfterNavigation, true);
+            document.addEventListener('keydown', (event) => {
+                if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+                warmAfterNavigation(event);
+            }, true);
+
+            /* Sceau et pastille de saison sur les héros */
+            document.querySelectorAll('.carousel').forEach((carousel, index) => {
+                if (carousel.querySelector('.hero-seal')) return;
+                const live = document.createElement('span');
+                live.className = 'hero-live';
+                live.setAttribute('aria-hidden', 'true');
+                live.innerHTML = '<i></i> Saison 2026';
+                const seal = document.createElement('div');
+                seal.className = 'hero-seal';
+                seal.setAttribute('aria-hidden', 'true');
+                seal.innerHTML = '<svg class="hero-seal__ring" viewBox="0 0 120 120" aria-hidden="true" focusable="false">'
+                    + '<defs><path id="hero-seal-path-' + index + '" d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0"/></defs>'
+                    + '<text><textPath href="#hero-seal-path-' + index + '" startOffset="0">CHAMPIONNAT DES PELUCHES · ÉDITION 2026 · </textPath></text>'
+                    + '</svg><img src="embleme-peluche.svg" alt="" width="48" height="48" loading="lazy" decoding="async">';
+                carousel.append(live, seal);
+            });
+
+            /* Révélation douce des blocs au défilement */
+            const revealables = Array.from(document.querySelectorAll(
+                '.tab-content .carousel, .tab-content .banner-coupe, .tab-content .joueurs-hero, .backcover'
+            ));
+            if (!reduceMotion && 'IntersectionObserver' in window && revealables.length) {
+                doc.classList.add('ui-motion');
+                revealables.forEach((element, index) => {
+                    element.classList.add('reveal');
+                    element.style.setProperty('--reveal-i', String(index % 6));
+                });
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (!entry.isIntersecting) return;
+                        entry.target.classList.add('is-in');
+                        observer.unobserve(entry.target);
+                    });
+                }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+                revealables.forEach((element) => observer.observe(element));
+                window.setTimeout(() => {
+                    revealables.forEach((element) => {
+                        const rect = element.getBoundingClientRect();
+                        if (rect.top < window.innerHeight && rect.bottom > 0) element.classList.add('is-in');
+                    });
+                }, 1400);
+            }
+
+            /* Projecteur doré sur les feuillets et les cartes */
+            if (canHover && !reduceMotion) {
+                let spotFrame = 0;
+                let spotTarget = null;
+                let spotX = 0;
+                let spotY = 0;
+                const paintSpot = () => {
+                    spotFrame = 0;
+                    if (!spotTarget) return;
+                    spotTarget.style.setProperty('--mx', spotX.toFixed(1) + 'px');
+                    spotTarget.style.setProperty('--my', spotY.toFixed(1) + 'px');
+                };
+                document.addEventListener('pointermove', (event) => {
+                    const target = event.target.closest
+                        ? event.target.closest('.section:not(.action-buttons), .team-card, .record-card, .podium-club')
+                        : null;
+                    if (!target) return;
+                    const rect = target.getBoundingClientRect();
+                    spotTarget = target;
+                    spotX = event.clientX - rect.left;
+                    spotY = event.clientY - rect.top;
+                    if (!spotFrame) spotFrame = window.requestAnimationFrame(paintSpot);
+                }, { passive: true });
+            }
+        })();
     </script>
 </body>
 

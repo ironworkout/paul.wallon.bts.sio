@@ -8903,7 +8903,7 @@
                     <h3><i class="fas fa-trophy"></i> Barrage LDC - 2e L2 vs 5e L1</h3>
                     <div class="barrage-teams">
                         <div class="barrage-team" id="barrage-team2-l2">
-                            <img src="default_logo.png" loading="lazy" decoding="async" alt="2e L2">
+                            <img src="embleme-peluche.svg" loading="lazy" decoding="async" alt="2e L2">
                             <span>2e L2</span>
                         </div>
                         <div class="barrage-score-section">
@@ -8925,7 +8925,7 @@
                             </div>
                         </div>
                         <div class="barrage-team" id="barrage-team5-l1">
-                            <img src="default_logo.png" loading="lazy" decoding="async" alt="5e L1">
+                            <img src="embleme-peluche.svg" loading="lazy" decoding="async" alt="5e L1">
                             <span>5e L1</span>
                         </div>
                     </div>
@@ -9389,6 +9389,11 @@
         const GOOGLE_CLIENT_ID = "731283926358-viam3ulpgna14flfdeb9m92l8s620hoi.apps.googleusercontent.com";
         const GOOGLE_DRIVE_SCOPES = 'https://www.googleapis.com/auth/drive.file';
         const BASE_URL = "https://ironworkout.github.io/paul.wallon.bts.sio/";
+        // Seul logo de secours du site : un fichier réellement versionné dans le dépôt.
+        const FALLBACK_LOGO = 'embleme-peluche.svg';
+        // Anciens noms de logos qui n'ont plus de fichier dans le dépôt (sauvegardes Drive) :
+        // ils sont traités comme « pas d'écusson » au lieu de provoquer un 404.
+        const LEGACY_MISSING_LOGOS = ['default_logo.png', 'pu.png', 'fcd.png', 'ofc.png', 'nsc.png'];
         // Journal Drive : silencieux par défaut, passer à true pour diagnostiquer.
         const DRIVE_DEBUG = false;
         function driveLog(...args) { if (DRIVE_DEBUG) console.log(...args); }
@@ -9624,10 +9629,6 @@
             { filename: 'usla.png', name: 'USL Abeille (usla.png)' },
             { filename: 'clermandala.png', name: 'Clermandala 63 (clermandala.png)' },
             { filename: 'fcp.png', name: 'FC Poussins (fcp.png)' },
-            { filename: 'pu.png', name: 'Peluches United (pu.png)' },
-            { filename: 'fcd.png', name: 'FC Doudou (fcd.png)' },
-            { filename: 'ofc.png', name: 'Oursons FC (ofc.png)' },
-            { filename: 'nsc.png', name: 'Nounours SC (nsc.png)' },
             { filename: 'rabbit-goalkeeper.webp', name: 'Lapin Gardien (rabbit-goalkeeper.webp)' },
             { filename: 'teddy-crowd.webp', name: 'Supporters Ours (teddy-crowd.webp)' },
             { filename: 'teddy-shooting.png', name: 'Tir Ours (teddy-shooting.png)' },
@@ -9637,7 +9638,7 @@
             { filename: 'valenciennes-supporters.webp', name: 'Supporters VAFC (valenciennes-supporters.webp)' },
             { filename: 'l2.png', name: 'Logo Ligue 2 (l2.png)' },
             { filename: 'OIP.png', name: 'OIP (OIP.png)' },
-            { filename: 'default_logo.png', name: 'Logo par défaut (default_logo.png)' }
+            { filename: FALLBACK_LOGO, name: 'Emblème du Championnat (embleme-peluche.svg)' }
         ];
 
         // ---- Gestion des logos retires des listes deroulantes (persiste en localStorage) ----
@@ -9726,7 +9727,7 @@
                     const preview = document.getElementById(previewId);
                     if (preview) {
                         if (val) {
-                            preview.src = val.startsWith('data:') ? val : `${BASE_URL}${val}`;
+                            preview.src = resolveLogoUrl(val);
                             preview.style.display = 'block';
                         }
                     }
@@ -9761,11 +9762,13 @@
                 teamsGridId: 'l2-teams-grid', fixtureBodyId: 'l2-fixtures-body', standingsBodyId: 'l2-standings-body'
             },
             'l3': {
+                // Ces clubs n'ont pas de fichier d'écusson : le rendu affiche leur
+                // monogramme (initiales dorées) au lieu d'un chemin d'image absent.
                 clubs: {
-                    "Peluches United": { "logo": "pu.png", "description": "L'Union Faite Force." },
-                    "FC Doudou": { "logo": "fcd.png", "description": "La Douceur du Jeu." },
-                    "Oursons FC": { "logo": "ofc.png", "description": "La Puissance Douce." },
-                    "Nounours SC": { "logo": "nsc.png", "description": "Câlins et Victoires." }
+                    "Peluches United": { "description": "L'Union Faite Force." },
+                    "FC Doudou": { "description": "La Douceur du Jeu." },
+                    "Oursons FC": { "description": "La Puissance Douce." },
+                    "Nounours SC": { "description": "Câlins et Victoires." }
                 },
                 fileId: null, filename: 'peluches_l3_data.json',
                 teamsGridId: 'l3-teams-grid'
@@ -10465,8 +10468,8 @@
         // (season.logos, clé = nom stocké OU nom affiché), sinon logo global du club.
         function resolveSeasonLogo(seasonLogos, storedName, displayName) {
             if (seasonLogos) {
-                if (seasonLogos[storedName]) return resolveLogoUrl(seasonLogos[storedName]);
-                if (seasonLogos[displayName]) return resolveLogoUrl(seasonLogos[displayName]);
+                if (seasonLogos[storedName]) return resolveLogoUrl(seasonLogos[storedName], displayName);
+                if (seasonLogos[displayName]) return resolveLogoUrl(seasonLogos[displayName], displayName);
             }
             return getClubLogo(displayName);
         }
@@ -10597,9 +10600,7 @@
             'patapouf.png': 'tifo-patapouf',
             'tours.png': 'foule-tours',
             'clermandala.png': 'foule-clermandala',
-            'fcp.png': 'tifo-poussins',
-            'fcd.png': 'tifo-doudou',
-            'ofc.png': 'stade-oursons'
+            'fcp.png': 'tifo-poussins'
         };
         const CLUB_TRIBUNE_NAME_ALIASES = {
             'Peluche SG': 'tifo-psg',
@@ -10642,8 +10643,7 @@
             Object.entries(teamsData).forEach(([teamName, teamData]) => {
                 if (teamName === "BYE") return;
                 const teamCard = document.createElement('div');
-                const logoFilename = teamData?.logo || 'default_logo.png';
-                const logoSrc = (logoFilename.startsWith('data:') || logoFilename.startsWith('http')) ? logoFilename : `${BASE_URL}${logoFilename}`;
+                const logoSrc = resolveLogoUrl(teamData?.logo, teamName);
                 const tribune = getClubTribune(teamName);
                 teamCard.className = tribune ? 'team-card has-photo' : 'team-card';
                 const shotHtml = tribune
@@ -11281,8 +11281,8 @@
                 html += '<h4 style="text-align:center; color: var(--neon-red); margin-bottom: 15px;">🔻 Descendent en L2</h4>';
                 html += '<div class="promotion-row">';
                 relagués.forEach(team => {
-                    const logo = league.teams[team]?.logo || 'default_logo.png';
-                    html += `<div class="promotion-club descend"><img src="${BASE_URL}${logo}" alt="${team}"><span>${team}</span></div>`;
+                    const logoSrc = resolveLogoUrl(league.teams[team]?.logo, team);
+                    html += `<div class="promotion-club descend"><img src="${logoSrc}" alt="${team}"><span>${team}</span></div>`;
                 });
                 html += '</div>';
                 html += '<div class="promotion-arrow">⇩</div>';
@@ -11293,8 +11293,8 @@
                 html += '<h4 style="text-align:center; color: var(--neon-green); margin-bottom: 15px;">🏆 Montent en L1</h4>';
                 html += '<div class="promotion-row">';
                 promus.forEach(team => {
-                    const logo = league.teams[team]?.logo || 'default_logo.png';
-                    html += `<div class="promotion-club monte"><img src="${BASE_URL}${logo}" alt="${team}"><span>${team}</span></div>`;
+                    const logoSrc = resolveLogoUrl(league.teams[team]?.logo, team);
+                    html += `<div class="promotion-club monte"><img src="${logoSrc}" alt="${team}"><span>${team}</span></div>`;
                 });
                 html += '</div>';
                 html += '<div class="promotion-arrow">⇧</div>';
@@ -11304,8 +11304,8 @@
                 html += '<h4 style="text-align:center; color: var(--neon-red); margin: 20px 0;">🔻 Descendent en L3</h4>';
                 html += '<div class="promotion-row">';
                 relagués.forEach(team => {
-                    const logo = league.teams[team]?.logo || 'default_logo.png';
-                    html += `<div class="promotion-club descend"><img src="${BASE_URL}${logo}" alt="${team}"><span>${team}</span></div>`;
+                    const logoSrc = resolveLogoUrl(league.teams[team]?.logo, team);
+                    html += `<div class="promotion-club descend"><img src="${logoSrc}" alt="${team}"><span>${team}</span></div>`;
                 });
                 html += '</div>';
                 html += '<div class="promotion-arrow">⇩</div>';
@@ -11428,13 +11428,16 @@
 
         function rouletteLogoSrc(name) {
             const logo = (leagueDataStore.l3.clubs[name] || {}).logo;
-            if (!logo) return `${BASE_URL}default_logo.png`;
+            // Pas d'écusson : le canvas dessine les initiales du club (repli plus bas),
+            // plutôt que de répéter le même emblème sur quatre jetons.
+            if (isLegacyMissingLogo(logo)) return '';
             return (logo.startsWith('data:') || logo.startsWith('http')) ? logo : `${BASE_URL}${logo}`;
         }
 
         function preloadRouletteLogos() {
             rouletteClubs.forEach(name => {
                 const src = rouletteLogoSrc(name);
+                if (!src) return;
                 if (Object.prototype.hasOwnProperty.call(rouletteImageCache, src)) return;
                 const img = new Image();
                 img.decoding = 'async';
@@ -11720,7 +11723,7 @@
 
             const resultEl = document.getElementById('roulette-result');
             if (resultEl) {
-                const logo = rouletteLogoSrc(rouletteWinner);
+                const logo = getClubLogo(rouletteWinner);
                 const date = new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
                 resultEl.className = 'roulette-result winner';
                 resultEl.innerHTML = `
@@ -11783,7 +11786,7 @@
             const name = document.getElementById('new-l3-club-name')?.value.trim();
             if (!name) return;
             const logoSelect = document.getElementById('new-l3-club-logo');
-            const logo = (logoSelect && logoSelect.value) ? logoSelect.value : 'default_logo.png';
+            const logo = (logoSelect && logoSelect.value) ? logoSelect.value : FALLBACK_LOGO;
             const desc = document.getElementById('new-l3-club-desc')?.value.trim() || '';
             leagueDataStore.l3.clubs[name] = { logo, description: desc };
             document.getElementById('add-club-l3-modal')?.classList.remove('active');
@@ -11801,11 +11804,15 @@
             // Archive le club dans la Base des clubs (avec son logo) pour que son nom,
             // son logo et ses trophées restent visibles dans les classements et le
             // palmarès des saisons précédentes.
+            const baseLogo = baseClubsData.clubs[clubName]?.logo;
+            const archivedLogo = isLegacyMissingLogo(clubData.logo)
+                ? (isLegacyMissingLogo(baseLogo) ? FALLBACK_LOGO : baseLogo)
+                : clubData.logo;
             if (baseClubsData.clubs[clubName]) {
-                baseClubsData.clubs[clubName].logo = clubData.logo || baseClubsData.clubs[clubName].logo;
+                baseClubsData.clubs[clubName].logo = archivedLogo;
             } else {
                 baseClubsData.clubs[clubName] = {
-                    logo: clubData.logo || 'default_logo.png',
+                    logo: archivedLogo,
                     description: (clubData.description || '') + ' (retiré de la L3)'
                 };
             }
@@ -12435,17 +12442,17 @@
                             qualify: match.finalists && match.finalists.length === 2 ? `Qualifiés en finale : ${match.finalists.map(resolveCurrentClubName).join(' & ')}` : '',
                             foot: 'Le plus grand nombre de buts passe',
                             rows: [
-                                { name: dT1, logo: dT1 ? getClubLogo(dT1) : `${BASE_URL}default_logo.png`, score: match.score1, winner: f.includes(match.team1), num: 1, matchIdx: i, ready: matchReady, src: bracketSourceFor('cdf', r, i, 1) },
-                                { name: dT2, logo: dT2 ? getClubLogo(dT2) : `${BASE_URL}default_logo.png`, score: match.score2, winner: f.includes(match.team2), num: 2, matchIdx: i, ready: matchReady, src: bracketSourceFor('cdf', r, i, 2) },
-                                { name: dT3, logo: dT3 ? getClubLogo(dT3) : `${BASE_URL}default_logo.png`, score: match.score3, winner: f.includes(match.team3), num: 3, matchIdx: i, ready: matchReady, src: bracketSourceFor('cdf', r, i, 3) }
+                                { name: dT1, logo: dT1 ? getClubLogo(dT1) : `${BASE_URL}${FALLBACK_LOGO}`, score: match.score1, winner: f.includes(match.team1), num: 1, matchIdx: i, ready: matchReady, src: bracketSourceFor('cdf', r, i, 1) },
+                                { name: dT2, logo: dT2 ? getClubLogo(dT2) : `${BASE_URL}${FALLBACK_LOGO}`, score: match.score2, winner: f.includes(match.team2), num: 2, matchIdx: i, ready: matchReady, src: bracketSourceFor('cdf', r, i, 2) },
+                                { name: dT3, logo: dT3 ? getClubLogo(dT3) : `${BASE_URL}${FALLBACK_LOGO}`, score: match.score3, winner: f.includes(match.team3), num: 3, matchIdx: i, ready: matchReady, src: bracketSourceFor('cdf', r, i, 3) }
                             ]
                         });
                         return;
                     }
 
                     const dTeam1 = resolveCurrentClubName(match.team1), dTeam2 = resolveCurrentClubName(match.team2);
-                    const logo1 = dTeam1 ? getClubLogo(dTeam1) : `${BASE_URL}default_logo.png`;
-                    const logo2 = dTeam2 ? getClubLogo(dTeam2) : `${BASE_URL}default_logo.png`;
+                    const logo1 = dTeam1 ? getClubLogo(dTeam1) : `${BASE_URL}${FALLBACK_LOGO}`;
+                    const logo2 = dTeam2 ? getClubLogo(dTeam2) : `${BASE_URL}${FALLBACK_LOGO}`;
                     // Un match n'est saisissable que si les 2 équipes sont connues et qu'aucune n'est un BYE (déjà tranché au tirage)
                     const matchReady = !!(match.team1 && match.team2 && !isByeTeam(match.team1) && !isByeTeam(match.team2));
                     const penaltyNote = match.penaltyShootout ? `Tirs au but · ${resolveCurrentClubName(match.penaltyWinner)} (${match.penaltyScore1 ?? '?'}-${match.penaltyScore2 ?? '?'})` : '';
@@ -12932,7 +12939,7 @@
                 <input type="text" id="ldc-intl-country" placeholder="Pays (optionnel)">
                 <select id="ldc-intl-logo">`;
             getVisibleCatalogLogos().forEach(l => {
-                const sel = l.filename === 'default_logo.png' ? ' selected' : '';
+                const sel = l.filename === FALLBACK_LOGO ? ' selected' : '';
                 html += `<option value="${l.filename}"${sel}>${l.name}</option>`;
             });
             html += `</select>
@@ -12975,7 +12982,7 @@
             const logoEl = document.getElementById('ldc-intl-logo');
             if (nameEl) nameEl.value = name || '';
             if (countryEl) countryEl.value = country || '';
-            if (logoEl) logoEl.value = logo || 'default_logo.png';
+            if (logoEl) logoEl.value = logo || FALLBACK_LOGO;
             const submitBtn = document.getElementById('ldc-intl-submit');
             const cancelBtn = document.getElementById('ldc-intl-cancel');
             if (submitBtn) submitBtn.innerHTML = ldcEditingIntl ? '<i class="fas fa-check"></i> Enregistrer la modification' : '<i class="fas fa-plus"></i> Ajouter le club';
@@ -12987,7 +12994,7 @@
             if (!nameEl || !nameEl.value.trim()) { showMessage("Donnez un nom au club international.", 3000, true); return; }
             let name = nameEl.value.trim().replace(/["']/g, '');
             const country = (document.getElementById('ldc-intl-country')?.value || '').trim();
-            const logo = (document.getElementById('ldc-intl-logo')?.value || 'default_logo.png');
+            const logo = (document.getElementById('ldc-intl-logo')?.value || FALLBACK_LOGO);
             const clubs = ldcClubsData.clubs;
             if (ldcEditingIntl && ldcEditingIntl !== name) delete clubs[ldcEditingIntl];
             clubs[name] = { logo, country };
@@ -13129,8 +13136,8 @@
                 roundMatches.forEach((match, i) => {
                     if (!match) return;
                     const dTeam1 = resolveCurrentClubName(match.team1), dTeam2 = resolveCurrentClubName(match.team2);
-                    const logo1 = dTeam1 ? getClubLogo(dTeam1) : `${BASE_URL}default_logo.png`;
-                    const logo2 = dTeam2 ? getClubLogo(dTeam2) : `${BASE_URL}default_logo.png`;
+                    const logo1 = dTeam1 ? getClubLogo(dTeam1) : `${BASE_URL}${FALLBACK_LOGO}`;
+                    const logo2 = dTeam2 ? getClubLogo(dTeam2) : `${BASE_URL}${FALLBACK_LOGO}`;
                     const matchReady = !!(match.team1 && match.team2 && !isByeTeam(match.team1) && !isByeTeam(match.team2));
                     const penaltyNote = match.penaltyShootout ? `Tirs au but · ${resolveCurrentClubName(match.penaltyWinner)} (${match.penaltyScore1 ?? '?'}-${match.penaltyScore2 ?? '?'})` : '';
                     html += buildBracketMatch({
@@ -13375,7 +13382,7 @@
             Object.entries(allClubs).forEach(([name, data]) => {
                 const card = document.createElement('div');
                 card.className = 'base-club-card';
-                let logoSrc = data.logo?.startsWith('data:') ? data.logo : `${BASE_URL}${data.logo || 'default_logo.png'}`;
+                const logoSrc = resolveLogoUrl(data.logo, name);
                 card.innerHTML = `
                     <img src="${logoSrc}" alt="${name}">
                     <h4>${name}</h4>
@@ -13743,12 +13750,15 @@
 
         // Logo brut (fichier, sans URL) d'un club, ou qu'il se trouve (L1/L2/L3/Base)
         function getClubRawLogo(clubName) {
-            if (leagueDataStore.l1.teams?.[clubName]) return leagueDataStore.l1.teams[clubName].logo;
-            if (leagueDataStore.l2.teams?.[clubName]) return leagueDataStore.l2.teams[clubName].logo;
-            if (leagueDataStore.l3.clubs?.[clubName]) return leagueDataStore.l3.clubs[clubName].logo;
-            if (baseClubsData.clubs?.[clubName]) return baseClubsData.clubs[clubName].logo;
-            if (ldcClubsData.clubs?.[clubName]) return ldcClubsData.clubs[clubName].logo;
-            return 'default_logo.png';
+            const raw =
+                leagueDataStore.l1.teams?.[clubName]?.logo ||
+                leagueDataStore.l2.teams?.[clubName]?.logo ||
+                leagueDataStore.l3.clubs?.[clubName]?.logo ||
+                baseClubsData.clubs?.[clubName]?.logo ||
+                ldcClubsData.clubs?.[clubName]?.logo ||
+                '';
+            // Un ancien nom de fichier disparu est remplacé ici, pour ne jamais le réenregistrer.
+            return isLegacyMissingLogo(raw) ? FALLBACK_LOGO : raw;
         }
 
         // Remplit la liste "Club a modifier" avec les clubs actuels + ceux des saisons
@@ -13847,8 +13857,7 @@
             if (logoCatalogSelect) logoCatalogSelect.value = clubData.logo || '';
             const preview = document.getElementById('swap-logo-preview');
             if (preview) {
-                const logo = clubData.logo || 'default_logo.png';
-                preview.src = (logo.startsWith('data:') || logo.startsWith('http')) ? logo : `${BASE_URL}${logo}`;
+                preview.src = resolveLogoUrl(clubData.logo, clubName);
                 preview.style.display = 'block';
             }
             populateSwapOtherClubsSelect();
@@ -13933,10 +13942,11 @@
                     return;
                 }
 
-                const oldLogo = clubInRoster
-                    ? (leagueStore[oldClubName].logo || 'default_logo.png')
-                    : getClubRawLogo(oldClubName);
-                const logoToUse = catalogLogo || oldLogo || 'default_logo.png';
+                // Un ancien logo sans fichier ne doit pas être réenregistré tel quel :
+                // on le remplace par l'emblème du site au moment d'écrire.
+                const storedLogo = clubInRoster ? leagueStore[oldClubName].logo : getClubRawLogo(oldClubName);
+                const oldLogo = isLegacyMissingLogo(storedLogo) ? FALLBACK_LOGO : storedLogo;
+                const logoToUse = catalogLogo || oldLogo;
                 const oldDesc = clubInRoster ? (leagueStore[oldClubName].description || '') : '';
 
                 // --- Collision de noms : le nouveau nom appartient déjà à un AUTRE club ---
@@ -13992,7 +14002,7 @@
                     let histId = getClubId(oldClubName) || slugifyClubName(oldClubName);
                     if (newName === oldClubName) {
                         if (!baseClubsData.clubs[oldClubName]) {
-                            baseClubsData.clubs[oldClubName] = { logo: oldLogo || 'default_logo.png', description: '' };
+                            baseClubsData.clubs[oldClubName] = { logo: oldLogo || FALLBACK_LOGO, description: '' };
                         }
                         baseClubsData.clubs[oldClubName].logo = logoToUse;
                         // Logo LOCAL à la/aux saison(s) ciblée(s) (season.logos) : la modif d'un
@@ -14013,7 +14023,7 @@
                     } else {
                         if (!baseClubsData.clubs[oldClubName]) {
                             baseClubsData.clubs[oldClubName] = {
-                                logo: oldLogo || 'default_logo.png',
+                                logo: oldLogo || FALLBACK_LOGO,
                                 description: ` (anciennement renommé en ${newName})`,
                                 id: histId
                             };
@@ -14053,7 +14063,7 @@
                     const entId = getClubId(newName);
                     if (!baseClubsData.clubs[oldClubName]) {
                         baseClubsData.clubs[oldClubName] = {
-                            logo: oldLogo || 'default_logo.png',
+                            logo: oldLogo || FALLBACK_LOGO,
                             description: oldDesc + ` (anciennement renommé en ${newName})`,
                             id: entId
                         };
@@ -14145,7 +14155,7 @@
                 return;
             }
 
-            let logoData = (githubLogoSelect && githubLogoSelect.value) ? githubLogoSelect.value : 'default_logo.png';
+            let logoData = (githubLogoSelect && githubLogoSelect.value) ? githubLogoSelect.value : FALLBACK_LOGO;
 
             baseClubsData.clubs[name] = { logo: logoData, description: desc || '' };
 
@@ -14167,19 +14177,38 @@
         });
 
         // ==================== UTILITAIRES ====================
-        function resolveLogoUrl(logo) {
-            if (!logo) return `${BASE_URL}default_logo.png`;
+        // Monogramme doré : écusson de secours dessiné à partir des initiales du club.
+        // Un club sans fichier de logo obtient ainsi un emblème distinct, sans image absente.
+        function clubMonogramDataUri(label) {
+            const initials = (String(label || '').match(/[A-Za-zÀ-ÖØ-öø-ÿ]+/g) || [])
+                .slice(0, 3).map((word) => word[0]).join('').toUpperCase() || 'PE';
+            const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+                + '<circle cx="50" cy="50" r="48" fill="#0d1730" stroke="#f0b429" stroke-width="3"/>'
+                + '<circle cx="50" cy="50" r="39" fill="none" stroke="#f0b429" stroke-opacity=".35" stroke-width=".8" stroke-dasharray="1.5 3"/>'
+                + '<text x="50" y="59" text-anchor="middle" font-family="Oswald, Arial, sans-serif" font-size="' + (initials.length > 2 ? 27 : 33) + '" font-weight="700" fill="#ffe7ab" letter-spacing="1">' + initials + '</text></svg>';
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        // Un logo sans fichier : absent, ou ancien nom encore présent dans une sauvegarde Drive.
+        function isLegacyMissingLogo(logo) {
+            return !logo || LEGACY_MISSING_LOGOS.indexOf(logo) !== -1;
+        }
+
+        // Source unique de l'écusson. `label` est fourni quand on connaît le club : il permet
+        // le monogramme. Sans libellé, on retombe sur l'emblème du Championnat (fichier présent).
+        function resolveLogoUrl(logo, label) {
+            if (isLegacyMissingLogo(logo)) return label ? clubMonogramDataUri(label) : `${BASE_URL}${FALLBACK_LOGO}`;
             return (logo.startsWith('data:') || logo.startsWith('http://') || logo.startsWith('https://')) ? logo : `${BASE_URL}${logo}`;
         }
 
         function getClubLogo(clubName) {
             clubName = resolveCurrentClubName(clubName);
-            if (leagueDataStore.l1.teams?.[clubName]) return resolveLogoUrl(leagueDataStore.l1.teams[clubName].logo);
-            if (leagueDataStore.l2.teams?.[clubName]) return resolveLogoUrl(leagueDataStore.l2.teams[clubName].logo);
-            if (leagueDataStore.l3.clubs?.[clubName]) return resolveLogoUrl(leagueDataStore.l3.clubs[clubName].logo);
-            if (baseClubsData.clubs?.[clubName]) return resolveLogoUrl(baseClubsData.clubs[clubName].logo);
-            if (ldcClubsData.clubs?.[clubName]) return resolveLogoUrl(ldcClubsData.clubs[clubName].logo);
-            return `${BASE_URL}default_logo.png`;
+            if (leagueDataStore.l1.teams?.[clubName]) return resolveLogoUrl(leagueDataStore.l1.teams[clubName].logo, clubName);
+            if (leagueDataStore.l2.teams?.[clubName]) return resolveLogoUrl(leagueDataStore.l2.teams[clubName].logo, clubName);
+            if (leagueDataStore.l3.clubs?.[clubName]) return resolveLogoUrl(leagueDataStore.l3.clubs[clubName].logo, clubName);
+            if (baseClubsData.clubs?.[clubName]) return resolveLogoUrl(baseClubsData.clubs[clubName].logo, clubName);
+            if (ldcClubsData.clubs?.[clubName]) return resolveLogoUrl(ldcClubsData.clubs[clubName].logo, clubName);
+            return `${BASE_URL}${FALLBACK_LOGO}`;
         }
 
         // Affiche le palmarès d'un club (nb de trophées + lesquels) sous forme de badges HTML
@@ -15472,7 +15501,7 @@
         }
 
         function playersClubLogo(clubId) {
-            try { return getClubLogo(playersClubName(clubId)); } catch (error) { return `${BASE_URL}default_logo.png`; }
+            try { return getClubLogo(playersClubName(clubId)); } catch (error) { return `${BASE_URL}${FALLBACK_LOGO}`; }
         }
 
         function resolvePlayerClubId(name) {
@@ -15491,7 +15520,7 @@
                 const id = String((club && club.id) || resolvePlayerClubId(current));
                 if (!id || seen.has(id)) return;
                 seen.add(id);
-                out.push({ id, name: current, logo: (club && club.logo) || 'default_logo.png' });
+                out.push({ id, name: current, logo: (club && club.logo) || FALLBACK_LOGO });
             };
             Object.entries((leagueDataStore.l1 && leagueDataStore.l1.teams) || {}).forEach(([name, club]) => push(name, club));
             Object.entries((leagueDataStore.l2 && leagueDataStore.l2.teams) || {}).forEach(([name, club]) => push(name, club));
@@ -16894,15 +16923,7 @@
             }
 
             /* Filet de sécurité : logos absents ou indisponibles */
-            const monogramLogo = (label) => {
-                const initials = (label.match(/[A-Za-zÀ-ÖØ-öø-ÿ]+/g) || [])
-                    .slice(0, 3).map((word) => word[0]).join('').toUpperCase() || 'PE';
-                const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
-                    + '<circle cx="50" cy="50" r="48" fill="#0d1730" stroke="#f0b429" stroke-width="3"/>'
-                    + '<circle cx="50" cy="50" r="39" fill="none" stroke="#f0b429" stroke-opacity=".35" stroke-width=".8" stroke-dasharray="1.5 3"/>'
-                    + '<text x="50" y="59" text-anchor="middle" font-family="Oswald, Arial, sans-serif" font-size="' + (initials.length > 2 ? 27 : 33) + '" font-weight="700" fill="#ffe7ab" letter-spacing="1">' + initials + '</text></svg>';
-                return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-            };
+            const monogramLogo = clubMonogramDataUri;
             document.addEventListener('error', (event) => {
                 const image = event.target;
                 if (!(image instanceof HTMLImageElement) || image.dataset.logoFallback === '1') return;

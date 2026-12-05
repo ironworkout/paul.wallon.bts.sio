@@ -48,7 +48,7 @@ node cdf_format_test.js
 Le script charge `index.html`, extrait son JavaScript et l'exécute dans un contexte simulé, puis affiche :
 
 ```
-RESULTAT: 185 reussis, 0 echecs
+RESULTAT: 189 reussis, 0 echecs
 ```
 
 Il sort en **code 1** dès qu'une assertion échoue, et tourne automatiquement en CI
@@ -58,8 +58,8 @@ Il sort en **code 1** dès qu'une assertion échoue, et tourne automatiquement e
 ## Structure du dépôt
 
 ```
-index.html            # TOUT le site : HTML + CSS + JS (799 Ko, ~17 000 lignes)
-cdf_format_test.js    # Suite de tests Node (185 assertions)
+index.html            # TOUT le site : HTML + CSS + JS (801 Ko, ~17 000 lignes)
+cdf_format_test.js    # Suite de tests Node (189 assertions)
 illustrations/        # Affiche officielle 2026 (WebP 1392 et 800 px)
 icons/                # Icônes d'écran d'accueil et favicons
 favicon.ico           # Favicon multi-tailles

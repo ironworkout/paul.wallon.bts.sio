@@ -13,8 +13,8 @@ Créé le **7 novembre 2026**, après une vérification complète du dépôt et 
 | Visibilité | publique |
 | Branches | `main` uniquement (branche par défaut) |
 | Tête de `main` | `c5dbd37` — « Merge remote-tracking branch 'origin/main' », 6 août 2026 11:52 UTC |
-| `index.html` | 799 946 octets, **17 017 lignes** (HTML + CSS + JS tout-en-un ; mise à jour du 4 déc. 2026) |
-| Suite de tests | `cdf_format_test.js` → **185 réussis, 0 échec** |
+| `index.html` | 801 048 octets, **17 038 lignes** (HTML + CSS + JS tout-en-un ; mise à jour du 5 déc. 2026) |
+| Suite de tests | `cdf_format_test.js` → **189 réussis, 0 échec** |
 | Taille du dépôt | ~22 Mo |
 | Build | **aucun** (pas de bundler) ; Node ne sert qu'aux tests |
 
@@ -69,7 +69,7 @@ Contrôle d'intégrité du clone : `git hash-object index.html` doit renvoyer le
 node cdf_format_test.js
 ```
 
-Doit finir par **`RESULTAT: 185 reussis, 0 echecs`** (référence du 15 nov. 2026).
+Doit finir par **`RESULTAT: 189 reussis, 0 echecs`** (référence du 5 déc. 2026).
 À relancer après **toute** modification touchant CDF, LDC, classement, palmarès, saisons, logos ou le
 moteur de match. Le test charge `index.html` et l'exécute dans un contexte simulé : il fournit
 `googleAccessToken = 'fake-token'` mais **aucun `fetch`**, donc les appels Drive échouent silencieusement
@@ -103,9 +103,16 @@ Ne jamais « faire passer » un test en l'affaiblissant : si une assertion casse
   `computePlayerStats`, `collectPlayerMatchSheets`, `freezeMatchScorers`, `savePlayersToDrive`,
   `renderPlayerFlops` (anti-trophées) et `buildActuItems` / `refreshActuTickers` (bandeaux L1-L2) ; arrêts =
   `max(0, round(3,5 × matchs) − buts encaissés)` (`GOALKEEPER_SHOTS_FACED_PER_MATCH`).
-- Utilitaires : `showMessage(msg, durée, estErreur)`, `resolveLogoUrl`, `BASE_URL`, `getClubLogo`,
-  `getClubTrophiesHTML`, `getSeasonTeamUniverse`, `calculateStandings` ; Drive via `googleAccessToken`
-  + `saveDataToDrive` / `saveCompToDrive(compId)` / `saveLDCToDrive`, protégé par `isSavingDriveData`.
+- Utilitaires : `showMessage(msg, durée, estErreur)`, `resolveLogoUrl(logo, label)`, `BASE_URL`, `FALLBACK_LOGO`,
+  `clubMonogramDataUri(nom)`, `getClubLogo`, `getClubTrophiesHTML`, `getSeasonTeamUniverse`, `calculateStandings` ;
+  Drive via `googleAccessToken` + `saveDataToDrive` / `saveCompToDrive(compId)` / `saveLDCToDrive`, protégé par `isSavingDriveData`.
+- Logos : plus aucun chemin d'image absent n'est demandé ; les anciens noms ne subsistent que
+  dans la liste de compatibilité `LEGACY_MISSING_LOGOS`, qui les traite comme « pas d'écusson ».
+  Le seul secours est
+  `FALLBACK_LOGO = 'embleme-peluche.svg'`. `resolveLogoUrl(logo, nom)` est la source unique de
+  l'écusson : un club sans fichier, ou dont la sauvegarde Drive garde un ancien nom (listé dans
+  `LEGACY_MISSING_LOGOS`), reçoit `clubMonogramDataUri(nom)` (initiales dorées en SVG). La roulette
+  garde ses propres initiales dessinées en canvas. Catalogue et clubs L3 ne listent que des fichiers présents.
 
 ---
 

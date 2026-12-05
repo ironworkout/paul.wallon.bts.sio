@@ -20,7 +20,6 @@ Navigation par onglets, une page unique :
 | Palmarès | Trophées par club, Hall of Fame des saisons imprimable et records all-time |
 | Classement | Classement général, triable (officiel, total, par compétition) |
 | Joueurs | Fiches avec photo, buteurs saisis match par match, arrêts des gardiens calculés |
-| Base | Base de clubs, logos et saisons archivées |
 
 Saisons séparées pour la CDF et la LDC (sélecteur de saison par compétition).
 
@@ -29,7 +28,8 @@ propose les montées/descentes, archive la saison et peut créer la suivante san
 
 ## Lancer le site en local
 
-Aucune installation : tout est dans `index.html`.
+Aucune installation ni build : `index.html` charge `style.css` et `app.js`, servis par n'importe quel
+serveur statique.
 
 ```bash
 python3 -m http.server 8000
@@ -45,10 +45,11 @@ requêtes et la lecture des ressources audio.
 node cdf_format_test.js
 ```
 
-Le script charge `index.html`, extrait son JavaScript et l'exécute dans un contexte simulé, puis affiche :
+Le script charge `app.js` (le JavaScript réellement servi par `index.html`) et l'exécute dans un contexte
+simulé. Il vérifie aussi que `index.html` référence bien `style.css` et `app.js`, puis affiche :
 
 ```
-RESULTAT: 189 reussis, 0 echecs
+RESULTAT: 195 reussis, 0 echecs
 ```
 
 Il sort en **code 1** dès qu'une assertion échoue, et tourne automatiquement en CI
@@ -58,24 +59,28 @@ Il sort en **code 1** dès qu'une assertion échoue, et tourne automatiquement e
 ## Structure du dépôt
 
 ```
-index.html            # TOUT le site : HTML + CSS + JS (801 Ko, ~17 000 lignes)
-cdf_format_test.js    # Suite de tests Node (189 assertions)
+index.html            # Structure de la page (72 Ko, 1 134 lignes)
+style.css             # Feuille de style complète (208 Ko, 8 122 lignes)
+app.js                # Application : données, rendus, Drive, roulette (392 Ko, 7 416 lignes)
+cdf_format_test.js    # Suite de tests Node (195 assertions), charge app.js
 illustrations/        # Affiche officielle 2026 (WebP 1392 et 800 px)
 icons/                # Icônes d'écran d'accueil et favicons
 favicon.ico           # Favicon multi-tailles
 site.webmanifest      # Manifeste d'installation (nom court, couleurs, icônes)
-AMELIORATIONS.md      # Feuille de route : 20 idées, cases cochées quand c'est fait
+AMELIORATIONS.md      # Feuille de route : 22 idées, cases cochées quand c'est fait
 INSTRUCTIONS.md       # Consignes de travail : conventions, modèle de données, vérifications
 VISUELS.md            # Direction artistique LDC/CDF et prompts des visuels à produire
 .github/workflows/    # CI : tests à chaque push
-*.png / *.webp        # Logos des clubs (PNG) et illustrations (WebP)
+*.webp / *.svg        # Écussons des clubs (WebP 256 px, SVG pour la L3) et illustrations
+*.png                 # Visuels non convertis (photo teddy-shooting, OIP, logo L2)
 *.mp3                 # Hymnes (ligue1.mp3, ligue2.mp3, ldc.mp3, hymne-cdf.mp3)
 ```
 
 Deux pages annexes subsistent, non liées depuis `index.html` : `champions.html` (page historique) et
 `dgfip.html` (guide de préparation d'entretien DGFiP, sans rapport avec le championnat).
-Les anciens fichiers `style.css`, `app.js`, `server.py`, `index2.html`, `truc.html`, `envahissement.jpg`
-ainsi que le doublon `ligue3.mp3` ont été retirés du dépôt (l'historique git les conserve).
+Les anciens `style.css` et `app.js` orphelins (jamais chargés) ont été retirés le 7 nov. 2026 ; les
+fichiers portant ces noms aujourd'hui sont les vrais fichiers de la page. `server.py`, `index2.html`,
+`truc.html`, `envahissement.jpg` et le doublon `ligue3.mp3` ont aussi été retirés (l'historique git les conserve).
 
 ## Données et sauvegarde
 
@@ -87,7 +92,10 @@ ainsi que le doublon `ligue3.mp3` ont été retirés du dépôt (l'historique gi
 
 ## Conventions de code
 
-- **Tout reste dans `index.html`**, sauf raison forte (voir l'idée 13 de la feuille de route).
+- **Trois fichiers séparés** : `index.html` (structure), `style.css`, `app.js`. Toute règle CSS va dans
+  `style.css`, tout script dans `app.js` ; ne pas réintroduire de bloc `<style>` ou `<script>` inline.
+- `app.js` est un **script classique** (pas un module ES) : les fonctions restent globales pour les
+  attributs `onclick` / `onchange` du HTML et pour `cdf_format_test.js`.
 - Réutiliser les variables CSS déjà définies dans `:root` plutôt que recoder des couleurs.
 - Onglets : `data-tab-link="…"` / conteneurs `#<id>-content` / classe `.tab-content-active`.
 - Ne jamais committer `.freebuff/` (ignoré par git).
@@ -100,7 +108,8 @@ les consignes de travail (modèle de données, pièges, protocole de vérificati
 
 ## Poids du dépôt
 
-Les médias pèsent ~15 Mo : WebP pour les illustrations, PNG pour les logos, MP3 pour les hymnes.
+Les médias pèsent ~11 Mo : WebP pour les illustrations et les écussons, SVG pour la Ligue 3, MP3 pour les hymnes.
 Les 6 illustrations ont été converties en WebP le 7 novembre 2026 (11,8 Mo → 0,7 Mo, −94 %).
+Les 13 écussons PNG ont été convertis en WebP 256 px le 5 décembre 2026 (4 954 883 octets → 135 696 octets, −97 %).
 L'affiche de clôture 2026 est livrée en deux tailles WebP (1392 px, 206 Ko ; 800 px, 59 Ko).
 Toute nouvelle image doit arriver en WebP compressé (`cwebp -q 80`), jamais en PNG de plusieurs Mo.

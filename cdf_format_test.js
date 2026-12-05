@@ -2,9 +2,9 @@
 const fs = require('fs');
 const vm = require('vm');
 const html = fs.readFileSync('index.html', 'utf8');
-const match = html.match(/<script>([\s\S]*?)<\/script>/);
-if (!match) { console.error('PAS DE BLOC SCRIPT TROUVE'); process.exit(1); }
-let js = match[1];
+if (!/<link rel="stylesheet" href="style\.css">/.test(html)) { console.error('index.html ne charge pas style.css'); process.exit(1); }
+if (!/<script src="app\.js"><\/script>/.test(html)) { console.error('index.html ne charge pas app.js'); process.exit(1); }
+let js = fs.readFileSync('app.js', 'utf8');
 
 function makeElement() {
     return {
@@ -22,13 +22,14 @@ const sandbox = {
     console, setTimeout, clearTimeout, setInterval, clearInterval,
     Math, JSON, Date, parseInt, parseFloat, isNaN, String, Number, Array, Object, Boolean, RegExp, Error,
     document: {
+        documentElement: makeElement(),
         getElementById: () => makeElement(),
         querySelectorAll: () => [],
         querySelector: () => makeElement(),
         createElement: () => makeElement(),
         addEventListener: () => {}, createTextNode: () => ({}), body: { appendChild: () => {} }
     },
-    window: {},
+    window: { matchMedia: () => ({ matches: false }), requestAnimationFrame: () => 0, setTimeout, clearTimeout, addEventListener: () => {} },
     confirm: () => true,
     prompt: () => null,
     showMessage: () => {},
@@ -58,7 +59,7 @@ js += `
     getMatchdayContext, getMatchdayStateKey,
     getStandingsProgression, buildPositionChartHTML, buildClubPositionChart,
     buildAllTimeRecords, collectAllTimeMatches, populateAllTimeRecords,
-    getClassementData, populateClassement, sortClassementBy, getAllTeamsInStore, resolveLogoUrl, FALLBACK_LOGO, CLASSEMENT_TROPHY_ORDER,
+    getClassementData, populateClassement, sortClassementBy, getAllTeamsInStore, resolveLogoUrl, resolveLogoFile, initialLeagueData, LEGACY_LOGO_FILES, L3_CLUB_CRESTS, FALLBACK_LOGO, CLASSEMENT_TROPHY_ORDER,
     GITHUB_LOGOS_CATALOG, getVisibleCatalogLogos, getRemovedCatalogLogos, setRemovedCatalogLogos, populateGithubLogoSelect,
     populateSwapTargetClubs, onSwapSeasonChange, getClubRawLogo, getSeasonTeamUniverse, executeSwapOrChangeClub,
     removeSelectedCatalogLogo: window.removeSelectedCatalogLogo, restoreRemovedCatalogLogos: window.restoreRemovedCatalogLogos,
@@ -87,7 +88,6 @@ js += `
 };
 ;initRoulette = () => {}; // stub canvas (roulette) pour les tests de suppression L3
 ;populateAllLeaguesUI = () => {};
-;populateBaseClubs = () => {};
 ;populatePalmaresTable = () => {};
 ;populateCDF = () => {};
 ;populateLDC = () => {};
@@ -241,17 +241,27 @@ assert(histRow.counts['CDF'] === 1, 'Trophée CDF du club historique conservé')
 // Résolution de logos : data: et http ne doivent pas être préfixés par BASE_URL
 assert(T.resolveLogoUrl('data:image/png;base64,ABC') === 'data:image/png;base64,ABC', 'Logo data: URL non préfixé');
 assert(T.resolveLogoUrl('https://exemple.com/logo.png') === 'https://exemple.com/logo.png', 'Logo http(s) non préfixé');
-assert(T.resolveLogoUrl('vafc.png') === T.BASE_URL + 'vafc.png', 'Logo simple préfixé par BASE_URL');
+assert(T.resolveLogoUrl('vafc.png') === T.BASE_URL + 'vafc.webp', 'Ancien PNG -> WebP prefixe par BASE_URL');
 assert(T.resolveLogoUrl(null) === T.BASE_URL + T.FALLBACK_LOGO, 'Logo manquant -> embleme du site (fichier present)');
-assert(T.resolveLogoUrl(null, 'FC Doudou').startsWith('data:image/svg+xml') && T.resolveLogoUrl(null, 'FC Doudou') !== T.resolveLogoUrl(null, 'Oursons FC'), 'Club sans logo -> monogramme distinct');
+assert(T.resolveLogoUrl(null, 'FC Doudou') === T.BASE_URL + 'fc-doudou.svg', 'Club L3 sans logo -> ecusson officiel');
+assert(T.resolveLogoUrl(null, 'Club Inconnu').startsWith('data:image/svg+xml') && T.resolveLogoUrl(null, 'Club Inconnu') !== T.resolveLogoUrl(null, 'Autre Club'), 'Club sans ecusson -> monogramme distinct');
 assert(T.resolveLogoUrl('default_logo.png') === T.BASE_URL + T.FALLBACK_LOGO, 'Ancien logo par defaut -> embleme du site');
 
-// Anciens noms de logos (sauvegardes Drive) : traites comme absents, jamais recharges
+// Anciens noms de logos (sauvegardes Drive) : traduits vers le fichier livre, jamais 404
 const l3LegacyBackup = T.leagueDataStore.l3.clubs;
 T.leagueDataStore.l3.clubs = { 'Club Legacy': { logo: 'pu.png' } };
-assert(T.getClubLogo('Club Legacy').startsWith('data:image/svg+xml'), 'Logo absent en sauvegarde -> monogramme');
-assert(T.getClubRawLogo('Club Legacy') === T.FALLBACK_LOGO, 'Logo absent en sauvegarde -> nom normalise');
+assert(T.getClubLogo('Club Legacy') === T.BASE_URL + 'peluches-united.svg', 'Ancien logo L3 -> ecusson Peluches United');
+assert(T.getClubRawLogo('Club Legacy') === 'peluches-united.svg', 'Ancien logo L3 -> nom normalise');
 T.leagueDataStore.l3.clubs = l3LegacyBackup;
+
+// Les 4 clubs de Ligue 3 ont un ecusson livre, et le catalogue ne cite que des fichiers presents
+assert(Object.values(T.initialLeagueData.l3.clubs).every(c => c.logo && fs.existsSync(c.logo)), 'Les 4 clubs L3 ont un ecusson SVG present');
+const catalogFiles = T.GITHUB_LOGOS_CATALOG.map(l => l.filename);
+assert(catalogFiles.every(f => fs.existsSync(f)), 'Tous les fichiers du catalogue existent');
+assert(['peluches-united.svg', 'fc-doudou.svg', 'oursons-fc.svg', 'nounours-sc.svg'].every(f => catalogFiles.includes(f)), 'Catalogue : les 4 ecussons L3 presents');
+assert(!catalogFiles.some(f => f.endsWith('.png') && !['teddy-shooting.png', 'l2.png', 'OIP.png'].includes(f)), 'Aucun ecusson PNG dans le catalogue (WebP ou SVG)');
+const legacyFiles = Object.values(T.LEGACY_LOGO_FILES);
+assert(legacyFiles.every(f => fs.existsSync(f)), 'Tous les fichiers de compatibilite existent');
 
 console.log('\n=== TEST SAISONS ANTERIEURES : CLUBS REMPLACES ===\n');
 // Scenario : saison passee avec X et Y, remplaces aujourd'hui par P et Q dans l'effectif.
@@ -462,22 +472,22 @@ assert(T.baseClubsData.clubs['ClubY'].logo === 'newlogo2.png', 'Renommage histor
 assert(T.leagueDataStore.l1.seasons[0].fixtures[0][0].home === 'ClubY', 'Renommage historique : fixtures saison 1 renommees en ClubY');
 assert(!('ClubX' in T.leagueDataStore.l1.teams) && !('ClubY' in T.leagueDataStore.l1.teams), 'Renommage historique : effectif actuel inchange');
 
-console.log('=== TEST CATALOGUE LOGOS GITHUB (As_doudou_c.png + retirer/restaurer) ===');
+console.log('=== TEST CATALOGUE LOGOS GITHUB (As_doudou_c.webp + retirer/restaurer) ===');
 const catalog = T.GITHUB_LOGOS_CATALOG;
 assert(Array.isArray(catalog) && catalog.length > 0, 'Catalogue logos present');
-assert(catalog.some(l => l.filename === 'As_doudou_c.png'), 'As_doudou_c.png est dans le catalogue');
-assert(catalog.some(l => l.filename === 'vafc.png'), 'vafc.png toujours dans le catalogue');
+assert(catalog.some(l => l.filename === 'As_doudou_c.webp'), 'As_doudou_c.webp est dans le catalogue');
+assert(catalog.some(l => l.filename === 'vafc.webp'), 'vafc.webp toujours dans le catalogue');
 
 // par defaut : tous les logos visibles
 T.setRemovedCatalogLogos([]);
 assert(T.getVisibleCatalogLogos().length === catalog.length, 'Aucun logo retire -> tous visibles');
 
 // retirer un logo -> filtre
-T.setRemovedCatalogLogos(['vafc.png']);
+T.setRemovedCatalogLogos(['vafc.webp']);
 let visible = T.getVisibleCatalogLogos();
 assert(visible.length === catalog.length - 1, 'Un logo retire -> 1 de moins dans la liste');
-assert(!visible.some(l => l.filename === 'vafc.png'), "Le logo retire n'est plus propose");
-assert(visible.some(l => l.filename === 'As_doudou_c.png'), 'As_doudou_c.png reste propose');
+assert(!visible.some(l => l.filename === 'vafc.webp'), "Le logo retire n'est plus propose");
+assert(visible.some(l => l.filename === 'As_doudou_c.webp'), 'As_doudou_c.webp reste propose');
 
 // restaurer -> tout revient
 T.restoreRemovedCatalogLogos();
@@ -488,38 +498,37 @@ assert(T.getVisibleCatalogLogos().length === catalog.length, 'Restaurer -> tous 
 const fakeSelect = { innerHTML: '', options: [], value: '', appendChild(o) { this.options.push(o); }, addEventListener(){}, removeEventListener(){}, style:{} };
 const savedGetEl = sandbox.document.getElementById;
 sandbox.document.getElementById = (id) => id === 'fake-select' ? fakeSelect : savedGetEl(id);
-T.setRemovedCatalogLogos(['psg.png']);
+T.setRemovedCatalogLogos(['psg.webp']);
 T.populateGithubLogoSelect('fake-select');
 sandbox.document.getElementById = savedGetEl;
-assert(fakeSelect.options.length === catalog.length - 1, 'populateGithubLogoSelect : 1 option en moins (psg.png retire)');
-assert(!fakeSelect.options.some(o => o.value === 'psg.png'), 'populateGithubLogoSelect : psg.png absent des options');
-assert(fakeSelect.options.some(o => o.value === 'As_doudou_c.png'), 'populateGithubLogoSelect : As_doudou_c.png present en option');
+assert(fakeSelect.options.length === catalog.length - 1, 'populateGithubLogoSelect : 1 option en moins (psg.webp retire)');
+assert(!fakeSelect.options.some(o => o.value === 'psg.webp'), 'populateGithubLogoSelect : psg.webp absent des options');
+assert(fakeSelect.options.some(o => o.value === 'As_doudou_c.webp'), 'populateGithubLogoSelect : As_doudou_c.webp present en option');
 
 // Un logo retire mais encore selectionne (ex: logo du club en cours d'edition) reste propose
-T.setRemovedCatalogLogos(['tfc.png']);
-const fakeSel3 = { innerHTML: '', options: [], value: 'tfc.png', appendChild(o) { this.options.push(o); }, addEventListener(){}, removeEventListener(){}, style:{} };
+T.setRemovedCatalogLogos(['tfc.webp']);
+const fakeSel3 = { innerHTML: '', options: [], value: 'tfc.webp', appendChild(o) { this.options.push(o); }, addEventListener(){}, removeEventListener(){}, style:{} };
 const savedGetEl3 = sandbox.document.getElementById;
 sandbox.document.getElementById = (id) => id === 'fake-select3' ? fakeSel3 : savedGetEl3(id);
 T.populateGithubLogoSelect('fake-select3');
 sandbox.document.getElementById = savedGetEl3;
-assert(fakeSel3.options.some(o => o.value === 'tfc.png'), 'Logo retire mais selectionne : option conservee (edition club)');
+assert(fakeSel3.options.some(o => o.value === 'tfc.webp'), 'Logo retire mais selectionne : option conservee (edition club)');
 
 // removeSelectedCatalogLogo retire le logo selectionne
-const fakeSelect2 = { innerHTML: '', options: [], value: 'usla.png', appendChild(o) { this.options.push(o); }, addEventListener(){}, removeEventListener(){}, style:{} };
+const fakeSelect2 = { innerHTML: '', options: [], value: 'usla.webp', appendChild(o) { this.options.push(o); }, addEventListener(){}, removeEventListener(){}, style:{} };
 const savedGetEl2 = sandbox.document.getElementById;
 sandbox.document.getElementById = (id) => {
     if (id === 'fake-select2') return fakeSelect2;
     if (id === 'new-l3-club-logo') return { innerHTML:'', options:[], value:'', appendChild(){}, addEventListener(){}, removeEventListener(){}, style:{} };
     if (id === 'swap-club-logo-catalog') return { innerHTML:'', options:[], value:'', appendChild(){}, addEventListener(){}, removeEventListener(){}, style:{} };
     if (id === 'modal-github-logo-select') return { innerHTML:'', options:[], value:'', appendChild(){}, addEventListener(){}, removeEventListener(){}, style:{} };
-    if (id === 'new-club-github-logo') return { innerHTML:'', options:[], value:'', appendChild(){}, addEventListener(){}, removeEventListener(){}, style:{} };
     return savedGetEl2(id);
 };
 T.setRemovedCatalogLogos([]);
 T.removeSelectedCatalogLogo('fake-select2');
 sandbox.document.getElementById = savedGetEl2;
-assert(T.getRemovedCatalogLogos().includes('usla.png'), 'removeSelectedCatalogLogo ajoute le logo selectionne aux retires');
-assert(!T.getVisibleCatalogLogos().some(l => l.filename === 'usla.png'), 'usla.png plus propose apres retrait');
+assert(T.getRemovedCatalogLogos().includes('usla.webp'), 'removeSelectedCatalogLogo ajoute le logo selectionne aux retires');
+assert(!T.getVisibleCatalogLogos().some(l => l.filename === 'usla.webp'), 'usla.webp plus propose apres retrait');
 
 console.log('=== TEST LDC : clubs internationaux + choix nationaux + 32emes de finale ===');
 // --- Etat de depart propre ---
@@ -547,7 +556,7 @@ assert(T.ldcClubsData.clubs['Bayern Peluche'].country === 'Allemagne', 'Pays enr
 T.ldcClubsData.clubs['Real Peluche'] = { logo: 'tfc.png', country: 'Espagne' };
 const storeNames = Object.keys(T.getAllTeamsInStore());
 assert(!storeNames.includes('Bayern Peluche') && !storeNames.includes('Real Peluche'), 'Clubs internationaux absents de getAllTeamsInStore (pas de stats)');
-assert(T.getClubLogo('Bayern Peluche') === T.BASE_URL + 'ascl.png', 'Logo du club international resolu par getClubLogo');
+assert(T.getClubLogo('Bayern Peluche') === T.BASE_URL + 'ascl.webp', 'Logo du club international resolu par getClubLogo');
 
 // --- Selection des clubs nationaux ---
 T.onLDCNationalToggle('l1', { checked: true, dataset: { club: 'L1 Club 1' } });

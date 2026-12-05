@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Peluches United">
+  <defs>
+    <linearGradient id="pu-field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16275c"/>
+      <stop offset="0.52" stop-color="#0d1738"/>
+      <stop offset="1" stop-color="#8f1d33"/>
+    </linearGradient>
+    <linearGradient id="pu-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8e2a4"/>
+      <stop offset="0.45" stop-color="#e0ae43"/>
+      <stop offset="1" stop-color="#b98421"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Écusson : liseré doré, champ bleu nuit qui vire au rouge -->
+  <path d="M128 8 L231 40 V130 C231 189 184 227 128 248 C72 227 25 189 25 130 V40 Z" fill="url(#pu-gold)"/>
+  <path d="M128 22 L218 49 V130 C218 180 178 214 128 233 C78 214 38 180 38 130 V49 Z" fill="url(#pu-field)" stroke="#f8e2a4" stroke-width="1.6" stroke-opacity=".55"/>
+
+  <!-- Demi-soleil rayonnant : l'union qui rassemble -->
+  <g stroke="#e8b84b" stroke-width="2.6" stroke-linecap="round" opacity=".9">
+    <path d="M128 52 V36"/>
+    <path d="M104 57 L94 43"/>
+    <path d="M152 57 L162 43"/>
+    <path d="M84 74 L69 64"/>
+    <path d="M172 74 L187 64"/>
+    <path d="M76 100 H58"/>
+    <path d="M180 100 H198"/>
+  </g>
+
+  <!-- Étoile fédératrice -->
+  <path d="M128 47 L136.7 71.7 L163 73 L142.5 89 L148.5 114.5 L128 100 L107.5 114.5 L113.5 89 L93 73 L119.3 71.7 Z" fill="#f6efe1"/>
+
+  <!-- Tête d'ours, emblème de la maison -->
+  <g>
+    <circle cx="102" cy="130" r="12" fill="#f6efe1"/>
+    <circle cx="154" cy="130" r="12" fill="#f6efe1"/>
+    <circle cx="102" cy="130" r="6" fill="#0d1738"/>
+    <circle cx="154" cy="130" r="6" fill="#0d1738"/>
+    <circle cx="128" cy="152" r="28" fill="#f6efe1"/>
+    <ellipse cx="128" cy="161" rx="15" ry="11" fill="#e3d6bf"/>
+    <ellipse cx="128" cy="155" rx="5.4" ry="4" fill="#0d1738"/>
+    <path d="M128 159 V164" stroke="#0d1738" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="117" cy="145" r="3.2" fill="#0d1738"/>
+    <circle cx="139" cy="145" r="3.2" fill="#0d1738"/>
+  </g>
+
+  <!-- Fanion des initiales -->
+  <path d="M78 184 H178 L166 208 H90 Z" fill="url(#pu-gold)"/>
+  <text x="128" y="202" text-anchor="middle" font-family="Oswald, 'Arial Narrow', Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="2" fill="#0d1738">PU</text>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Oursons FC">
+  <defs>
+    <linearGradient id="ofc-field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9711f"/>
+      <stop offset="0.55" stop-color="#a94b12"/>
+      <stop offset="1" stop-color="#5d2a0d"/>
+    </linearGradient>
+    <linearGradient id="ofc-cream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff4dc"/>
+      <stop offset="1" stop-color="#f2d9a6"/>
+    </linearGradient>
+  </defs>
+
+  <path d="M128 8 L231 40 V130 C231 189 184 227 128 248 C72 227 25 189 25 130 V40 Z" fill="#f2d9a6"/>
+  <path d="M128 22 L218 49 V130 C218 180 178 214 128 233 C78 214 38 180 38 130 V49 Z" fill="url(#ofc-field)" stroke="#fff4dc" stroke-width="1.6" stroke-opacity=".4"/>
+
+  <!-- Rayons de puissance -->
+  <g stroke="#f2d9a6" stroke-width="2.2" stroke-linecap="round" opacity=".55">
+    <path d="M128 58 V38"/>
+    <path d="M96 64 L85 47"/>
+    <path d="M160 64 L171 47"/>
+    <path d="M72 88 L54 78"/>
+    <path d="M184 88 L202 78"/>
+    <path d="M64 118 H44"/>
+    <path d="M192 118 H212"/>
+  </g>
+
+  <!-- Ballon tenu entre les pattes -->
+  <g>
+    <circle cx="128" cy="126" r="40" fill="url(#ofc-cream)" stroke="#5d2a0d" stroke-width="2.5"/>
+    <path d="M128 106 L146 119 L140 141 H116 L110 119 Z" fill="#a94b12"/>
+    <path d="M128 106 V86" stroke="#5d2a0d" stroke-width="2.2"/>
+    <path d="M146 119 L168 111" stroke="#5d2a0d" stroke-width="2.2"/>
+    <path d="M140 141 L152 160" stroke="#5d2a0d" stroke-width="2.2"/>
+    <path d="M116 141 L104 160" stroke="#5d2a0d" stroke-width="2.2"/>
+    <path d="M110 119 L88 111" stroke="#5d2a0d" stroke-width="2.2"/>
+  </g>
+
+  <path d="M78 190 H178 L166 214 H90 Z" fill="url(#ofc-cream)"/>
+  <text x="128" y="208" text-anchor="middle" font-family="Oswald, 'Arial Narrow', Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="2" fill="#5d2a0d">OFC</text>
+</svg>

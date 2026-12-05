@@ -12,18 +12,19 @@ Créé le **7 novembre 2026**, après une vérification complète du dépôt et 
 | Dépôt | `https://github.com/ironworkout/paul.wallon.bts.sio` |
 | Visibilité | publique |
 | Branches | `main` uniquement (branche par défaut) |
-| Tête de `main` | `c5dbd37` — « Merge remote-tracking branch 'origin/main' », 6 août 2026 11:52 UTC |
-| `index.html` | 801 048 octets, **17 038 lignes** (HTML + CSS + JS tout-en-un ; mise à jour du 5 déc. 2026) |
-| Suite de tests | `cdf_format_test.js` → **189 réussis, 0 échec** |
-| Taille du dépôt | ~22 Mo |
+| Tête de `main` | voir `git log --oneline -1` (dernière vérification : 5 déc. 2026) |
+| `index.html` | 72 362 octets, **1 134 lignes** (structure seule ; mise à jour du 5 déc. 2026) |
+| `style.css` | 208 547 octets, **8 122 lignes** (feuille de style complète) |
+| `app.js` | 392 959 octets, **7 416 lignes** (application, script classique) |
+| Suite de tests | `cdf_format_test.js` → **195 réussis, 0 échec** |
+| Taille du dépôt | ~11 Mo |
 | Build | **aucun** (pas de bundler) ; Node ne sert qu'aux tests |
 
 Le dossier de travail doit être un clone de `main`. Il ne l'était pas au départ : il ne contenait qu'un
 prototype de juin 2025 (index.html de 60 Ko, sans CDF ni LDC). Ce prototype a été archivé dans
 `.freebuff/_ancien_proto_2025/` (dossier ignoré par git) avant d'installer le vrai clone.
 
-Contrôle d'intégrité du clone : `git hash-object index.html` doit renvoyer le SHA du blob distant
-(`4de1b909268e6f41beb4b48fbec072e255b68dd3` pour la tête ci-dessus).
+Contrôle d'intégrité du clone : `git diff --stat origin/main` doit être vide.
 
 ---
 
@@ -48,15 +49,16 @@ Contrôle d'intégrité du clone : `git hash-object index.html` doit renvoyer le
 
 ## 3. Règles de code
 
-- **Tout reste dans `index.html`** (HTML + CSS + JS), sauf raison forte (idée 13 de `AMELIORATIONS.md`).
-  Aucun CSS/JS externe : les anciens `style.css` et `app.js`, jamais chargés par la page, ont été retirés
-  du dépôt le 7 nov. 2026. Ne pas les ressusciter sans décision explicite.
-- **Navigation par onglets** : liens `data-tab-link="ligue1|ligue2|ligue3|ldc|cdf|barrages|palmares|classement|base"`,
+- **Le site est découpé en trois fichiers** : `index.html` (structure), `style.css` (styles), `app.js`
+  (application). Ne pas réintroduire de bloc `<style>` ou `<script>` inline, ni de bundler : le dépôt
+  reste sans build. `app.js` est un script classique, chargé sans `type="module"`, pour que les fonctions
+  restent globales (attributs `onclick` du HTML, `cdf_format_test.js`).
+- **Navigation par onglets** : liens `data-tab-link="ligue1|ligue2|ligue3|ldc|cdf|barrages|palmares|classement|joueurs"`,
   conteneurs `#<id>-content`, classe `.tab-content.active`, liens de pied de page `data-tab-link-footer`.
 - **CSS** : réutiliser les variables déjà définies dans `:root` (`--bg-color`, `--card-bg`, `--text-color-dark`,
   `--border-color`, couleurs par onglet) au lieu de recoder des couleurs.
 - **`.freebuff/` est ignoré par git** : ne jamais le committer (il contient aussi la sauvegarde de l'ancien prototype).
-- **Pas de nouvelle image lourde non compressée** (le dépôt pèse déjà ~22 Mo).
+- **Pas de nouvelle image lourde non compressée** (le dépôt pèse déjà ~11 Mo).
 - **`main` uniquement**, et **pas de `git push` sans demande explicite**.
 - Ne pas casser les données existantes : toute évolution de structure (`cdfData`, `ldcData`, `seasons`,
   `palmarès`) doit rester lisible par les sauvegardes déjà présentes (migration douce).
@@ -69,9 +71,9 @@ Contrôle d'intégrité du clone : `git hash-object index.html` doit renvoyer le
 node cdf_format_test.js
 ```
 
-Doit finir par **`RESULTAT: 189 reussis, 0 echecs`** (référence du 5 déc. 2026).
+Doit finir par **`RESULTAT: 195 reussis, 0 echecs`** (référence du 5 déc. 2026).
 À relancer après **toute** modification touchant CDF, LDC, classement, palmarès, saisons, logos ou le
-moteur de match. Le test charge `index.html` et l'exécute dans un contexte simulé : il fournit
+moteur de match, au découpage HTML/CSS/JS ou aux logos. Le test charge `app.js` et l'exécute dans un contexte simulé : il fournit
 `googleAccessToken = 'fake-token'` mais **aucun `fetch`**, donc les appels Drive échouent silencieusement
 et ne doivent jamais toucher le vrai Drive.
 
@@ -106,13 +108,17 @@ Ne jamais « faire passer » un test en l'affaiblissant : si une assertion casse
 - Utilitaires : `showMessage(msg, durée, estErreur)`, `resolveLogoUrl(logo, label)`, `BASE_URL`, `FALLBACK_LOGO`,
   `clubMonogramDataUri(nom)`, `getClubLogo`, `getClubTrophiesHTML`, `getSeasonTeamUniverse`, `calculateStandings` ;
   Drive via `googleAccessToken` + `saveDataToDrive` / `saveCompToDrive(compId)` / `saveLDCToDrive`, protégé par `isSavingDriveData`.
-- Logos : plus aucun chemin d'image absent n'est demandé ; les anciens noms ne subsistent que
-  dans la liste de compatibilité `LEGACY_MISSING_LOGOS`, qui les traite comme « pas d'écusson ».
-  Le seul secours est
-  `FALLBACK_LOGO = 'embleme-peluche.svg'`. `resolveLogoUrl(logo, nom)` est la source unique de
-  l'écusson : un club sans fichier, ou dont la sauvegarde Drive garde un ancien nom (listé dans
-  `LEGACY_MISSING_LOGOS`), reçoit `clubMonogramDataUri(nom)` (initiales dorées en SVG). La roulette
-  garde ses propres initiales dessinées en canvas. Catalogue et clubs L3 ne listent que des fichiers présents.
+- Logos : `resolveLogoUrl(logo, nom)` reste la source unique de l'écusson ; `resolveLogoFile(logo, nom)`
+  donne le nom de fichier réellement utilisable (pour l'écriture et la roulette).
+  - `LEGACY_LOGO_FILES` traduit les anciens noms des sauvegardes Drive : écussons PNG passés en WebP
+    (`vafc.png` → `vafc.webp`, 13 entrées) et anciens noms disparus (`pu.png` → `peluches-united.svg`, etc.).
+  - `L3_CLUB_CRESTS` associe chaque club de Ligue 3 à son écusson SVG, utilisé aussi quand la sauvegarde
+    ne contient aucun logo : les quatre clubs n'affichent donc plus de monogramme par défaut.
+  - `clubMonogramDataUri(nom)` reste le repli pour un club vraiment sans écusson (initiales dorées en SVG),
+    et `FALLBACK_LOGO = 'embleme-peluche.svg'` le secours générique quand aucun nom n'est connu.
+  - La roulette garde ses propres initiales dessinées en canvas si aucun fichier n'est résolu.
+  - Le catalogue (`GITHUB_LOGOS_CATALOG`, 27 entrées) et les clubs L3 ne listent que des fichiers présents :
+    un test vérifie que chaque fichier cité existe, dans le catalogue comme dans `LEGACY_LOGO_FILES`.
 
 ---
 
@@ -125,14 +131,14 @@ Ne jamais « faire passer » un test en l'affaiblissant : si une assertion casse
 - Drive : le sandbox de test fournit `googleAccessToken = 'fake-token'` sans `fetch` : ne jamais compter
   sur un succès Drive pendant les tests, et ne jamais déclencher d'écriture vers le vrai compte.
 - Un match à égalité en CDF/LDC est aujourd'hui départagé **aléatoirement** (idée 1 de la feuille de route).
-- Certaines cartes (`.cdf-match-card`, `.add-club-form`) ont des couleurs codées en dur (blanc, `#f8f9fa`,
+- Certaines cartes (`.cdf-match-card`) ont des couleurs codées en dur (blanc, `#f8f9fa`,
   `#f1f3f5`) : à convertir avant, ou pendant, la mise en place du mode sombre.
 
 ---
 
 ## 7. Feuille de route et suivi
 
-`AMELIORATIONS.md` contient les 20 idées numérotées ; les cases se cochent **uniquement** quand l'idée
+`AMELIORATIONS.md` contient les 22 idées numérotées ; les cases se cochent **uniquement** quand l'idée
 est réellement implémentée et vérifiée. Ordre de travail recommandé (dépendances) :
 
 1. Mode sombre (tokeniser les couleurs une fois pour toutes) — idée 9.

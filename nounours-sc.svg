@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Nounours SC">
+  <defs>
+    <linearGradient id="nsc-field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14684a"/>
+      <stop offset="0.55" stop-color="#0c4a34"/>
+      <stop offset="1" stop-color="#062b1e"/>
+    </linearGradient>
+    <linearGradient id="nsc-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbe9b0"/>
+      <stop offset="0.5" stop-color="#e3b64e"/>
+      <stop offset="1" stop-color="#b3821f"/>
+    </linearGradient>
+  </defs>
+
+  <path d="M128 8 L231 40 V130 C231 189 184 227 128 248 C72 227 25 189 25 130 V40 Z" fill="url(#nsc-gold)"/>
+  <path d="M128 22 L218 49 V130 C218 180 178 214 128 233 C78 214 38 180 38 130 V49 Z" fill="url(#nsc-field)" stroke="#fbe9b0" stroke-width="1.6" stroke-opacity=".45"/>
+
+  <!-- Couronne de champion -->
+  <g>
+    <path d="M94 74 L106 92 L128 66 L150 92 L162 74 L158 106 H98 Z" fill="url(#nsc-gold)" stroke="#7a5610" stroke-width="1.4" stroke-linejoin="round"/>
+    <circle cx="94" cy="72" r="4.4" fill="#fbe9b0"/>
+    <circle cx="128" cy="63" r="4.8" fill="#fbe9b0"/>
+    <circle cx="162" cy="72" r="4.4" fill="#fbe9b0"/>
+    <rect x="98" y="106" width="60" height="7" rx="2" fill="#b3821f"/>
+  </g>
+
+  <!-- Tête d'ours sous la couronne -->
+  <g>
+    <circle cx="101" cy="134" r="15" fill="#d8c39a"/>
+    <circle cx="155" cy="134" r="15" fill="#d8c39a"/>
+    <circle cx="101" cy="134" r="7" fill="#062b1e"/>
+    <circle cx="155" cy="134" r="7" fill="#062b1e"/>
+    <circle cx="128" cy="158" r="35" fill="#e9dcc0"/>
+    <ellipse cx="128" cy="170" rx="18" ry="13" fill="#fff6e2"/>
+    <ellipse cx="128" cy="163" rx="6.2" ry="4.6" fill="#062b1e"/>
+    <path d="M128 167 V173" stroke="#062b1e" stroke-width="2" stroke-linecap="round"/>
+    <path d="M119 176 C124 181 132 181 137 176" stroke="#062b1e" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="115" cy="150" r="3.8" fill="#062b1e"/>
+    <circle cx="141" cy="150" r="3.8" fill="#062b1e"/>
+  </g>
+
+  <!-- Deux petites étoiles de victoire -->
+  <g fill="#fbe9b0" opacity=".9">
+    <path d="M74 150 L77 158 L85 158 L78.5 163 L81 171 L74 166 L67 171 L69.5 163 L63 158 L71 158 Z"/>
+    <path d="M182 150 L185 158 L193 158 L186.5 163 L189 171 L182 166 L175 171 L177.5 163 L171 158 L179 158 Z"/>
+  </g>
+
+  <path d="M78 192 H178 L166 216 H90 Z" fill="url(#nsc-gold)"/>
+  <text x="128" y="210" text-anchor="middle" font-family="Oswald, 'Arial Narrow', Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="2" fill="#062b1e">NSC</text>
+</svg>

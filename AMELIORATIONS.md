@@ -2,8 +2,8 @@
 
 Liste d'idées pour faire évoluer le projet, classées par thème et par impact/effort.
 
-**Légende** : ✅ = fait et vérifié. Dernière vérification : **7 novembre 2026**. Les chiffres cités
-(nombre de lignes de `index.html`, nombre d'assertions des tests) sont ceux mesurés à cette date.
+**Légende** : ✅ = fait et vérifié. Dernière vérification : **5 décembre 2026**. Les chiffres cités
+(nombre de lignes des fichiers, nombre d'assertions des tests) sont ceux mesurés à cette date.
 Une case ne se coche que si l'idée est réellement implémentée **et** vérifiée.
 
 ---
@@ -95,11 +95,16 @@ Vérifier que le bracket CDF/LDC (qui utilise `overflow-x: auto`) soit bien util
 
 ## 🛠️ Technique / robustesse
 
-### 13. Découper le fichier `index.html` (17 038 lignes au 5 déc. 2026)
-Tout est dans un seul fichier (HTML + CSS + JS). Le découper en `style.css`, `app.js` et `index.html` réduirait le risque de bugs et faciliterait la maintenance.
+### ✅ 13. Découper le fichier `index.html` (17 038 lignes avant découpage)
+Tout était dans un seul fichier (HTML + CSS + JS). Le découper en `style.css`, `app.js` et `index.html` réduit le risque de bugs et facilite la maintenance.
 - **Effort** : élevé · **Impact** : ⭐⭐⭐⭐ (qualité de code)
-- [ ] **Statut (7 nov. 2026)** : non fait. Aucun CSS/JS externe : les anciens `style.css` et `app.js`,
-  jamais chargés, ont été retirés du dépôt le 7 nov. 2026. `index.html` reste à 17 038 lignes (5 déc. 2026).
+- [x] **Fait et vérifié (5 déc. 2026)** : `index.html` ne garde que la structure (1 152 lignes, 73 Ko),
+  le CSS est dans `style.css` (8 122 lignes) et le JavaScript dans `app.js` (7 416 lignes), chargé en
+  script classique pour conserver les fonctions globales. Extraction sans changement de comportement :
+  les 195 assertions passent, `index.html` est vérifié par les tests. Les ~165 lignes de JavaScript et ~55 lignes
+  de CSS du rendu de la « Base des clubs » (onglet supprimé, `#base-clubs-grid` absent du DOM) ont été
+  retirées, avec la modale de promotion restée sans appelant (158 lignes de JS, 17 de HTML, 8 règles CSS) ;
+  `baseClubsData` reste, comme archive d'historique.
 
 ### ✅ 14. Créer un `.gitignore` avec `.freebuff/`
 Le dossier `.freebuff/` (base de données interne de l'app) apparaît constamment en untracked. L'ajouter au `.gitignore` éviterait tout risque de le committer par erreur.
@@ -114,7 +119,7 @@ Les clubs sont définis dans plusieurs endroits (données initiales, base clubs,
 ### 16. Tests automatisés plus complets
 Le fichier `cdf_format_test.js` teste déjà la CDF et le Classement. Étendre aux saisons (création, switch, suppression, migration) et à la LDC sécuriserait les évolutions futures.
 - **Effort** : faible · **Impact** : ⭐⭐⭐⭐
-- [ ] **Statut (5 déc. 2026)** : partiellement fait. La suite compte désormais **189 assertions**
+- [ ] **Statut (5 déc. 2026)** : partiellement fait. La suite compte désormais **195 assertions**
   (et non 26) et couvre la CDF, la LDC (tirage, BYE, vainqueurs, trophée), le Classement, le tri,
   les swap, le catalogue de logos et l'univers des saisons passées. Restent à couvrir : création,
   bascule, suppression et migration d'une saison.
@@ -138,6 +143,22 @@ Un lien public de lecture seule (ou édition partagée) pour montrer le champion
 ### 20. Génération d'un récapitulatif de fin de saison
 Un « Journal de la saison » auto-généré : classements finaux, champions, meilleurs buteurs, montées/descentes, en mode récap imprimable.
 - **Effort** : moyen · **Impact** : ⭐⭐⭐⭐
+
+---
+
+## ✅ Livrés hors feuille de route (5 déc. 2026)
+
+### 21. Alléger les écussons PNG
+Les 13 écussons PNG pesaient 4 954 883 octets (jusqu'à 1 051 201 pour `As_doudou_c.png`) et bloquaient le chargement mobile.
+- **Fait et vérifié** : conversion en WebP 256 px (135 696 octets, −97,3 %), noms `.png` → `.webp` dans le
+  catalogue, les données initiales et les tribunes. `LEGACY_LOGO_FILES` traduit les anciens noms encore
+  présents dans les sauvegardes Drive, donc aucune sauvegarde ne casse.
+
+### 22. Créer les écussons des clubs de Ligue 3
+Peluches United, FC Doudou, Oursons FC et Nounours SC n'avaient aucun fichier d'écusson (monogrammes).
+- **Fait et vérifié** : quatre écussons SVG dessinés (2 à 3 Ko chacun), déclarés dans `GITHUB_LOGOS_CATALOG`
+  et dans les données initiales. `L3_CLUB_CRESTS` les applique aussi aux sauvegardes Drive sans logo,
+  donc les monogrammes disparaissent partout. `champions.html` suit la conversion WebP.
 
 ---
 

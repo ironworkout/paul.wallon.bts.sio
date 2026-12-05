@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="FC Doudou">
+  <defs>
+    <linearGradient id="fcd-field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7d3a63"/>
+      <stop offset="0.55" stop-color="#5a2549"/>
+      <stop offset="1" stop-color="#3d1832"/>
+    </linearGradient>
+    <linearGradient id="fcd-pink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd3e0"/>
+      <stop offset="1" stop-color="#f4a7c1"/>
+    </linearGradient>
+  </defs>
+
+  <path d="M128 8 L231 40 V130 C231 189 184 227 128 248 C72 227 25 189 25 130 V40 Z" fill="#f4c9d8"/>
+  <path d="M128 22 L218 49 V130 C218 180 178 214 128 233 C78 214 38 180 38 130 V49 Z" fill="url(#fcd-field)" stroke="#ffd3e0" stroke-width="1.6" stroke-opacity=".45"/>
+
+  <!-- Cœur en fond, la douceur du jeu -->
+  <path d="M128 196 C94 172 66 152 66 124 C66 104 82 90 100 92 C112 93 122 101 128 112 C134 101 144 93 156 92 C174 90 190 104 190 124 C190 152 162 172 128 196 Z" fill="#f4a7c1" opacity=".22"/>
+
+  <!-- Tête d'ours câline -->
+  <g>
+    <circle cx="102" cy="104" r="15" fill="url(#fcd-pink)"/>
+    <circle cx="154" cy="104" r="15" fill="url(#fcd-pink)"/>
+    <circle cx="102" cy="104" r="7" fill="#5a2549"/>
+    <circle cx="154" cy="104" r="7" fill="#5a2549"/>
+    <circle cx="128" cy="130" r="34" fill="url(#fcd-pink)"/>
+    <ellipse cx="128" cy="142" rx="17" ry="13" fill="#fff1f6"/>
+    <ellipse cx="128" cy="135" rx="6" ry="4.4" fill="#5a2549"/>
+    <path d="M128 139 V145" stroke="#5a2549" stroke-width="2" stroke-linecap="round"/>
+    <path d="M120 148 C124 153 132 153 136 148" stroke="#5a2549" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="116" cy="123" r="3.6" fill="#5a2549"/>
+    <circle cx="140" cy="123" r="3.6" fill="#5a2549"/>
+  </g>
+
+  <!-- Petit cœur sur l'épaule -->
+  <path d="M76 76 C71 72 64 74 64 81 C64 88 72 93 79 98 C86 93 94 88 94 81 C94 74 87 72 82 76 L79 79 Z" fill="#ffe1eb" opacity=".85"/>
+
+  <path d="M78 182 H178 L166 206 H90 Z" fill="#f4c9d8"/>
+  <text x="128" y="200" text-anchor="middle" font-family="Oswald, 'Arial Narrow', Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="2" fill="#5a2549">FCD</text>
+</svg>

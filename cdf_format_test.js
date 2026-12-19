@@ -64,6 +64,7 @@ js += `
     populateSwapTargetClubs, onSwapSeasonChange, getClubRawLogo, getSeasonTeamUniverse, executeSwapOrChangeClub,
     removeSelectedCatalogLogo: window.removeSelectedCatalogLogo, restoreRemovedCatalogLogos: window.restoreRemovedCatalogLogos,
     removeSelectedCatalogLogo: window.removeSelectedCatalogLogo, restoreRemovedCatalogLogos: window.restoreRemovedCatalogLogos,
+    openApoursTvOffer,
     startLDCDraw, renderLDCBracket, advanceLDCWinner, resolveLDCByeMatch, renderLDCSetupPanel, renderLDCNationalPanel, ldcLeagueTeams,
     LDC_ROUND_NAMES, LDC_TARGET_CLUBS,
     submitLDCInternationalClub: window.submitLDCInternationalClub,
@@ -262,6 +263,12 @@ assert(['peluches-united.svg', 'fc-doudou.svg', 'oursons-fc.svg', 'nounours-sc.s
 assert(!catalogFiles.some(f => f.endsWith('.png') && !['teddy-shooting.png', 'l2.png', 'OIP.png'].includes(f)), 'Aucun ecusson PNG dans le catalogue (WebP ou SVG)');
 const legacyFiles = Object.values(T.LEGACY_LOGO_FILES);
 assert(legacyFiles.every(f => fs.existsSync(f)), 'Tous les fichiers de compatibilite existent');
+
+console.log('\n=== TEST PUBLICITES APOURS TV ===\n');
+['apours-tv.svg', 'apours-tv-dark.svg', 'apours-tv-icon.svg', 'apours-tv-app.svg'].forEach(f => {
+    assert(fs.existsSync(f), 'Asset Apours TV present : ' + f);
+});
+assert(typeof T.openApoursTvOffer === 'function', 'Offre Apours TV : fonction globale presente');
 
 console.log('\n=== TEST SAISONS ANTERIEURES : CLUBS REMPLACES ===\n');
 // Scenario : saison passee avec X et Y, remplaces aujourd'hui par P et Q dans l'effectif.

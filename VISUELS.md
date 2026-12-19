@@ -166,3 +166,32 @@ Un gabarit unique (`buildScorebug`) sert les deux diffuseurs :
 
 Le trophée de la LDC porte désormais une **étoile** gravée en or sur la panse, reprise à côté du
 bandeau « Champion LDC ».
+
+---
+
+## Apours TV — la télé des ours (19 déc. 2026)
+
+Parodie de plateforme de streaming pour le championnat : « l'Apple TV des ours ». Identité minimaliste
+façon keynote (noir, gris, blanc), avec un logo dans le style Apple revisité : une pomme croquée dont
+la silhouette porte deux oreilles d'ours et sa feuille. Le mot-symbole utilise la pile de polices système
+(`-apple-system, SF Pro Display, Helvetica Neue...`), avec « tv » en gras comme sur les logos de télé.
+
+| Fichier | Format | Usage |
+|---|---|---|
+| `apours-tv-icon.svg` | 64 × 64 | Pomme-ours seule, version claire (barre d'écran de la TV simulée) |
+| `apours-tv.svg` | 260 × 72 | Logo horizontal clair « Apours tv » (spot, bandeau Ligue 2, pied de page) |
+| `apours-tv-dark.svg` | 260 × 72 | Même logo en encre sombre pour fonds clairs (bandeau bas de la pub Ligue 1) |
+| `apours-tv-app.svg` | 256 × 256 | Tuile d'application arrondie (dock de la TV, icône flottante du spot) |
+
+Total des quatre SVG : **5,2 Ko**.
+
+### Régie publicitaire
+
+- **Ligue 1 Peluches** : encart `.pub-l1` dans l'onglet Ligue 1, palette bleu nuit / or, grand « L1 »
+  en filigrane, trophée L1, scorebug « Valenciennes FC 1 — 1 PSG Peluches », bande claire
+  « La Ligue 1, à suivre sur Apours TV ».
+- **Apours TV** : bandeau compact dans l'onglet Ligue 2 (`.pub-apours--compact`), spot complet avant le
+  pied de page (`#apours-tv-pub`) avec écran TV simulé, et pastille « Partenaires officiels » dans le
+  pied de page (`#footer-partenaires`).
+- Toutes les annonces portent une étiquette « Pub » et sont masquées à l'impression. Le bouton
+  « Essayer Apours TV » appelle `openApoursTvOffer()` et rappelle que la plateforme est fictive.

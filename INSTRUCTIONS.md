@@ -12,11 +12,11 @@ Créé le **7 novembre 2026**, après une vérification complète du dépôt et 
 | Dépôt | `https://github.com/ironworkout/paul.wallon.bts.sio` |
 | Visibilité | publique |
 | Branches | `main` uniquement (branche par défaut) |
-| Tête de `main` | voir `git log --oneline -1` (dernière vérification : 5 déc. 2026) |
-| `index.html` | 72 362 octets, **1 134 lignes** (structure seule ; mise à jour du 5 déc. 2026) |
-| `style.css` | 208 547 octets, **8 122 lignes** (feuille de style complète) |
-| `app.js` | 392 959 octets, **7 416 lignes** (application, script classique) |
-| Suite de tests | `cdf_format_test.js` → **195 réussis, 0 échec** |
+| Tête de `main` | voir `git log --oneline -1` (dernière vérification : 19 déc. 2026) |
+| `index.html` | 80 367 octets, **1 248 lignes** (structure seule ; mise à jour du 19 déc. 2026) |
+| `style.css` | 231 935 octets, **8 884 lignes** (feuille de style complète) |
+| `app.js` | 393 409 octets, **7 423 lignes** (application, script classique) |
+| Suite de tests | `cdf_format_test.js` → **200 réussis, 0 échec** |
 | Taille du dépôt | ~11 Mo |
 | Build | **aucun** (pas de bundler) ; Node ne sert qu'aux tests |
 
@@ -71,7 +71,7 @@ Contrôle d'intégrité du clone : `git diff --stat origin/main` doit être vide
 node cdf_format_test.js
 ```
 
-Doit finir par **`RESULTAT: 195 reussis, 0 echecs`** (référence du 5 déc. 2026).
+Doit finir par **`RESULTAT: 200 reussis, 0 echecs`** (référence du 19 déc. 2026).
 À relancer après **toute** modification touchant CDF, LDC, classement, palmarès, saisons, logos ou le
 moteur de match, au découpage HTML/CSS/JS ou aux logos. Le test charge `app.js` et l'exécute dans un contexte simulé : il fournit
 `googleAccessToken = 'fake-token'` mais **aucun `fetch`**, donc les appels Drive échouent silencieusement
@@ -119,6 +119,12 @@ Ne jamais « faire passer » un test en l'affaiblissant : si une assertion casse
   - La roulette garde ses propres initiales dessinées en canvas si aucun fichier n'est résolu.
   - Le catalogue (`GITHUB_LOGOS_CATALOG`, 27 entrées) et les clubs L3 ne listent que des fichiers présents :
     un test vérifie que chaque fichier cité existe, dans le catalogue comme dans `LEGACY_LOGO_FILES`.
+- Publicités (19 déc. 2026) : deux campagnes fictives dans `index.html` — `#pub-ligue1` (onglet Ligue 1),
+  `#pub-apours-l2` (bandeau compact dans l'onglet Ligue 2), `#apours-tv-pub` (spot avant le pied de page)
+  et `#footer-partenaires`. Styles dans le bloc « Régie publicitaire » en fin de `style.css` ;
+  `openApoursTvOffer()` dans `app.js` affiche le message de plateforme fictive. Visuels : `apours-tv.svg`
+  (clair), `apours-tv-dark.svg` (sombre), `apours-tv-icon.svg` (icône) et `apours-tv-app.svg` (tuile).
+  Cinq assertions de `cdf_format_test.js` vérifient la présence des quatre SVG et de la fonction globale.
 
 ---
 
@@ -138,7 +144,7 @@ Ne jamais « faire passer » un test en l'affaiblissant : si une assertion casse
 
 ## 7. Feuille de route et suivi
 
-`AMELIORATIONS.md` contient les 22 idées numérotées ; les cases se cochent **uniquement** quand l'idée
+`AMELIORATIONS.md` contient les 23 idées numérotées ; les cases se cochent **uniquement** quand l'idée
 est réellement implémentée et vérifiée. Ordre de travail recommandé (dépendances) :
 
 1. Mode sombre (tokeniser les couleurs une fois pour toutes) — idée 9.

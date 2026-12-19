@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Application Apours TV">
+  <defs>
+    <linearGradient id="atv-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#33343b"/>
+      <stop offset="0.48" stop-color="#16171c"/>
+      <stop offset="1" stop-color="#06070a"/>
+    </linearGradient>
+    <radialGradient id="atv-glow" cx="0.26" cy="0.08" r="0.9">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="0.55" stop-color="#ffffff" stop-opacity="0.03"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="atv-mark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d9dae0"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="248" height="248" rx="58" fill="url(#atv-bg)"/>
+  <rect x="4" y="4" width="248" height="248" rx="58" fill="url(#atv-glow)"/>
+  <rect x="5.5" y="5.5" width="245" height="245" rx="56.5" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2"/>
+  <g fill="url(#atv-mark)" transform="translate(64 36) scale(2)">
+    <circle cx="16.6" cy="17.2" r="8.2"/>
+    <circle cx="47.4" cy="17.2" r="8.2"/>
+    <path d="M32 24.8
+             C34.2 22 37 20 41 20.1
+             C44.8 20.2 48.5 22.4 50.1 25.5
+             A16 16 0 0 0 50.1 44.5
+             C52 44.8 53.2 45.8 53.4 46.6
+             C54 51.5 49 58.6 39.5 60.2
+             C36.8 60.9 34.2 60.9 32 58.4
+             C31.2 60.2 29.6 61.1 27.2 60.8
+             C18.4 59.4 10.6 50.4 9.4 40.2
+             C8.6 31.6 12.4 24.2 19.8 21.2
+             C23.8 19.6 28.6 21.2 32 24.8 Z"/>
+    <path d="M31.4 14.4
+             C30.4 9.6 33.2 5.2 38.8 3.6
+             C39.8 9 36.6 13.6 31.4 14.4 Z"/>
+  </g>
+  <text x="128" y="214" text-anchor="middle" fill="#f5f5f7" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', Arial, sans-serif" font-size="58" font-weight="700" letter-spacing="-1.5">tv</text>
+</svg>

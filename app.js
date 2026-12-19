@@ -7276,6 +7276,13 @@ function initActuTickers() {
 initPlayersUI();
 initActuTickers();
 
+/* ==================== Régie publicitaire ==================== */
+// Apours TV est la plateforme de télé fictive du championnat : le bouton
+// de l'annonce renvoie une réponse d'ours, pas une vraie souscription.
+function openApoursTvOffer() {
+    showMessage('Apours TV : plateforme fictive. Aucun ours n’a été débité — ils n’ont pas de carte bancaire.', 4500);
+}
+
 /* ==================== Habillage 2026 (sceau, révélation, projecteur) ==================== */
 /* =================================================================
    PELUCHE ÉLITE — HABILLAGE 2026
@@ -7365,7 +7372,7 @@ initActuTickers();
 
     /* Révélation douce des blocs au défilement */
     const revealables = Array.from(document.querySelectorAll(
-        '.tab-content .carousel, .tab-content .banner-coupe, .tab-content .joueurs-hero, .backcover'
+        '.tab-content .carousel, .tab-content .banner-coupe, .tab-content .joueurs-hero, .tab-content .pub-l1, .tab-content .pub-apours--compact, .pub-apours, .backcover'
     ));
     if (!reduceMotion && 'IntersectionObserver' in window && revealables.length) {
         doc.classList.add('ui-motion');

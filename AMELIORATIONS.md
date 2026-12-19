@@ -2,7 +2,7 @@
 
 Liste d'idées pour faire évoluer le projet, classées par thème et par impact/effort.
 
-**Légende** : ✅ = fait et vérifié. Dernière vérification : **5 décembre 2026**. Les chiffres cités
+**Légende** : ✅ = fait et vérifié. Dernière vérification : **19 décembre 2026**. Les chiffres cités
 (nombre de lignes des fichiers, nombre d'assertions des tests) sont ceux mesurés à cette date.
 Une case ne se coche que si l'idée est réellement implémentée **et** vérifiée.
 
@@ -119,7 +119,7 @@ Les clubs sont définis dans plusieurs endroits (données initiales, base clubs,
 ### 16. Tests automatisés plus complets
 Le fichier `cdf_format_test.js` teste déjà la CDF et le Classement. Étendre aux saisons (création, switch, suppression, migration) et à la LDC sécuriserait les évolutions futures.
 - **Effort** : faible · **Impact** : ⭐⭐⭐⭐
-- [ ] **Statut (5 déc. 2026)** : partiellement fait. La suite compte désormais **195 assertions**
+- [ ] **Statut (19 déc. 2026)** : partiellement fait. La suite compte désormais **200 assertions**
   (et non 26) et couvre la CDF, la LDC (tirage, BYE, vainqueurs, trophée), le Classement, le tri,
   les swap, le catalogue de logos et l'univers des saisons passées. Restent à couvrir : création,
   bascule, suppression et migration d'une saison.
@@ -159,6 +159,18 @@ Peluches United, FC Doudou, Oursons FC et Nounours SC n'avaient aucun fichier d'
 - **Fait et vérifié** : quatre écussons SVG dessinés (2 à 3 Ko chacun), déclarés dans `GITHUB_LOGOS_CATALOG`
   et dans les données initiales. `L3_CLUB_CRESTS` les applique aussi aux sauvegardes Drive sans logo,
   donc les monogrammes disparaissent partout. `champions.html` suit la conversion WebP.
+
+## ✅ Livrés hors feuille de route (19 déc. 2026)
+
+### 23. Intégrer des publicités fictives Ligue 1 et Apours TV
+Deux campagnes maison dans le ton du site : un encart pour la Ligue 1 dans son onglet et une plateforme
+de télé fictive, Apours TV, « l'Apple TV des ours ».
+- **Fait et vérifié** : encart « Ligue 1 Peluches » dans l'onglet Ligue 1 (bandeau bleu nuit, trophée,
+  scorebug, lien vers le classement et les clubs) ; bandeau Apours TV dans l'onglet Ligue 2 ; spot complet
+  avant le pied de page (écran TV simulé, offre à 0 € payable en câlins, bouton qui affiche un message de
+  plateforme fictive) ; pastille « Partenaires officiels » dans le pied de page. Logo pomme-ours croquée
+  en quatre déclinaisons SVG (5,2 Ko au total) : icône, version claire, version sombre et tuile
+  d'application. Rendus contrôlés à 1440 px et 390 px, console vide, 200 tests OK.
 
 ---
 

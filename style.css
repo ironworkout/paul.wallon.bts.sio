@@ -8120,3 +8120,765 @@ html.ui-motion .reveal.is-in { opacity: 1; transform: none; }
 @media print {
     .page-progress, .backcover, .hero-seal, .hero-live, body::after { display: none !important; }
 }
+
+/* =====================================================================
+   RÉGIE PUBLICITAIRE — Album 2026
+   Deux campagnes fictives : Ligue 1 Peluches et Apours TV (la télé des ours).
+   ===================================================================== */
+.pub {
+    --pub-tv-font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', Arial, sans-serif;
+}
+.pub-tag {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.48);
+    border-radius: 5px;
+    background: rgba(7, 12, 24, 0.32);
+    color: rgba(255, 255, 255, 0.86);
+    font-family: 'Open Sans', sans-serif;
+    font-size: 0.54rem;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.pub-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 11px 18px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: linear-gradient(160deg, #ffe6a4, var(--album-gold) 58%, #d99a12);
+    color: #231a00;
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.15;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 14px 28px -18px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.pub-btn:hover { transform: translateY(-1px); box-shadow: 0 18px 32px -18px rgba(0, 0, 0, 0.85); }
+.pub-btn i { font-size: 0.82em; }
+
+.pub-btn--tv {
+    min-height: 42px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: #f5f5f7;
+    color: #0a0b10;
+    font-family: var(--pub-tv-font);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    text-transform: none;
+    box-shadow: none;
+}
+.pub-btn--tv:hover { background: #ffffff; box-shadow: 0 10px 28px -14px rgba(255, 255, 255, 0.35); }
+
+/* ---------- Campagne Ligue 1 ---------- */
+#pub-ligue1, #pub-apours-l2 { scroll-margin-top: 96px; }
+.pub-l1 {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+    gap: clamp(18px, 3vw, 40px);
+    align-items: center;
+    margin: 0 0 26px;
+    padding: clamp(26px, 3.4vw, 42px) clamp(20px, 3.4vw, 44px) 0;
+    border-radius: 26px;
+    overflow: hidden;
+    color: #f7f3e8;
+    background:
+        radial-gradient(90% 130% at 88% 4%, rgba(240, 180, 41, 0.3), transparent 52%),
+        radial-gradient(80% 120% at 4% 96%, rgba(55, 120, 255, 0.45), transparent 58%),
+        linear-gradient(128deg, #060d20 0%, #0c2464 46%, #1746d1 100%);
+    box-shadow: 0 34px 74px -50px rgba(7, 12, 24, 0.85), inset 0 0 0 1px rgba(240, 180, 41, 0.24);
+}
+
+/* faisceau de projecteur */
+.pub-l1::before {
+    content: "";
+    position: absolute;
+    top: -40%;
+    right: 4%;
+    width: 58%;
+    height: 190%;
+    z-index: -1;
+    transform: rotate(11deg);
+    background: conic-gradient(from 190deg at 64% 0%, transparent 0deg, rgba(255, 255, 255, 0.13) 18deg, transparent 44deg);
+    pointer-events: none;
+}
+
+/* lignes de terrain et trame diagonale */
+.pub-l1::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(90deg, transparent 49.7%, rgba(255, 255, 255, 0.06) 49.7% 50.3%, transparent 50.3%),
+        repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 22px);
+    pointer-events: none;
+}
+
+.pub-l1__copy { position: relative; z-index: 1; min-width: 0; }
+.pub-l1__brand { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 9px; margin-bottom: 15px; }
+.pub-l1__badge {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(160deg, #ffffff, #dbe7ff);
+    color: #0c2464;
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.6);
+}
+.pub-l1__wordmark {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+}
+.pub-l1__wordmark b { color: var(--album-gold); font-weight: 700; }
+.pub-l1__since {
+    flex-basis: 100%;
+    color: rgba(247, 243, 232, 0.6);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+.pub-l1__title {
+    margin: 0 0 12px;
+    color: #fffdf7;
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(1.8rem, 3.2vw, 2.75rem);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.005em;
+    text-transform: uppercase;
+    text-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+.pub-l1__title em {
+    display: inline-block;
+    color: var(--album-gold-light);
+    font-family: var(--album-serif);
+    font-size: 1.04em;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    text-transform: none;
+}
+.pub-l1__text {
+    max-width: 48ch;
+    margin: 0 0 14px;
+    color: rgba(247, 243, 232, 0.84);
+    font-size: 0.92rem;
+    line-height: 1.55;
+}
+.pub-l1__points { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 20px; padding: 0; list-style: none; }
+.pub-l1__points li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    color: rgba(247, 243, 232, 0.92);
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+.pub-l1__points i { color: var(--album-gold); font-size: 0.6rem; }
+.pub-l1__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 18px; }
+.pub-l1__link {
+    padding-bottom: 2px;
+    border-bottom: 1px solid rgba(255, 246, 223, 0.4);
+    color: #fff6df;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+}
+.pub-l1__link:hover { color: var(--album-gold-light); border-color: currentColor; }
+
+.pub-l1__visual {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 206px;
+}
+.pub-l1__giant {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: rgba(255, 255, 255, 0.065);
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(7rem, 13vw, 11rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    text-shadow: 0 0 40px rgba(240, 180, 41, 0.12);
+    pointer-events: none;
+    white-space: nowrap;
+}
+.pub-l1__spot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+.pub-l1__spot .trophee {
+    --t: 104px;
+    filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 16px rgba(240, 180, 41, 0.35));
+}
+.pub-l1__spot span {
+    color: rgba(255, 246, 223, 0.66);
+    font-size: 0.54rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+.pub-l1__scorebug {
+    position: relative;
+    z-index: 2;
+    width: min(100%, 330px);
+    padding: 10px 14px 11px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 13px;
+    background: linear-gradient(160deg, rgba(6, 12, 28, 0.92), rgba(10, 22, 52, 0.84));
+    box-shadow: 0 18px 36px -22px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    text-align: center;
+    transform: rotate(-1.5deg);
+}
+.pub-l1__live {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px 3px 6px;
+    border-radius: 999px;
+    background: rgba(232, 17, 45, 0.94);
+    color: #fff;
+    font-size: 0.5rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+.pub-l1__live i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #fff;
+    animation: pubLive 1.8s ease-in-out infinite;
+}
+.pub-l1__scorebug strong {
+    display: block;
+    margin: 6px 0 2px;
+    color: #fffdf7;
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.92rem;
+    letter-spacing: 0.02em;
+    line-height: 1.25;
+    text-transform: uppercase;
+}
+.pub-l1__scorebug strong span { color: var(--album-gold); }
+.pub-l1__scorebug small {
+    color: rgba(247, 243, 232, 0.58);
+    font-size: 0.6rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+.pub-l1__footer {
+    position: relative;
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin: 20px calc(-1 * clamp(20px, 3.4vw, 44px)) 0;
+    padding: 11px clamp(20px, 3.4vw, 44px);
+    background: linear-gradient(180deg, #fffdf8, #f4eee0);
+    color: #4b5366;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+.pub-l1__footer img { display: block; width: auto; height: 28px; }
+
+/* ---------- Campagne Apours TV (bandeau Ligue 2) ---------- */
+.pub-apours--compact {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px 22px;
+    margin: 0 0 26px;
+    padding: 20px clamp(20px, 3vw, 30px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 22px;
+    overflow: hidden;
+    color: #f5f5f7;
+    background:
+        radial-gradient(80% 150% at 92% 0%, rgba(90, 140, 255, 0.3), transparent 55%),
+        radial-gradient(60% 120% at 4% 100%, rgba(240, 180, 41, 0.14), transparent 55%),
+        linear-gradient(120deg, #0a0b10, #151821 56%, #0b0d13);
+    box-shadow: 0 28px 60px -44px rgba(7, 12, 24, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+.pub-apours--compact::after {
+    content: "";
+    position: absolute;
+    right: -30px;
+    bottom: -70px;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 0 0 26px rgba(255, 255, 255, 0.025), 0 0 0 52px rgba(255, 255, 255, 0.015);
+    pointer-events: none;
+}
+.pub-apours--compact .pub-tag { top: 10px; right: 12px; color: rgba(245, 245, 247, 0.55); }
+.pub-apours__lockup { display: block; width: auto; height: 38px; flex: none; }
+.pub-apours__compact-copy { display: flex; flex-direction: column; gap: 2px; flex: 1 1 240px; min-width: 0; }
+.pub-apours__compact-copy strong {
+    color: #f5f5f7;
+    font-family: var(--pub-tv-font);
+    font-size: 1.04rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+}
+.pub-apours__compact-copy span { color: #a1a1a6; font-size: 0.8rem; }
+.pub-apours--compact .pub-btn { position: relative; z-index: 1; flex: none; }
+
+/* ---------- Campagne Apours TV (spot avant le pied de page) ---------- */
+.pub-apours {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(46px, 6vw, 84px) 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    color: #f5f5f7;
+    background:
+        radial-gradient(900px 480px at 82% 18%, rgba(70, 120, 255, 0.22), transparent 62%),
+        radial-gradient(700px 420px at 8% 90%, rgba(240, 180, 41, 0.1), transparent 60%),
+        linear-gradient(180deg, #06070b 0%, #0c0e15 58%, #090b11 100%);
+}
+.pub-apours::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: var(--album-noise);
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+}
+.pub-apours::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: min(calc(100% - 40px), 1320px);
+    height: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, transparent, rgba(240, 180, 41, 0.55), transparent);
+    pointer-events: none;
+}
+.pub-apours__inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    gap: clamp(30px, 5vw, 72px);
+    align-items: center;
+}
+.pub-apours .pub-tag { top: 0; right: clamp(16px, 3vw, 26px); }
+.pub-apours__copy { min-width: 0; }
+.pub-apours__lockup { display: block; width: auto; height: clamp(36px, 4vw, 44px); margin-bottom: 22px; }
+.pub-apours__kicker {
+    margin: 0 0 10px;
+    color: #a1a1a6;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+.pub-apours__title {
+    margin: 0 0 16px;
+    color: #f5f5f7;
+    font-family: var(--pub-tv-font);
+    font-size: clamp(2.1rem, 4.2vw, 3.65rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-align: left;
+    text-transform: none;
+    text-wrap: balance;
+}
+.pub-apours__title em { display: block; color: #86868b; font-style: normal; }
+.pub-apours__text {
+    max-width: 52ch;
+    margin: 0 0 22px;
+    color: #c7c7cc;
+    font-family: var(--pub-tv-font);
+    font-size: 0.98rem;
+    line-height: 1.62;
+    letter-spacing: -0.005em;
+}
+.pub-apours__features { display: grid; gap: 12px; margin: 0 0 24px; padding: 0; list-style: none; }
+.pub-apours__features li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: #d5d5da;
+    font-family: var(--pub-tv-font);
+    font-size: 0.8rem;
+    line-height: 1.45;
+}
+.pub-apours__features i {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #f5f5f7;
+    font-size: 0.8rem;
+}
+.pub-apours__features b {
+    display: block;
+    color: #f5f5f7;
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+.pub-apours__features span { color: #a1a1a6; }
+.pub-apours__offer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px 22px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.pub-apours__price {
+    display: block;
+    color: #f5f5f7;
+    font-family: var(--pub-tv-font);
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+}
+.pub-apours__price small { margin-left: 4px; color: #86868b; font-size: 0.7rem; font-weight: 500; letter-spacing: 0; }
+.pub-apours__price-note {
+    display: block;
+    margin-top: 5px;
+    color: #86868b;
+    font-family: var(--pub-tv-font);
+    font-size: 0.68rem;
+}
+.pub-apours__legal { margin: 16px 0 0; color: #86868b; font-size: 0.64rem; line-height: 1.5; }
+
+.pub-apours__device { position: relative; min-width: 0; perspective: 1400px; }
+.pub-apours__device::before {
+    content: "";
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: -26px;
+    height: 60px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.75), transparent);
+    filter: blur(10px);
+    z-index: -1;
+}
+.pub-tv {
+    position: relative;
+    width: min(100%, 560px);
+    margin: 0 auto;
+    padding: 9px;
+    border-radius: 22px;
+    background: linear-gradient(150deg, #3a3b42, #101115 38%, #050507);
+    box-shadow: 0 50px 90px -46px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    transform: rotate(-1.4deg);
+}
+.pub-tv__screen {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    padding: 14px 16px 16px;
+    border-radius: 15px;
+    background:
+        radial-gradient(90% 90% at 84% 0%, rgba(23, 70, 209, 0.55), transparent 58%),
+        radial-gradient(70% 80% at 4% 100%, rgba(240, 180, 41, 0.16), transparent 60%),
+        linear-gradient(160deg, #101521 0%, #080b13 62%, #05070c 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.pub-tv__top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 12px;
+    color: rgba(245, 245, 247, 0.62);
+    font-size: 0.56rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.pub-tv__top img { width: 17px; height: 17px; object-fit: contain; }
+.pub-tv__top b {
+    color: #f5f5f7;
+    font-family: var(--pub-tv-font);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-transform: none;
+}
+.pub-tv__nav { margin-left: 4px; }
+.pub-tv__time { margin-left: auto; font-family: 'Roboto Mono', monospace; }
+.pub-tv__hero {
+    position: relative;
+    padding: 12px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    overflow: hidden;
+    background: linear-gradient(120deg, rgba(23, 70, 209, 0.5), rgba(7, 12, 24, 0.65) 62%, rgba(240, 180, 41, 0.16));
+}
+.pub-tv__live {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: rgba(232, 17, 45, 0.92);
+    color: #fff;
+    font-size: 0.48rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+.pub-tv__live i {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #fff;
+    animation: pubLive 1.8s ease-in-out infinite;
+}
+.pub-tv__hero h4 {
+    margin: 8px 0 2px;
+    color: #fffdf7;
+    font-family: var(--pub-tv-font);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    text-transform: none;
+}
+.pub-tv__hero p {
+    margin: 0;
+    color: rgba(245, 245, 247, 0.64);
+    font-family: var(--pub-tv-font);
+    font-size: 0.6rem;
+    line-height: 1.4;
+}
+.pub-tv__match {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 10px;
+    color: #fff;
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+.pub-tv__match img {
+    width: 22px;
+    height: 22px;
+    padding: 2px;
+    border-radius: 50%;
+    background: #fff;
+    object-fit: contain;
+}
+.pub-tv__match b { color: var(--album-gold); font-family: 'Roboto Mono', monospace; font-size: 0.86rem; }
+.pub-tv__match em { margin: 0 1px; color: rgba(245, 245, 247, 0.42); font-style: normal; }
+.pub-tv__progress {
+    display: block;
+    height: 3px;
+    margin-top: 10px;
+    border-radius: 3px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.12);
+}
+.pub-tv__progress i { display: block; width: 58%; height: 100%; background: linear-gradient(90deg, var(--album-gold), #ffe6a4); }
+.pub-tv__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 9px; }
+.pub-tv__tile {
+    padding: 9px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.055);
+    color: #f5f5f7;
+    font-family: var(--pub-tv-font);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+}
+.pub-tv__tile span {
+    display: block;
+    margin-top: 3px;
+    color: rgba(245, 245, 247, 0.48);
+    font-size: 0.5rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.pub-apours__float-app {
+    position: absolute;
+    left: clamp(-18px, -1.6vw, -8px);
+    bottom: -26px;
+    width: clamp(64px, 7vw, 88px);
+    height: auto;
+    border-radius: 24%;
+    filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.6));
+    animation: pubFloat 6s ease-in-out infinite;
+}
+@keyframes pubFloat {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50% { transform: translateY(-7px) rotate(-1deg); }
+}
+@keyframes pubLive {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.8); }
+}
+
+/* ---------- Partenaires dans le pied de page ---------- */
+.footer-partners {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(240, 180, 41, 0.16);
+}
+.footer-partners__label {
+    color: rgba(255, 247, 230, 0.48);
+    font-family: 'Open Sans', sans-serif;
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+.footer-partners__l1 {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px;
+    border: 1px solid rgba(240, 180, 41, 0.3);
+    border-radius: 8px;
+    color: #ffe6a4;
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+.footer-partners__apours { display: inline-flex; align-items: center; margin-left: auto; }
+.footer-partners__apours img { display: block; width: auto; height: 28px; opacity: 0.88; transition: opacity 0.2s ease; }
+.footer-partners__apours:hover img { opacity: 1; }
+.footer-partners + .copyright { margin-top: 18px; padding-top: 0; border-top: 0; }
+
+/* ---------- Responsive régie ---------- */
+@media (max-width: 980px) {
+    .pub-apours__inner { grid-template-columns: 1fr; gap: 42px; }
+    .pub-apours__copy { order: 1; }
+    .pub-apours__device { order: 2; padding: 0 6px 14px; }
+    .pub-apours__float-app { left: 6px; bottom: -18px; }
+}
+
+@media (max-width: 820px) {
+    .pub-l1 { grid-template-columns: 1fr; }
+    .pub-l1__visual { min-height: 0; margin-top: 2px; }
+    .pub-l1__giant { top: 44%; font-size: clamp(6rem, 24vw, 9rem); }
+    .pub-l1__spot .trophee { --t: 92px; }
+    .pub-l1__footer { margin-top: 22px; }
+}
+
+@media (max-width: 640px) {
+    .pub-l1, .pub-apours--compact { border-radius: 19px; }
+    .pub-l1 { gap: 14px; margin-bottom: 18px; padding-top: 22px; }
+    .pub-l1__brand { margin-bottom: 12px; }
+    .pub-l1__title { font-size: clamp(1.65rem, 8vw, 2.2rem); }
+    .pub-l1__text { font-size: 0.85rem; }
+    .pub-l1__points { gap: 6px; margin-bottom: 16px; }
+    .pub-l1__points li { font-size: 0.63rem; }
+    .pub-l1__visual { flex-direction: row; align-items: center; gap: 8px; }
+    .pub-l1__giant { display: none; }
+    .pub-l1__spot { flex: none; }
+    .pub-l1__spot .trophee { --t: 72px; }
+    .pub-l1__spot span { display: none; }
+    .pub-l1__scorebug { flex: 1 1 0; width: auto; min-width: 0; padding: 8px 10px; transform: none; }
+    .pub-l1__scorebug strong { font-size: 0.8rem; }
+    .pub-l1__scorebug small { font-size: 0.54rem; }
+    .pub-l1__footer { font-size: 0.56rem; }
+    .pub-apours--compact { margin-bottom: 18px; padding: 20px 16px 16px; gap: 12px; }
+    .pub-apours__lockup { height: 32px; }
+    .pub-apours__compact-copy strong { font-size: 0.92rem; }
+    .pub-apours__compact-copy span { font-size: 0.74rem; }
+    .pub-apours--compact .pub-btn { width: 100%; }
+    .pub-apours__title { font-size: clamp(1.9rem, 9.4vw, 2.7rem); }
+    .pub-apours__text { font-size: 0.9rem; }
+    .pub-apours__offer { align-items: flex-start; flex-direction: column; }
+    .pub-tv { padding: 7px; border-radius: 18px; transform: none; }
+    .pub-tv__screen { aspect-ratio: auto; min-height: 226px; padding: 11px 11px 12px; border-radius: 12px; }
+    .pub-tv__nav { display: none; }
+    .pub-tv__time { margin-left: auto; }
+    .pub-apours__float-app { left: 4px; bottom: -16px; width: 62px; }
+    .footer-partners { gap: 10px 14px; }
+    .footer-partners__apours { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pub-l1__live i,
+    .pub-tv__live i,
+    .pub-apours__float-app { animation: none !important; }
+}
+
+@media print {
+    .pub, .pub-apours, .footer-partners { display: none !important; }
+}

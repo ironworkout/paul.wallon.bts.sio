@@ -79,6 +79,7 @@ js += `
     get baseClubsData() { return baseClubsData; }, set baseClubsData(v) { baseClubsData = v; },
     computePlayerStats, collectPlayerMatchSheets, distributeClubGoals, freezeMatchScorers, collectEditableMatches,
     createPlayerRecord, archivePlayerRecord, normalisePlayersData, playersNumberIsTaken, resolvePlayerClubId, playersSavePayload,
+    DEFAULT_PLAYERS, PLAYER_PHOTOS, DEFAULT_PLAYER_CREATED_AT, buildDefaultPlayersData, mergeDefaultPlayers, playerPhotoAlt, playerPhotoUrl, playersClubName,
     buildActuItems,
     buildPalmaresActuItems,
     groupMatchesBySeason,
@@ -858,6 +859,37 @@ assert(records.highestScoring.home === 'A' || records.highestScoring.away === 'A
 const saisonGroups = T.groupMatchesBySeason([{ seasonId: 1, match: {} }, { seasonId: 2, match: {} }, { seasonId: 2, match: {} }]);
 assert(saisonGroups.length === 2 && saisonGroups[0].seasonId === 2 && saisonGroups[0].matches.length === 2, 'Feuilles de match groupees et triees par saison');
 assert(saisonGroups.every(group => group.missing === group.matches.length), 'Compteur a renseigner par saison');
+
+// ==================== EFFECTIF DE BASE : 48 JOUEURS A PORTRAIT ====================
+console.log('\n=== TEST EFFECTIF DE BASE (48 JOUEURS) ===\n');
+const basePlayers = T.buildDefaultPlayersData();
+assert(T.DEFAULT_PLAYERS.length === 48 && basePlayers.players.length === 48, 'Effectif de base : 48 joueurs');
+assert(T.DEFAULT_PLAYERS.every(p => p.name && Number.isInteger(p.number) && (p.position === 'ATT' || p.position === 'GB') && p.club && p.photo && p.look), 'Chaque joueur de base a nom, numero, poste, club, photo et allure');
+assert(new Set(T.DEFAULT_PLAYERS.map(p => p.name)).size === 48, 'Les 48 noms de joueurs sont uniques');
+assert(new Set(T.DEFAULT_PLAYERS.map(p => p.photo)).size === 48, 'Les 48 photos de joueurs sont uniques');
+assert(T.DEFAULT_PLAYERS.every(p => fs.existsSync(p.photo)), 'Les 48 photos existent dans le depot');
+assert(T.DEFAULT_PLAYERS.every(p => /^joueurs\/[a-z0-9-]+\.webp$/.test(p.photo)), 'Photos nommees en kebab-case WebP dans joueurs/');
+const baseByClub = {};
+T.DEFAULT_PLAYERS.forEach(p => { (baseByClub[p.club] = baseByClub[p.club] || []).push(p); });
+assert(Object.keys(baseByClub).length === 12, 'Effectif de base reparti sur 12 clubs (L1 et L2)');
+assert(Object.values(baseByClub).every(list => list.length === 4 && list.filter(p => p.position === 'GB').length === 1 && list.filter(p => p.position === 'ATT').length === 3), 'Chaque club : un gardien et trois attaquants');
+assert(Object.values(baseByClub).every(list => new Set(list.map(p => p.number)).size === 4), 'Numeros de maillot uniques dans chaque club');
+assert(basePlayers.players.every(p => p.id && p.active === true && p.clubId.startsWith('c_') && p.photo.startsWith('joueurs/') && p.createdAt === T.DEFAULT_PLAYER_CREATED_AT), 'Effectif de base construit avec ids, clubId et photo');
+assert(new Set(basePlayers.players.map(p => p.id)).size === 48, 'Identifiants des 48 joueurs de base uniques');
+assert(Object.keys(basePlayers.clubs).length === 12 && Object.values(basePlayers.clubs).every(c => c.goalkeeperId && c.order.length === 4), 'Effectif de base : 12 clubs avec gardien et ordre');
+assert(T.PLAYER_PHOTOS.length === 54 && T.DEFAULT_PLAYERS.every(p => T.PLAYER_PHOTOS.some(item => item.file === p.photo && item.name.includes(p.name))), 'Photos des joueurs proposees dans le selecteur (6 + 48)');
+assert(T.resolveLogoUrl('joueurs/barnabe-grizzli.webp').endsWith('/joueurs/barnabe-grizzli.webp'), 'Photo de joueur resolue vers le depot');
+assert(T.playerPhotoAlt({ name: 'Barnabé Grizzli', photo: 'joueurs/barnabe-grizzli.webp' }) === 'Barnabé Grizzli, gros ours brun', 'Texte alternatif : nom du joueur et allure du doudou');
+assert(T.playerPhotoAlt({ name: 'Joueur sans portrait', photo: '' }) === 'Joueur sans portrait', 'Texte alternatif : repli sur le nom du joueur');
+T.playersData = { players: [], clubs: {}, fileId: null, filename: 'peluches_joueurs.json' };
+T.normalisePlayersData({ players: [{ id: 'p_ancien', name: 'Ancien Joueur', number: 7, position: 'ATT', clubId: 'c_club_a', photo: '', active: false, createdAt: 1 }], clubs: {} });
+assert(T.mergeDefaultPlayers() === 48 && T.playersData.players.length === 49, 'Fusion douce : 48 joueurs de base ajoutes aux joueurs Drive');
+T.mergeDefaultPlayers();
+assert(T.playersData.players.length === 49, 'Fusion douce idempotente : aucun doublon');
+assert(T.playersData.players.find(p => p.id === 'p_ancien').active === false, 'Fusion douce : joueur Drive et son archivage conserves');
+const mergedClubs = Object.keys(T.playersData.clubs);
+assert(mergedClubs.length === 12 && mergedClubs.every(id => T.playersData.clubs[id].goalkeeperId && T.playersData.clubs[id].order.length === 4), 'Fusion douce : 12 clubs de base avec gardien et ordre');
+T.playersData = { players: [], clubs: {}, fileId: null, filename: 'peluches_joueurs.json' };
 
 console.log('RESULTAT: ' + pass + ' reussis, ' + fail + ' echecs');
 console.log('========================================');

@@ -195,3 +195,17 @@ Total des quatre SVG : **5,2 Ko**.
   pied de page (`#footer-partenaires`).
 - Toutes les annonces portent une étiquette « Pub » et sont masquées à l'impression. Le bouton
   « Essayer Apours TV » appelle `openApoursTvOffer()` et rappelle que la plateforme est fictive.
+
+---
+
+## Portraits des joueurs (20 déc. 2026)
+
+Les 48 photos des peluches joueuses sont recadrées en carré autour du doudou (cadrage centré, ajusté
+à la main pour les doudous les plus petits ou décalés), réduites en 256 × 256 px et livrées en WebP
+q80 dans `joueurs/`. Le nom du fichier est le nom du joueur
+en kebab-case (`Barnabé Grizzli` → `joueurs/barnabe-grizzli.webp`). Poids total : 196 Ko.
+
+Dans le site, chaque portrait s'affiche dans l'avatar rond existant (`.joueurs-avatar`,
+`.player-modal-avatar`, `object-fit: cover`) : tableau des joueurs, podiums, fiche joueur et sélecteur
+« Photo du joueur ». Son texte alternatif reprend le nom du joueur et l'allure du doudou
+(« Barnabé Grizzli, gros ours brun »).

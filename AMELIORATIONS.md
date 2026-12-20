@@ -2,7 +2,7 @@
 
 Liste d'idées pour faire évoluer le projet, classées par thème et par impact/effort.
 
-**Légende** : ✅ = fait et vérifié. Dernière vérification : **19 décembre 2026**. Les chiffres cités
+**Légende** : ✅ = fait et vérifié. Dernière vérification : **20 décembre 2026**. Les chiffres cités
 (nombre de lignes des fichiers, nombre d'assertions des tests) sont ceux mesurés à cette date.
 Une case ne se coche que si l'idée est réellement implémentée **et** vérifiée.
 
@@ -119,7 +119,7 @@ Les clubs sont définis dans plusieurs endroits (données initiales, base clubs,
 ### 16. Tests automatisés plus complets
 Le fichier `cdf_format_test.js` teste déjà la CDF et le Classement. Étendre aux saisons (création, switch, suppression, migration) et à la LDC sécuriserait les évolutions futures.
 - **Effort** : faible · **Impact** : ⭐⭐⭐⭐
-- [ ] **Statut (19 déc. 2026)** : partiellement fait. La suite compte désormais **200 assertions**
+- [ ] **Statut (20 déc. 2026)** : partiellement fait. La suite compte désormais **220 assertions**
   (et non 26) et couvre la CDF, la LDC (tirage, BYE, vainqueurs, trophée), le Classement, le tri,
   les swap, le catalogue de logos et l'univers des saisons passées. Restent à couvrir : création,
   bascule, suppression et migration d'une saison.
@@ -171,6 +171,17 @@ de télé fictive, Apours TV, « l'Apple TV des ours ».
   plateforme fictive) ; pastille « Partenaires officiels » dans le pied de page. Logo pomme-ours croquée
   en quatre déclinaisons SVG (5,2 Ko au total) : icône, version claire, version sombre et tuile
   d'application. Rendus contrôlés à 1440 px et 390 px, console vide, 200 tests OK.
+
+## ✅ Livrés hors feuille de route (20 déc. 2026)
+
+### 24. Photos et noms des 48 joueurs peluches
+Les photos des doudous prises par Paul (48 images) donnent un visage et un nom à l'onglet Joueurs.
+- **Fait et vérifié** : 48 portraits carrés 256 px recadrés et convertis en WebP (`joueurs/<slug>.webp`,
+  196 Ko au total) ; 48 noms drôles tirés de l'apparence de chaque doudou (Barnabé Grizzli, Polo Manchot,
+  Zébulon Zorg, Anselme Museau…) ; effectif de base de 12 clubs de L1/L2 × 4 joueurs (1 gardien, 3
+  attaquants) chargé au démarrage et fusionné sans perte avec Drive ; portraits ajoutés au sélecteur
+  « Photo du joueur » ; textes alternatifs « Nom, allure du doudou » ; rendus contrôlés à 1440 px et
+  390 px (0 débordement, filtres et fiche joueur OK), 220 tests OK.
 
 ---
 

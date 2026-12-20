@@ -19,12 +19,28 @@ Navigation par onglets, une page unique :
 | Barrages | Accession / maintien, avec échanges de places entre ligues et tirs au but interactifs |
 | Palmarès | Trophées par club, Hall of Fame des saisons imprimable et records all-time |
 | Classement | Classement général, triable (officiel, total, par compétition) |
-| Joueurs | Fiches avec photo, buteurs saisis match par match, arrêts des gardiens calculés |
+| Joueurs | Effectif de 48 joueurs (portrait, nom, club, poste), fiches, buteurs saisis match par match, arrêts des gardiens calculés |
 
 Saisons séparées pour la CDF et la LDC (sélecteur de saison par compétition).
 
 En fin de saison, l’assistant vérifie les scores manquants, attribue le trophée du champion,
 propose les montées/descentes, archive la saison et peut créer la suivante sans perdre l’historique.
+
+## Effectif et photos des joueurs
+
+L'onglet **Joueurs** démarre avec un effectif de base de **48 joueurs** : les 12 clubs de Ligue 1 et
+Ligue 2, chacun avec un gardien et trois attaquants (numéros 1, 9, 10 et 11). Chaque joueur porte le
+portrait de son doudou, recadré en carré 256 px dans `joueurs/` (WebP q80, nom kebab-case tiré du nom
+du joueur, ex. `joueurs/barnabe-grizzli.webp`), et un nom choisi d'après l'allure de la peluche
+(couleur, animal, accessoire) : Barnabé Grizzli, Polo Manchot, Anselme Museau, Zébulon Zorg…
+
+- `DEFAULT_PLAYERS` (dans `app.js`) décrit les 48 joueurs de base ; `buildDefaultPlayersData()` les
+transforme en fiches joueurs et `mergeDefaultPlayers()` les fusionne avec le fichier Drive
+`peluches_joueurs.json` sans jamais écraser un joueur enregistré (ni son archivage).
+- Les 48 portraits complètent aussi la liste « Photo du joueur » de la fiche joueur (`PLAYER_PHOTOS`),
+à côté des six visuels historiques.
+- Chaque portrait a un texte alternatif : nom du joueur et description du doudou
+(« Barnabé Grizzli, gros ours brun »).
 
 ## Publicités fictives
 
@@ -62,22 +78,24 @@ Le script charge `app.js` (le JavaScript réellement servi par `index.html`) et 
 simulé. Il vérifie aussi que `index.html` référence bien `style.css` et `app.js`, puis affiche :
 
 ```
-RESULTAT: 200 reussis, 0 echecs
+RESULTAT: 220 reussis, 0 echecs
 ```
 
 Il sort en **code 1** dès qu'une assertion échoue, et tourne automatiquement en CI
 (`.github/workflows/tests.yml`) à chaque push et pull request sur `main`.
-À lancer après toute modification touchant la CDF, la LDC, le classement, le palmarès, les saisons ou les logos.
+À lancer après toute modification touchant la CDF, la LDC, le classement, le palmarès, les saisons,
+l'effectif de base, les portraits des joueurs ou les logos.
 
 ## Structure du dépôt
 
 ```
 index.html            # Structure de la page (80 Ko, 1 248 lignes)
 style.css             # Feuille de style complète (232 Ko, 8 884 lignes)
-app.js                # Application : données, rendus, Drive, roulette (393 Ko, 7 423 lignes)
-cdf_format_test.js    # Suite de tests Node (200 assertions), charge app.js
+app.js                # Application : données, rendus, Drive, roulette (395 Ko, 7 558 lignes)
+cdf_format_test.js    # Suite de tests Node (220 assertions), charge app.js
 illustrations/        # Affiche officielle 2026 (WebP 1392 et 800 px)
 icons/                # Icônes d'écran d'accueil et favicons
+joueurs/              # 48 portraits carrés des joueurs (WebP 256 px, kebab-case, 196 Ko)
 favicon.ico           # Favicon multi-tailles
 site.webmanifest      # Manifeste d'installation (nom court, couleurs, icônes)
 AMELIORATIONS.md      # Feuille de route : 23 idées, cases cochées quand c'est fait
@@ -122,6 +140,7 @@ les consignes de travail (modèle de données, pièges, protocole de vérificati
 ## Poids du dépôt
 
 Les médias pèsent ~11 Mo : WebP pour les illustrations et les écussons, SVG pour la Ligue 3, MP3 pour les hymnes.
+Les 48 portraits des joueurs (20 déc. 2026) pèsent 196 Ko (WebP 256 × 256 px, q80).
 Les 6 illustrations ont été converties en WebP le 7 novembre 2026 (11,8 Mo → 0,7 Mo, −94 %).
 Les 13 écussons PNG ont été convertis en WebP 256 px le 5 décembre 2026 (4 954 883 octets → 135 696 octets, −97 %).
 L'affiche de clôture 2026 est livrée en deux tailles WebP (1392 px, 206 Ko ; 800 px, 59 Ko).

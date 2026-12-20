@@ -800,14 +800,12 @@ async function loadAllDataFromDrive() {
 
     // Charger les joueurs
     playersData.fileId = await findOrCreateFile(playersData.filename, JSON.stringify({ players: [], clubs: {} }));
+    let playersLoadedFromDrive = false;
     if (playersData.fileId) {
         const playersContent = await readFileContent(playersData.fileId);
         if (playersContent) {
             try { normalisePlayersData(JSON.parse(playersContent)); } catch (e) { normalisePlayersData({}); }
-            const loadedPlayers = playersData.players.filter(player => player.active !== false).length;
-            setPlayersSaveStatus(loadedPlayers
-                ? `${loadedPlayers} joueur${loadedPlayers > 1 ? 's' : ''} chargé${loadedPlayers > 1 ? 's' : ''} depuis Drive.`
-                : 'Aucun joueur enregistré sur Drive pour le moment.', 'ok');
+            playersLoadedFromDrive = true;
         }
     }
 
@@ -820,6 +818,16 @@ async function loadAllDataFromDrive() {
     // actuels du registre. Une seule passe, idempotente, persistée si des changements.
     const harmonized = harmonizeStoredClubNames();
     if (harmonized) rebuildClubRegistry();
+
+    // Effectif de base (48 joueurs à portrait) : fusion douce avec les joueurs du Drive,
+    // sans écraser un joueur déjà enregistré ni son état archivé.
+    mergeDefaultPlayers();
+    if (playersLoadedFromDrive) {
+        const loadedPlayers = playersData.players.filter(player => player.active !== false).length;
+        setPlayersSaveStatus(loadedPlayers
+            ? `${loadedPlayers} joueur${loadedPlayers > 1 ? 's' : ''} chargé${loadedPlayers > 1 ? 's' : ''} depuis Drive.`
+            : 'Aucun joueur enregistré sur Drive pour le moment.', 'ok');
+    }
     if ((identityChanged || harmonized) && googleAccessToken) {
         await saveDataToDrive('l1');
         await saveDataToDrive('l2');
@@ -5803,16 +5811,86 @@ document.addEventListener('DOMContentLoaded', () => {
 // Buts et passes saisis match par match, arrets des gardiens deduits des buts encaisses.
 const PLAYER_POSITION_LABELS = { ATT: 'Attaquant', GB: 'Gardien' };
 const GOALKEEPER_SHOTS_FACED_PER_MATCH = 3.5;
+
+// Effectif de base du championnat : 48 joueurs, 12 clubs de Ligue 1 et Ligue 2,
+// un gardien et trois attaquants par club. Chaque joueur porte la photo de son doudou
+// (portrait carré WebP rangé dans joueurs/, nommé en kebab-case) et un nom tiré de son apparence.
+const DEFAULT_PLAYER_CREATED_AT = Date.UTC(2026, 0, 1);
+const DEFAULT_PLAYERS = [
+    // Valenciennes FC
+    { name: 'Yanis Tempête', number: 1, position: 'GB', club: 'Valenciennes FC', photo: 'joueurs/yanis-tempete.webp', look: 'soldat en armure blanche' },
+    { name: 'Loulou Ruban', number: 9, position: 'ATT', club: 'Valenciennes FC', photo: 'joueurs/loulou-ruban.webp', look: 'ourson brun à ruban rose' },
+    { name: 'Pilou Lutin', number: 10, position: 'ATT', club: 'Valenciennes FC', photo: 'joueurs/pilou-lutin.webp', look: 'lutin au bonnet bleu pointu' },
+    { name: 'Benoît Cocon', number: 11, position: 'ATT', club: 'Valenciennes FC', photo: 'joueurs/benoit-cocon.webp', look: 'agneau blanc dans son coussin orange' },
+    // Toulours FC
+    { name: 'Polo Manchot', number: 1, position: 'GB', club: 'Toulours FC', photo: 'joueurs/polo-manchot.webp', look: 'pingouin en salopette bleue' },
+    { name: 'Hugo Hibou', number: 9, position: 'ATT', club: 'Toulours FC', photo: 'joueurs/hugo-hibou.webp', look: 'hibou à casquette blanche' },
+    { name: 'Cédric Piou', number: 10, position: 'ATT', club: 'Toulours FC', photo: 'joueurs/cedric-piou.webp', look: 'petit oiseau bleu' },
+    { name: 'Léo Salopette', number: 11, position: 'ATT', club: 'Toulours FC', photo: 'joueurs/leo-salopette.webp', look: 'ours beige à salopette bleue' },
+    // Peluche FC
+    { name: 'Bobby Boule', number: 1, position: 'GB', club: 'Peluche FC', photo: 'joueurs/bobby-boule.webp', look: 'boule orange souriante' },
+    { name: 'Clément Dunk', number: 9, position: 'ATT', club: 'Peluche FC', photo: 'joueurs/clement-dunk.webp', look: 'ours à casquette blanche' },
+    { name: 'Rita Pois', number: 10, position: 'ATT', club: 'Peluche FC', photo: 'joueurs/rita-pois.webp', look: 'souris à nœud rouge à pois' },
+    { name: 'Nina Nœud', number: 11, position: 'ATT', club: 'Peluche FC', photo: 'joueurs/nina-noeud.webp', look: 'souris à gros nœud rouge' },
+    // PSG Peluches
+    { name: 'Momo Poilu', number: 1, position: 'GB', club: 'PSG Peluches', photo: 'joueurs/momo-poilu.webp', look: 'monstre rose tout poilu' },
+    { name: 'Gaston Brasier', number: 9, position: 'ATT', club: 'PSG Peluches', photo: 'joueurs/gaston-brasier.webp', look: 'grand dragon orange' },
+    { name: 'Côme Étoile', number: 10, position: 'ATT', club: 'PSG Peluches', photo: 'joueurs/come-etoile.webp', look: 'ours bleu métallisé à étoile' },
+    { name: 'Micka Short', number: 11, position: 'ATT', club: 'PSG Peluches', photo: 'joueurs/micka-short.webp', look: 'souris à short rouge' },
+    // Olympique Ours
+    { name: 'Barnabé Grizzli', number: 1, position: 'GB', club: 'Olympique Ours', photo: 'joueurs/barnabe-grizzli.webp', look: 'gros ours brun' },
+    { name: 'Marcel Caramiel', number: 9, position: 'ATT', club: 'Olympique Ours', photo: 'joueurs/marcel-caramiel.webp', look: 'ours caramel tout doux' },
+    { name: 'Gaspard Frisottis', number: 10, position: 'ATT', club: 'Olympique Ours', photo: 'joueurs/gaspard-frisottis.webp', look: 'ours brun frisé' },
+    { name: 'Gaétan Grison', number: 11, position: 'ATT', club: 'Olympique Ours', photo: 'joueurs/gaetan-grison.webp', look: 'gros ours gris tout doux' },
+    // AS Carrotes
+    { name: 'Anselme Museau', number: 1, position: 'GB', club: 'AS Carrotes', photo: 'joueurs/anselme-museau.webp', look: 'âne gris à nez rouge' },
+    { name: 'Bibi Bourriquet', number: 9, position: 'ATT', club: 'AS Carrotes', photo: 'joueurs/bibi-bourriquet.webp', look: 'petit âne gris aux grandes oreilles' },
+    { name: 'Paulo Laine', number: 10, position: 'ATT', club: 'AS Carrotes', photo: 'joueurs/paulo-laine.webp', look: 'agneau crème aux oreilles roses' },
+    { name: 'Milo Grandes-Oreilles', number: 11, position: 'ATT', club: 'AS Carrotes', photo: 'joueurs/milo-grandes-oreilles.webp', look: 'petit extraterrestre vert aux grandes oreilles' },
+    // AS Saint-Ettours
+    { name: 'Zébulon Zorg', number: 1, position: 'GB', club: 'AS Saint-Ettours', photo: 'joueurs/zebulon-zorg.webp', look: 'alien vert à trois yeux' },
+    { name: 'Célestin Vichy', number: 9, position: 'ATT', club: 'AS Saint-Ettours', photo: 'joueurs/celestin-vichy.webp', look: 'ours à chemise vichy verte' },
+    { name: 'Anatole Vichy', number: 10, position: 'ATT', club: 'AS Saint-Ettours', photo: 'joueurs/anatole-vichy.webp', look: 'ours à chemise vichy verte' },
+    { name: 'Norbert Sieste', number: 11, position: 'ATT', club: 'AS Saint-Ettours', photo: 'joueurs/norbert-sieste.webp', look: 'ours crème allongé à plat ventre' },
+    // Patapouf FC
+    { name: 'Hippolyte Sacoche', number: 1, position: 'GB', club: 'Patapouf FC', photo: 'joueurs/hippolyte-sacoche.webp', look: 'gros hippopotame à sacoche marron' },
+    { name: 'Roméo Trompe', number: 9, position: 'ATT', club: 'Patapouf FC', photo: 'joueurs/romeo-trompe.webp', look: 'éléphant bleu à oreilles vertes' },
+    { name: 'Pablo Porc', number: 10, position: 'ATT', club: 'Patapouf FC', photo: 'joueurs/pablo-porc.webp', look: 'cochon rose' },
+    { name: 'Davy Flipper', number: 11, position: 'ATT', club: 'Patapouf FC', photo: 'joueurs/davy-flipper.webp', look: 'dauphin gris' },
+    // Tours FC
+    { name: 'Blaise Blaireau', number: 1, position: 'GB', club: 'Tours FC', photo: 'joueurs/blaise-blaireau.webp', look: 'blaireau noir et blanc' },
+    { name: 'Rex Croquette', number: 9, position: 'ATT', club: 'Tours FC', photo: 'joueurs/rex-croquette.webp', look: 'chien noir et beige' },
+    { name: 'Séraphin Lavande', number: 10, position: 'ATT', club: 'Tours FC', photo: 'joueurs/seraphin-lavande.webp', look: 'ours bleu lavande' },
+    { name: 'Basile Écharpe', number: 11, position: 'ATT', club: 'Tours FC', photo: 'joueurs/basile-echarpe.webp', look: 'ours gris à écharpe' },
+    // USL Abeille
+    { name: 'Pipo Pyjama', number: 1, position: 'GB', club: 'USL Abeille', photo: 'joueurs/pipo-pyjama.webp', look: 'ours en pyjama jaune' },
+    { name: 'Grégoire Pomme', number: 9, position: 'ATT', club: 'USL Abeille', photo: 'joueurs/gregoire-pomme.webp', look: 'ours à manches rayées et pomme rose' },
+    { name: 'Sacha Rayures', number: 10, position: 'ATT', club: 'USL Abeille', photo: 'joueurs/sacha-rayures.webp', look: 'chien blanc à oreilles noires et chemise rayée' },
+    { name: 'Renaud Roux', number: 11, position: 'ATT', club: 'USL Abeille', photo: 'joueurs/renaud-roux.webp', look: 'renard roux et blanc' },
+    // Clermandala 63
+    { name: 'Câline Girafon', number: 1, position: 'GB', club: 'Clermandala 63', photo: 'joueurs/caline-girafon.webp', look: 'doudou girafon tout blanc' },
+    { name: 'Nino Braise', number: 9, position: 'ATT', club: 'Clermandala 63', photo: 'joueurs/nino-braise.webp', look: 'petit dragon orange à pointes roses' },
+    { name: 'Clint Ouest', number: 10, position: 'ATT', club: 'Clermandala 63', photo: 'joueurs/clint-ouest.webp', look: 'cowboy à chemise à carreaux' },
+    { name: 'Félix Renardeau', number: 11, position: 'ATT', club: 'Clermandala 63', photo: 'joueurs/felix-renardeau.webp', look: 'renard orange et crème' },
+    // FC Poussins
+    { name: 'Théo Tortue', number: 1, position: 'GB', club: 'FC Poussins', photo: 'joueurs/theo-tortue.webp', look: 'tortue verte à casquette rouge' },
+    { name: 'Titi Canari', number: 9, position: 'ATT', club: 'FC Poussins', photo: 'joueurs/titi-canari.webp', look: 'poussin tout jaune' },
+    { name: 'Dédé Longcou', number: 10, position: 'ATT', club: 'FC Poussins', photo: 'joueurs/dede-longcou.webp', look: 'dinosaure vert au long cou' },
+    { name: 'Viktor Volt', number: 11, position: 'ATT', club: 'FC Poussins', photo: 'joueurs/viktor-volt.webp', look: 'souris jaune électrique' }
+];
+const PLAYER_PHOTO_LOOKS = Object.fromEntries(DEFAULT_PLAYERS.map(player => [player.photo, player.look]));
+
 const PLAYER_PHOTOS = [
     { file: 'rabbit-goalkeeper.webp', name: 'Lapin gardien' },
     { file: 'teddy-shooting.png', name: 'Tir de l’ours' },
     { file: 'peluches-celebration.webp', name: 'Célébration' },
     { file: 'peluches-bras-dessus-bras-dessous.webp', name: 'Bras dessus, bras dessous' },
     { file: 'teddy-crowd.webp', name: 'Public de peluches' },
-    { file: 'embleme-peluche.svg', name: 'Emblème Peluche Élite' }
+    { file: 'embleme-peluche.svg', name: 'Emblème Peluche Élite' },
+    ...DEFAULT_PLAYERS.map(player => ({ file: player.photo, name: `${player.name} — ${player.look}` }))
 ];
 
-let playersData = { players: [], clubs: {}, fileId: null, filename: 'peluches_joueurs.json' };
+let playersData = buildDefaultPlayersData();
 let playerStatsVersion = 0;
 let playerStatsCache = { key: '', stats: null };
 let playersUIState = { comp: 'all', season: 'all', club: 'all', position: 'all', search: '', sortKey: 'goals', sortDir: 'desc', matchesSeason: 'auto' };
@@ -5844,6 +5922,63 @@ function playerSeededRandom(seed) {
 function playerSlug(value) {
     const base = String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
     return base || 'joueur';
+}
+
+// Construit l'effectif de base (mêmes ids que createPlayerRecord : p_<nom>_<club>).
+function buildDefaultPlayersData() {
+    const data = { players: [], clubs: {}, fileId: null, filename: 'peluches_joueurs.json' };
+    DEFAULT_PLAYERS.forEach(entry => {
+        const club = resolveCurrentClubName(entry.club);
+        const clubId = resolvePlayerClubId(club);
+        const id = `p_${playerSlug(entry.name)}_${playerSlug(clubId)}`;
+        const player = {
+            id,
+            name: entry.name,
+            number: entry.number,
+            position: entry.position === 'GB' ? 'GB' : 'ATT',
+            clubId,
+            photo: entry.photo,
+            active: true,
+            createdAt: DEFAULT_PLAYER_CREATED_AT
+        };
+        data.players.push(player);
+        if (!data.clubs[clubId]) data.clubs[clubId] = { goalkeeperId: null, order: [] };
+        data.clubs[clubId].order.push(player.id);
+        if (player.position === 'GB' && !data.clubs[clubId].goalkeeperId) data.clubs[clubId].goalkeeperId = player.id;
+    });
+    return data;
+}
+
+// Fusion douce de l'effectif de base avec les joueurs du Drive : un joueur déjà
+// enregistré (même id) garde la priorité, y compris s'il a été archivé.
+function mergeDefaultPlayers() {
+    const defaults = buildDefaultPlayersData();
+    const known = new Set(playersData.players.map(player => player.id));
+    defaults.players.forEach(player => {
+        if (known.has(player.id)) return;
+        playersData.players.push(player);
+        known.add(player.id);
+    });
+    Object.entries(defaults.clubs).forEach(([clubId, club]) => {
+        if (!playersData.clubs[clubId]) {
+            playersData.clubs[clubId] = club;
+            return;
+        }
+        const saved = playersData.clubs[clubId];
+        saved.order = Array.isArray(saved.order) ? saved.order : [];
+        club.order.forEach(id => { if (!saved.order.includes(id)) saved.order.push(id); });
+        if (!saved.goalkeeperId) saved.goalkeeperId = club.goalkeeperId || null;
+    });
+    playerStatsVersion++;
+    playerStatsCache = { key: '', stats: null };
+    return defaults.players.length;
+}
+
+// Texte alternatif d'une photo de joueur : le nom du joueur et l'allure de son doudou.
+function playerPhotoAlt(player) {
+    const name = (player && player.name) ? String(player.name) : 'Joueur';
+    const look = player && player.photo ? PLAYER_PHOTO_LOOKS[player.photo] : '';
+    return look ? `${name}, ${look}` : name;
 }
 
 function playerPhotoUrl(player) {
@@ -6249,7 +6384,7 @@ function renderPlayersTab() {
                 ${list.length ? `<ol class="joueurs-podium__list">${list.map((player, index) => `
                     <li class="joueurs-podium__item" data-player-id="${player.id}">
                         <span class="joueurs-podium__rank joueurs-podium__rank--${index + 1}">${index + 1}</span>
-                        <img class="joueurs-avatar" src="${player.photoUrl}" alt="" loading="lazy" decoding="async">
+                        <img class="joueurs-avatar" src="${player.photoUrl}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}" loading="lazy" decoding="async">
                         <span class="joueurs-podium__name">${player.name}<small>${player.clubName}</small></span>
                         <span class="joueurs-podium__value">${valueOf(player)}<small>${unit}</small></span>
                     </li>`).join('')}</ol>` : '<p class="joueurs-empty">Aucune statistique pour le moment.</p>'}
@@ -6268,7 +6403,7 @@ function renderPlayersTab() {
         } else {
             body.innerHTML = rows.map(player => `
                 <tr data-player-id="${player.id}" class="${player.position === 'GB' ? 'is-keeper' : 'is-attacker'}">
-                    <td><div class="joueurs-name"><img class="joueurs-avatar" src="${player.photoUrl}" alt="" loading="lazy" decoding="async"><span class="joueurs-name__text"><b>${player.name}</b><small>N° ${player.number != null ? player.number : '—'}</small></span></div></td>
+                    <td><div class="joueurs-name"><img class="joueurs-avatar" src="${player.photoUrl}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}" loading="lazy" decoding="async"><span class="joueurs-name__text"><b>${player.name}</b><small>N° ${player.number != null ? player.number : '—'}</small></span></div></td>
                     <td class="joueurs-club"><img src="${player.clubLogo}" alt="" loading="lazy" decoding="async">${player.clubName}</td>
                     <td><span class="joueurs-position joueurs-position--${player.position}">${PLAYER_POSITION_LABELS[player.position]}</span></td>
                     <td>${player.matches}</td>
@@ -6439,7 +6574,7 @@ function openPlayerModal(playerId, mode) {
     const stats = player ? playerStatsFor(player.id) : null;
     const statsBlock = player ? `
         <div class="player-modal-identity">
-            <img class="player-modal-avatar" src="${playerPhotoUrl(player)}" alt="">
+            <img class="player-modal-avatar" src="${playerPhotoUrl(player)}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}">
             <div><b>${player.name}</b><small>${playersClubName(player.clubId)} · ${PLAYER_POSITION_LABELS[player.position]}</small>${playerHonourLabel(stats) ? `<span class="player-modal-honour">${playerHonourLabel(stats)}</span>` : ''}</div>
         </div>
         <div class="player-modal-stats">
@@ -6460,7 +6595,7 @@ function openPlayerModal(playerId, mode) {
     if (body) {
         body.innerHTML = `${statsBlock}
             <div class="player-form-photo">
-                <img id="player-photo-preview" src="${player ? playerPhotoUrl(player) : resolveLogoUrl('embleme-peluche.svg')}" alt="">
+                <img id="player-photo-preview" src="${player ? playerPhotoUrl(player) : resolveLogoUrl('embleme-peluche.svg')}" alt="Aperçu de la photo du joueur">
                 <div>
                     <label class="form-label">Photo du joueur</label>
                     <select class="form-control" id="player-form-photo">${photoOptions}</select>
@@ -6584,7 +6719,7 @@ function openScorersModal(matchKey) {
         const rows = attackers.map(player => {
             const value = stored[player.id] !== undefined ? Number(stored[player.id]) || 0 : (fallback[player.id] || 0);
             return `<label class="scorer-row">
-                <img class="joueurs-avatar" src="${playerPhotoUrl(player)}" alt="">
+                <img class="joueurs-avatar" src="${playerPhotoUrl(player)}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}">
                 <span>${player.name}<small>N° ${player.number != null ? player.number : '—'}</small></span>
                 <input type="number" min="0" max="${side.goals}" value="${value}" data-club-id="${clubId}" data-player-id="${player.id}">
             </label>`;
@@ -6716,7 +6851,7 @@ function renderLeagueTopScorers(standingsBodyId, leagueId, seasonId) {
     if (!top.length) { panel.innerHTML = ''; panel.style.display = 'none'; return; }
     panel.style.display = '';
     panel.innerHTML = `<h3 class="league-top-scorers__title"><i class="fas fa-shoe-prints" aria-hidden="true"></i> Soulier d’Or ${leagueId.toUpperCase()}</h3>
-        <ol class="league-top-scorers__list">${top.map(player => `<li><img class="joueurs-avatar" src="${player.photoUrl}" alt=""><span>${player.name}<small>${player.clubName}</small></span><b>${player.goals}</b></li>`).join('')}</ol>`;
+        <ol class="league-top-scorers__list">${top.map(player => `<li><img class="joueurs-avatar" src="${player.photoUrl}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}"><span>${player.name}<small>${player.clubName}</small></span><b>${player.goals}</b></li>`).join('')}</ol>`;
 }
 
 function initPlayersUI() {
@@ -7113,7 +7248,7 @@ function renderPlayerFlops() {
     const card = (kind, label, player, statLine, jab) => `
         <article class="flop-card flop-card--${kind}">
             <span class="flop-card__tag">${label}</span>
-            <img class="joueurs-avatar" src="${player.photoUrl}" alt="">
+            <img class="joueurs-avatar" src="${player.photoUrl}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}">
             <div class="flop-card__id"><b>${player.name}</b><small>${player.clubName}</small></div>
             <span class="flop-card__stat">${statLine}</span>
             <p>« ${jab} »</p>

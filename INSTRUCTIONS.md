@@ -15,9 +15,9 @@ Créé le **7 novembre 2026**, après une vérification complète du dépôt et 
 | Tête de `main` | voir `git log --oneline -1` (dernière vérification : 19 déc. 2026) |
 | `index.html` | 80 367 octets, **1 248 lignes** (structure seule ; mise à jour du 19 déc. 2026) |
 | `style.css` | 231 935 octets, **8 884 lignes** (feuille de style complète) |
-| `app.js` | 393 409 octets, **7 423 lignes** (application, script classique) |
-| Suite de tests | `cdf_format_test.js` → **200 réussis, 0 échec** |
-| Taille du dépôt | ~11 Mo |
+| `app.js` | 404 624 octets, **7 558 lignes** (application, script classique) |
+| Suite de tests | `cdf_format_test.js` → **220 réussis, 0 échec** |
+| Taille du dépôt | ~11 Mo (dont 196 Ko de portraits joueurs dans `joueurs/`) |
 | Build | **aucun** (pas de bundler) ; Node ne sert qu'aux tests |
 
 Le dossier de travail doit être un clone de `main`. Il ne l'était pas au départ : il ne contenait qu'un
@@ -71,9 +71,9 @@ Contrôle d'intégrité du clone : `git diff --stat origin/main` doit être vide
 node cdf_format_test.js
 ```
 
-Doit finir par **`RESULTAT: 200 reussis, 0 echecs`** (référence du 19 déc. 2026).
-À relancer après **toute** modification touchant CDF, LDC, classement, palmarès, saisons, logos ou le
-moteur de match, au découpage HTML/CSS/JS ou aux logos. Le test charge `app.js` et l'exécute dans un contexte simulé : il fournit
+Doit finir par **`RESULTAT: 220 reussis, 0 echecs`** (référence du 20 déc. 2026).
+À relancer après **toute** modification touchant CDF, LDC, classement, palmarès, saisons, logos,
+l'effectif de base ou les portraits des joueurs, au découpage HTML/CSS/JS ou aux logos. Le test charge `app.js` et l'exécute dans un contexte simulé : il fournit
 `googleAccessToken = 'fake-token'` mais **aucun `fetch`**, donc les appels Drive échouent silencieusement
 et ne doivent jamais toucher le vrai Drive.
 
@@ -105,6 +105,12 @@ Ne jamais « faire passer » un test en l'affaiblissant : si une assertion casse
   `computePlayerStats`, `collectPlayerMatchSheets`, `freezeMatchScorers`, `savePlayersToDrive`,
   `renderPlayerFlops` (anti-trophées) et `buildActuItems` / `refreshActuTickers` (bandeaux L1-L2) ; arrêts =
   `max(0, round(3,5 × matchs) − buts encaissés)` (`GOALKEEPER_SHOTS_FACED_PER_MATCH`).
+  Effectif de base (20 déc. 2026) : `DEFAULT_PLAYERS` = 48 joueurs (12 clubs L1/L2 × 1 GB + 3 ATT,
+  numéros 1/9/10/11), `DEFAULT_PLAYER_CREATED_AT`, `buildDefaultPlayersData()` (ids stables
+  `p_<nom>_<clubId>`), `mergeDefaultPlayers()` (fusion douce avec les joueurs Drive, sans écraser un
+  joueur ni son archivage), `PLAYER_PHOTOS` (6 visuels historiques + 48 portraits `joueurs/<slug>.webp`),
+  `PLAYER_PHOTO_LOOKS` et `playerPhotoAlt(player)` (texte alternatif « Nom, allure du doudou »).
+  Les 48 portraits sont des WebP carrés 256 px (q80, 196 Ko au total).
 - Utilitaires : `showMessage(msg, durée, estErreur)`, `resolveLogoUrl(logo, label)`, `BASE_URL`, `FALLBACK_LOGO`,
   `clubMonogramDataUri(nom)`, `getClubLogo`, `getClubTrophiesHTML`, `getSeasonTeamUniverse`, `calculateStandings` ;
   Drive via `googleAccessToken` + `saveDataToDrive` / `saveCompToDrive(compId)` / `saveLDCToDrive`, protégé par `isSavingDriveData`.
@@ -139,6 +145,10 @@ Ne jamais « faire passer » un test en l'affaiblissant : si une assertion casse
 - Un match à égalité en CDF/LDC est aujourd'hui départagé **aléatoirement** (idée 1 de la feuille de route).
 - Certaines cartes (`.cdf-match-card`) ont des couleurs codées en dur (blanc, `#f8f9fa`,
   `#f1f3f5`) : à convertir avant, ou pendant, la mise en place du mode sombre.
+- Effectif de base : `normalisePlayersData()` ne fusionne pas les 48 joueurs de base (les tests
+  l'utilisent sur des listes réduites) ; c'est `mergeDefaultPlayers()` qui le fait, après
+  `rebuildClubRegistry()` dans `loadAllDataFromDrive()`. Un joueur Drive de même id garde la priorité
+  (y compris `active: false`) et la fusion est idempotente.
 
 ---
 

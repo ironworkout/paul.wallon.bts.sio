@@ -850,7 +850,7 @@
                 <div class="joueurs-hero__text">
                     <span class="joueurs-hero__kicker"><i class="fas fa-paw" aria-hidden="true"></i> Statistiques individuelles · Édition 2026</span>
                     <h2>Joueurs <em>&amp; peluches</em></h2>
-                    <p>Buts, passes et arrêts calculés à partir des feuilles de match. Clique sur une peluche pour modifier son nom, sa photo, son allure et ses statistiques, totales ou par saison.</p>
+                    <p>Buts marqués des attaquants et buts encaissés des gardiens calculés automatiquement à partir des résultats des matchs de championnat. Clique sur une peluche pour modifier son nom, son poste ou son club et voir ses statistiques par saison.</p>
                 </div>
                 <div class="joueurs-hero__deck" id="joueurs-hero-deck" aria-hidden="true"></div>
                 <div class="joueurs-actions">
@@ -867,8 +867,8 @@
                 <label class="joueurs-search">Recherche <input type="search" id="joueurs-search-input" placeholder="Nom de la peluche ou du club..."></label>
                 <div class="joueurs-chips" role="group" aria-label="Filtrer par poste">
                     <button type="button" class="joueurs-chip is-active" data-position="all" aria-pressed="true">Tous</button>
-                    <button type="button" class="joueurs-chip" data-position="ATT" aria-pressed="false">Attaquants</button>
-                    <button type="button" class="joueurs-chip" data-position="GB" aria-pressed="false">Gardiens</button>
+                    <button type="button" class="joueurs-chip joueurs-chip--att" data-position="ATT" aria-pressed="false"><i class="fas fa-futbol" aria-hidden="true"></i> Attaquants</button>
+                    <button type="button" class="joueurs-chip joueurs-chip--gb" data-position="GB" aria-pressed="false"><i class="fas fa-hand-paper" aria-hidden="true"></i> Gardiens</button>
                 </div>
             </div>
 
@@ -890,13 +890,12 @@
                             <th scope="col"><button type="button" class="joueurs-sort" data-sort="saves">Arrêts</button></th>
                             <th scope="col"><button type="button" class="joueurs-sort" data-sort="conceded">Enc.</button></th>
                             <th scope="col"><button type="button" class="joueurs-sort" data-sort="saveRate">% arrêts</button></th>
-                            <th scope="col"><button type="button" class="joueurs-sort" data-sort="cleanSheets">CS</button></th>
                         </tr>
                     </thead>
                     <tbody id="joueurs-table-body"></tbody>
                 </table>
             </div>
-            <p class="joueurs-legend"><i class="fas fa-hand-pointer" aria-hidden="true"></i> Clique sur une peluche pour ouvrir sa fiche : nom, numéro, poste, club, photo, allure, statistiques et détail par match. Arrêts estimés : 3,5 tirs cadrés subis par match, moins les buts encaissés.</p>
+            <p class="joueurs-legend"><i class="fas fa-hand-pointer" aria-hidden="true"></i> <span>Clique sur une peluche pour ouvrir sa fiche : nom, poste, club, statistiques par saison et détail par match. Repère les postes d’un coup d’œil : <b class="joueurs-legend__att"><i class="fas fa-futbol" aria-hidden="true"></i> attaquant en or</b>, <b class="joueurs-legend__gb"><i class="fas fa-hand-paper" aria-hidden="true"></i> gardien en vert</b>. Arrêts estimés : 3,5 tirs cadrés subis par match, moins les buts encaissés.</span></p>
 
             <section class="joueurs-matches-panel">
                 <header class="joueurs-matches-head">

@@ -219,6 +219,19 @@ une peluche (nom, stats, stats par match…) et de donner plus de caractère à 
   repli stable par hash) dans le calendrier L1/L2, la saisie rapide, la feuille de match et les
   avatars des joueurs. 272 tests OK, rendus contrôlés à 1440 px et 390 px.
 
+### 28. Fiches peluches simplifiées, stats 100 % calculées par saison et gardiens distincts
+- **Fait et vérifié** : suppression du numéro de joueur et du champ « allure de la peluche » (et du
+  sélecteur / champ URL de photo : le portrait existant reste affiché, une nouvelle peluche prend
+  `embleme-peluche.svg`) ; suppression du clean sheet et de toute la saisie manuelle des stats
+  (`statsOverride`, `seasonOverrides`) : tout est calculé depuis les résultats saisis en fin de match,
+  saison par saison, dans le championnat du club du joueur (Ligue 1 ou Ligue 2) — buts marqués des
+  attaquants, buts encaissés et arrêts des gardiens, total = somme des saisons ; filtre « Compétition »
+  renommé « Championnat (L1/L2) » (les coupes restent accessibles par filtre explicite) ; le gardien
+  devient reconnaissable d'un coup d'œil : vert/teal et icône de main (badge de poste, anneau
+  d'avatar, ligne de tableau teintée, podiums, flops, héros et cartes de stats de la fiche, cartes de
+  saison, panneau gardien de la feuille de match) contre l'or et l'icône de ballon pour l'attaquant.
+  Anciens champs Drive ignorés sans migration. 277 tests OK, rendus contrôlés à 1440 px et 390 px.
+
 ---
 
 *Fichier généré pour servir de feuille de route. Les items sont classés par ordre d'impact décroissant dans chaque section — à toi de choisir ce qui te tente !*

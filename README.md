@@ -19,7 +19,7 @@ Navigation par onglets, une page unique :
 | Barrages | Accession / maintien, avec échanges de places entre ligues et tirs au but interactifs |
 | Palmarès | Trophées par club, Hall of Fame des saisons imprimable et records all-time |
 | Classement | Classement général, triable (officiel, total, par compétition) |
-| Joueurs | Effectif de 48 joueurs (portrait, nom, club, poste), fiches modifiables (identité, allure, stats manuelles, détail par match), feuilles de match (buteurs, passes, arrêts), Soulier d'Or et Gant d'Or |
+| Joueurs | Effectif de 48 joueurs (portrait, nom, club, poste), statistiques calculées automatiquement par saison (L1 ou L2 selon l'équipe), fiches modifiables (nom, poste, club), feuilles de match (buteurs, passes, arrêts), Soulier d'Or et Gant d'Or, gardiens en vert / attaquants en or |
 
 Saisons séparées pour la CDF et la LDC (sélecteur de saison par compétition).
 
@@ -29,26 +29,32 @@ propose les montées/descentes, archive la saison et peut créer la suivante san
 ## Effectif et photos des joueurs
 
 L'onglet **Joueurs** démarre avec un effectif de base de **48 joueurs** : les 12 clubs de Ligue 1 et
-Ligue 2, chacun avec un gardien et trois attaquants (numéros 1, 9, 10 et 11). Chaque joueur porte le
+Ligue 2, chacun avec un gardien et trois attaquants. Chaque joueur porte le
 portrait de son doudou, recadré en carré 256 px dans `joueurs/` (WebP q80, nom kebab-case tiré du nom
-du joueur, ex. `joueurs/barnabe-grizzli.webp`), et un nom choisi d'après l'allure de la peluche
+du joueur, ex. `joueurs/barnabe-grizzli.webp`), et un nom choisi d'après l'apparence de la peluche
 (couleur, animal, accessoire) : Barnabé Grizzli, Polo Manchot, Anselme Museau, Zébulon Zorg…
 
 - `DEFAULT_PLAYERS` (dans `app.js`) décrit les 48 joueurs de base ; `buildDefaultPlayersData()` les
 transforme en fiches joueurs et `mergeDefaultPlayers()` les fusionne avec le fichier Drive
 `peluches_joueurs.json` sans jamais écraser un joueur enregistré (ni son archivage).
-- Les 48 portraits complètent aussi la liste « Photo du joueur » de la fiche joueur (`PLAYER_PHOTOS`),
-à côté des six visuels historiques.
-- Chaque portrait a un texte alternatif : nom du joueur et description du doudou
-(« Barnabé Grizzli, gros ours brun »).
+- La photo d'une peluche n'est plus modifiable depuis la fiche : le portrait existant reste affiché
+  et une nouvelle peluche reçoit `embleme-peluche.svg`.
+- Chaque portrait a pour texte alternatif le nom du joueur (« Barnabé Grizzli »).
 
 ### Modifier une peluche
 
 - Chaque peluche s'ouvre au clic (ligne du tableau, podium, carte) dans la **Fiche de la peluche** :
-  nom, numéro, poste, club, photo (sélecteur ou URL), **allure** (`look`) et statistiques. Un chiffre
-  saisi à la main (`statsOverride`) remplace le calcul par match ; le bouton « Revenir au calcul par
-  match » remet les champs sur les valeurs automatiques. La section « Par match » liste les 24 derniers
-  matchs et son crayon ouvre la feuille de match correspondante.
+  nom, poste et club (plus de numéro, d'allure ni de photo à changer), statistiques totales et bloc
+  « Statistiques par saison » en lecture seule, puis « Par match » (24 derniers matchs, dont le crayon
+  ouvre la feuille de match correspondante). Toutes les statistiques sont **calculées
+  automatiquement** depuis les résultats des matchs de championnat : buts marqués pour les attaquants,
+  buts encaissés et arrêts pour les gardiens. Chaque saison est calculée avec les matchs de Ligue 1 ou
+  de Ligue 2 du club du joueur, puis les saisons s'additionnent (le % d'arrêts est recalculé sur le
+  total). Aucune statistique ne se saisit à la main et le clean sheet n'existe plus ; les anciens
+  champs Drive (`number`, `look`, `statsOverride`, `seasonOverrides`) sont ignorés.
+- Repérage immédiat du poste : gardien en **vert/teal** avec l'icône de main (badge « Gardien »,
+  anneau d'avatar, ligne de tableau teintée, fiche teal) et attaquant en **or** avec l'icône de ballon
+  (badge « Attaquant », anneau d'avatar doré).
 - La **Feuille de match** permet de saisir les buts et les passes par attaquant, ainsi que les arrêts
   du gardien qui joue (les autres gardiens sont marqués « Au repos (rotation) »). Le total des buts doit
   égaler le score de l'équipe. Le bouton « Ajouter une peluche » crée une nouvelle fiche ; « Archiver »
@@ -95,7 +101,7 @@ Le script charge `app.js` (le JavaScript réellement servi par `index.html`) et 
 simulé. Il vérifie aussi que `index.html` référence bien `style.css` et `app.js`, puis affiche :
 
 ```
-RESULTAT: 272 reussis, 0 echecs
+RESULTAT: 277 reussis, 0 echecs
 ```
 
 Il sort en **code 1** dès qu'une assertion échoue, et tourne automatiquement en CI
@@ -106,16 +112,16 @@ l'effectif de base, les portraits des joueurs, les feuilles de match, l'édition
 ## Structure du dépôt
 
 ```
-index.html            # Structure de la page (81 Ko, 1 250 lignes)
-style.css             # Feuille de style complète (281 Ko, 10 456 lignes)
-app.js                # Application : données, rendus, Drive, roulette (447 Ko, 8 202 lignes)
-cdf_format_test.js    # Suite de tests Node (272 assertions), charge app.js
+index.html            # Structure de la page (81 Ko, 1 249 lignes)
+style.css             # Feuille de style complète (281 Ko, 10 417 lignes)
+app.js                # Application : données, rendus, Drive, roulette (426 Ko, 7 925 lignes)
+cdf_format_test.js    # Suite de tests Node (277 assertions), charge app.js
 illustrations/        # Affiche officielle 2026 (WebP 1392 et 800 px)
 icons/                # Icônes d'écran d'accueil et favicons
 joueurs/              # 48 portraits carrés des joueurs (WebP 256 px, kebab-case, 196 Ko)
 favicon.ico           # Favicon multi-tailles
 site.webmanifest      # Manifeste d'installation (nom court, couleurs, icônes)
-AMELIORATIONS.md      # Feuille de route : 27 idées, cases cochées quand c'est fait
+AMELIORATIONS.md      # Feuille de route : 28 idées, cases cochées quand c'est fait
 INSTRUCTIONS.md       # Consignes de travail : conventions, modèle de données, vérifications
 VISUELS.md            # Direction artistique LDC/CDF et prompts des visuels à produire
 .github/workflows/    # CI : tests à chaque push

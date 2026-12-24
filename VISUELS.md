@@ -208,9 +208,10 @@ q80 dans `joueurs/`. Le nom du fichier est le nom du joueur
 en kebab-case (`Barnabé Grizzli` → `joueurs/barnabe-grizzli.webp`). Poids total : 196 Ko.
 
 Dans le site, chaque portrait s'affiche dans l'avatar rond existant (`.joueurs-avatar`,
-`.player-modal-avatar`, `object-fit: cover`) : tableau des joueurs, podiums, fiche joueur et sélecteur
-« Photo du joueur ». Son texte alternatif reprend le nom du joueur et l'allure du doudou
-(« Barnabé Grizzli, gros ours brun »).
+`.player-modal-avatar`, `object-fit: cover`) : tableau des joueurs, podiums, flops et fiche joueur.
+Son texte alternatif est le nom du joueur (« Barnabé Grizzli »). La photo n'est plus modifiable
+depuis la fiche (ni sélecteur ni URL) : le portrait enregistré reste affiché et une nouvelle peluche
+reçoit `embleme-peluche.svg`.
 
 ---
 
@@ -228,7 +229,7 @@ image ajouté), en 200 × 200 : disque or brossé, anneau crénelé, rayons anim
 
 L'onglet Joueurs reprend la palette navy／or (`--ui-ink`, `--ui-gold`, `--ui-surface`) : hero avec
 filigrane de l'emblème et pile d'avatars, cartes chiffrées colorées, podiums « Soulier d'Or » (or) et
-« Gant d'Or » (teal), tableau à en-tête navy／or, badges maillot, couronne du leader, feuilles de
+« Gant d'Or » (teal), tableau à en-tête navy／or, badges de poste, couronne du leader, feuilles de
 match façon ticket et modales navy／or. Rendu vérifié à 1440 px et 390 px.
 
 ---
@@ -246,3 +247,30 @@ couleur stable calculée par hash de son nom (`clubColorFor`). Elle est exposée
   de chaque camp, et avatars des joueurs `.scorer-row .joueurs-avatar` en 36 px (32 px sur mobile)
   cerclés de la couleur de leur club. La couleur de l'équipe reste ainsi lisible d'un coup d'œil,
   même quand les écussons se ressemblent.
+
+---
+
+## Distinction gardien / attaquant (24 déc. 2026)
+
+Pour reconnaître le poste d'un coup d'œil, les deux postes ont chacun leur couleur et leur icône :
+**gardien** en vert/teal (`#0f8a6e`, icône `fas fa-hand-paper`), **attaquant** en or (`--ui-gold`,
+icône `fas fa-futbol`).
+
+- **Badges et puces** : `.joueurs-role--GB` / `.joueurs-role--ATT` (pastille de poste des fiches et
+  de l'en-tête de tableau), `.joueurs-name__role--GB/--ATT` (sous le nom dans le tableau),
+  `.joueurs-position--GB/--ATT` (colonne Poste), puces de filtre `.joueurs-chip--gb/--att`, légende
+  sous le tableau.
+- **Avatars** : anneau `.joueurs-avatar-ring--GB` teal ou `--ATT` doré ; podiums (bordures d'avatar
+  teal pour le Gant d'Or, or pour le Soulier d'Or, icône colorée devant le club) ; cartes flops
+  `.flop-card__role--gb/--att`.
+- **Tableau** : lignes `.is-keeper` sur fond teinté teal avec filet gauche vert ; lignes `.is-attacker`
+  avec filet gauche or (le leader garde son filet or plein).
+- **Fiche peluche** : héros `.player-modal-hero--GB` (fond teal, anneau teal, badge « Gardien »),
+  cartes `.player-modal-stat--keeper` teintées teal pour Buts encaissés et Arrêts, bloc
+  « Statistiques par saison » à liseré et libellés teal (`.player-season-card--GB`, badge
+  « Ligue 1 / Ligue 2 »), contre or pour l'attaquant.
+- **Feuille de match** : lignes attaquants avec icône de ballon or, panneau gardien teinté teal
+  (`.scorer-keeper-block`) avec libellé « Gardien » à icône de main, séparé de la liste des attaquants.
+
+Rendus contrôlés à 1440 px et 390 px (fiches attaquant et gardien, nouvelle peluche, tableau,
+podiums, flops, feuille de match).

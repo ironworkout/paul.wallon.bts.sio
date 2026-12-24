@@ -5848,9 +5848,17 @@ document.addEventListener('DOMContentLoaded', () => {
     driveLog("Championnat Peluches Élite V3 Initialisé.");
 });
 // ==================== ONGLET JOUEURS ====================
-// Buts et passes saisis match par match, arrets des gardiens deduits des buts encaisses.
+// Statistiques calculees par saison de championnat depuis les resultats des matchs :
+// buts et passes des attaquants, buts encaisses et arrets des gardiens.
 const PLAYER_POSITION_LABELS = { ATT: 'Attaquant', GB: 'Gardien' };
+const PLAYER_POSITION_ICONS = { ATT: 'fas fa-futbol', GB: 'fas fa-hand-paper' };
 const GOALKEEPER_SHOTS_FACED_PER_MATCH = 3.5;
+
+// Pastille de poste : or pour un attaquant, vert pour un gardien.
+function playerPositionTag(position) {
+    const pos = position === 'GB' ? 'GB' : 'ATT';
+    return `<span class="joueurs-role joueurs-role--${pos}"><i class="${PLAYER_POSITION_ICONS[pos]}" aria-hidden="true"></i> ${PLAYER_POSITION_LABELS[pos]}</span>`;
+}
 
 // Effectif de base du championnat : 48 joueurs, 12 clubs de Ligue 1 et Ligue 2,
 // un gardien et trois attaquants par club. Chaque joueur porte la photo de son doudou
@@ -5858,76 +5866,65 @@ const GOALKEEPER_SHOTS_FACED_PER_MATCH = 3.5;
 const DEFAULT_PLAYER_CREATED_AT = Date.UTC(2026, 0, 1);
 const DEFAULT_PLAYERS = [
     // Valenciennes FC
-    { name: 'Yanis Tempête', number: 1, position: 'GB', club: 'Valenciennes FC', photo: 'joueurs/yanis-tempete.webp', look: 'soldat en armure blanche' },
-    { name: 'Loulou Ruban', number: 9, position: 'ATT', club: 'Valenciennes FC', photo: 'joueurs/loulou-ruban.webp', look: 'ourson brun à ruban rose' },
-    { name: 'Pilou Lutin', number: 10, position: 'ATT', club: 'Valenciennes FC', photo: 'joueurs/pilou-lutin.webp', look: 'lutin au bonnet bleu pointu' },
-    { name: 'Benoît Cocon', number: 11, position: 'ATT', club: 'Valenciennes FC', photo: 'joueurs/benoit-cocon.webp', look: 'agneau blanc dans son coussin orange' },
+    { name: 'Yanis Tempête', position: 'GB', club: 'Valenciennes FC', photo: 'joueurs/yanis-tempete.webp' },
+    { name: 'Loulou Ruban', position: 'ATT', club: 'Valenciennes FC', photo: 'joueurs/loulou-ruban.webp' },
+    { name: 'Pilou Lutin', position: 'ATT', club: 'Valenciennes FC', photo: 'joueurs/pilou-lutin.webp' },
+    { name: 'Benoît Cocon', position: 'ATT', club: 'Valenciennes FC', photo: 'joueurs/benoit-cocon.webp' },
     // Toulours FC
-    { name: 'Polo Manchot', number: 1, position: 'GB', club: 'Toulours FC', photo: 'joueurs/polo-manchot.webp', look: 'pingouin en salopette bleue' },
-    { name: 'Hugo Hibou', number: 9, position: 'ATT', club: 'Toulours FC', photo: 'joueurs/hugo-hibou.webp', look: 'hibou à casquette blanche' },
-    { name: 'Cédric Piou', number: 10, position: 'ATT', club: 'Toulours FC', photo: 'joueurs/cedric-piou.webp', look: 'petit oiseau bleu' },
-    { name: 'Léo Salopette', number: 11, position: 'ATT', club: 'Toulours FC', photo: 'joueurs/leo-salopette.webp', look: 'ours beige à salopette bleue' },
+    { name: 'Polo Manchot', position: 'GB', club: 'Toulours FC', photo: 'joueurs/polo-manchot.webp' },
+    { name: 'Hugo Hibou', position: 'ATT', club: 'Toulours FC', photo: 'joueurs/hugo-hibou.webp' },
+    { name: 'Cédric Piou', position: 'ATT', club: 'Toulours FC', photo: 'joueurs/cedric-piou.webp' },
+    { name: 'Léo Salopette', position: 'ATT', club: 'Toulours FC', photo: 'joueurs/leo-salopette.webp' },
     // Peluche FC
-    { name: 'Bobby Boule', number: 1, position: 'GB', club: 'Peluche FC', photo: 'joueurs/bobby-boule.webp', look: 'boule orange souriante' },
-    { name: 'Clément Dunk', number: 9, position: 'ATT', club: 'Peluche FC', photo: 'joueurs/clement-dunk.webp', look: 'ours à casquette blanche' },
-    { name: 'Rita Pois', number: 10, position: 'ATT', club: 'Peluche FC', photo: 'joueurs/rita-pois.webp', look: 'souris à nœud rouge à pois' },
-    { name: 'Nina Nœud', number: 11, position: 'ATT', club: 'Peluche FC', photo: 'joueurs/nina-noeud.webp', look: 'souris à gros nœud rouge' },
+    { name: 'Bobby Boule', position: 'GB', club: 'Peluche FC', photo: 'joueurs/bobby-boule.webp' },
+    { name: 'Clément Dunk', position: 'ATT', club: 'Peluche FC', photo: 'joueurs/clement-dunk.webp' },
+    { name: 'Rita Pois', position: 'ATT', club: 'Peluche FC', photo: 'joueurs/rita-pois.webp' },
+    { name: 'Nina Nœud', position: 'ATT', club: 'Peluche FC', photo: 'joueurs/nina-noeud.webp' },
     // PSG Peluches
-    { name: 'Momo Poilu', number: 1, position: 'GB', club: 'PSG Peluches', photo: 'joueurs/momo-poilu.webp', look: 'monstre rose tout poilu' },
-    { name: 'Gaston Brasier', number: 9, position: 'ATT', club: 'PSG Peluches', photo: 'joueurs/gaston-brasier.webp', look: 'grand dragon orange' },
-    { name: 'Côme Étoile', number: 10, position: 'ATT', club: 'PSG Peluches', photo: 'joueurs/come-etoile.webp', look: 'ours bleu métallisé à étoile' },
-    { name: 'Micka Short', number: 11, position: 'ATT', club: 'PSG Peluches', photo: 'joueurs/micka-short.webp', look: 'souris à short rouge' },
+    { name: 'Momo Poilu', position: 'GB', club: 'PSG Peluches', photo: 'joueurs/momo-poilu.webp' },
+    { name: 'Gaston Brasier', position: 'ATT', club: 'PSG Peluches', photo: 'joueurs/gaston-brasier.webp' },
+    { name: 'Côme Étoile', position: 'ATT', club: 'PSG Peluches', photo: 'joueurs/come-etoile.webp' },
+    { name: 'Micka Short', position: 'ATT', club: 'PSG Peluches', photo: 'joueurs/micka-short.webp' },
     // Olympique Ours
-    { name: 'Barnabé Grizzli', number: 1, position: 'GB', club: 'Olympique Ours', photo: 'joueurs/barnabe-grizzli.webp', look: 'gros ours brun' },
-    { name: 'Marcel Caramiel', number: 9, position: 'ATT', club: 'Olympique Ours', photo: 'joueurs/marcel-caramiel.webp', look: 'ours caramel tout doux' },
-    { name: 'Gaspard Frisottis', number: 10, position: 'ATT', club: 'Olympique Ours', photo: 'joueurs/gaspard-frisottis.webp', look: 'ours brun frisé' },
-    { name: 'Gaétan Grison', number: 11, position: 'ATT', club: 'Olympique Ours', photo: 'joueurs/gaetan-grison.webp', look: 'gros ours gris tout doux' },
+    { name: 'Barnabé Grizzli', position: 'GB', club: 'Olympique Ours', photo: 'joueurs/barnabe-grizzli.webp' },
+    { name: 'Marcel Caramiel', position: 'ATT', club: 'Olympique Ours', photo: 'joueurs/marcel-caramiel.webp' },
+    { name: 'Gaspard Frisottis', position: 'ATT', club: 'Olympique Ours', photo: 'joueurs/gaspard-frisottis.webp' },
+    { name: 'Gaétan Grison', position: 'ATT', club: 'Olympique Ours', photo: 'joueurs/gaetan-grison.webp' },
     // AS Carrotes
-    { name: 'Anselme Museau', number: 1, position: 'GB', club: 'AS Carrotes', photo: 'joueurs/anselme-museau.webp', look: 'âne gris à nez rouge' },
-    { name: 'Bibi Bourriquet', number: 9, position: 'ATT', club: 'AS Carrotes', photo: 'joueurs/bibi-bourriquet.webp', look: 'petit âne gris aux grandes oreilles' },
-    { name: 'Paulo Laine', number: 10, position: 'ATT', club: 'AS Carrotes', photo: 'joueurs/paulo-laine.webp', look: 'agneau crème aux oreilles roses' },
-    { name: 'Milo Grandes-Oreilles', number: 11, position: 'ATT', club: 'AS Carrotes', photo: 'joueurs/milo-grandes-oreilles.webp', look: 'petit extraterrestre vert aux grandes oreilles' },
+    { name: 'Anselme Museau', position: 'GB', club: 'AS Carrotes', photo: 'joueurs/anselme-museau.webp' },
+    { name: 'Bibi Bourriquet', position: 'ATT', club: 'AS Carrotes', photo: 'joueurs/bibi-bourriquet.webp' },
+    { name: 'Paulo Laine', position: 'ATT', club: 'AS Carrotes', photo: 'joueurs/paulo-laine.webp' },
+    { name: 'Milo Grandes-Oreilles', position: 'ATT', club: 'AS Carrotes', photo: 'joueurs/milo-grandes-oreilles.webp' },
     // AS Saint-Ettours
-    { name: 'Zébulon Zorg', number: 1, position: 'GB', club: 'AS Saint-Ettours', photo: 'joueurs/zebulon-zorg.webp', look: 'alien vert à trois yeux' },
-    { name: 'Célestin Vichy', number: 9, position: 'ATT', club: 'AS Saint-Ettours', photo: 'joueurs/celestin-vichy.webp', look: 'ours à chemise vichy verte' },
-    { name: 'Anatole Vichy', number: 10, position: 'ATT', club: 'AS Saint-Ettours', photo: 'joueurs/anatole-vichy.webp', look: 'ours à chemise vichy verte' },
-    { name: 'Norbert Sieste', number: 11, position: 'ATT', club: 'AS Saint-Ettours', photo: 'joueurs/norbert-sieste.webp', look: 'ours crème allongé à plat ventre' },
+    { name: 'Zébulon Zorg', position: 'GB', club: 'AS Saint-Ettours', photo: 'joueurs/zebulon-zorg.webp' },
+    { name: 'Célestin Vichy', position: 'ATT', club: 'AS Saint-Ettours', photo: 'joueurs/celestin-vichy.webp' },
+    { name: 'Anatole Vichy', position: 'ATT', club: 'AS Saint-Ettours', photo: 'joueurs/anatole-vichy.webp' },
+    { name: 'Norbert Sieste', position: 'ATT', club: 'AS Saint-Ettours', photo: 'joueurs/norbert-sieste.webp' },
     // Patapouf FC
-    { name: 'Hippolyte Sacoche', number: 1, position: 'GB', club: 'Patapouf FC', photo: 'joueurs/hippolyte-sacoche.webp', look: 'gros hippopotame à sacoche marron' },
-    { name: 'Roméo Trompe', number: 9, position: 'ATT', club: 'Patapouf FC', photo: 'joueurs/romeo-trompe.webp', look: 'éléphant bleu à oreilles vertes' },
-    { name: 'Pablo Porc', number: 10, position: 'ATT', club: 'Patapouf FC', photo: 'joueurs/pablo-porc.webp', look: 'cochon rose' },
-    { name: 'Davy Flipper', number: 11, position: 'ATT', club: 'Patapouf FC', photo: 'joueurs/davy-flipper.webp', look: 'dauphin gris' },
+    { name: 'Hippolyte Sacoche', position: 'GB', club: 'Patapouf FC', photo: 'joueurs/hippolyte-sacoche.webp' },
+    { name: 'Roméo Trompe', position: 'ATT', club: 'Patapouf FC', photo: 'joueurs/romeo-trompe.webp' },
+    { name: 'Pablo Porc', position: 'ATT', club: 'Patapouf FC', photo: 'joueurs/pablo-porc.webp' },
+    { name: 'Davy Flipper', position: 'ATT', club: 'Patapouf FC', photo: 'joueurs/davy-flipper.webp' },
     // Tours FC
-    { name: 'Blaise Blaireau', number: 1, position: 'GB', club: 'Tours FC', photo: 'joueurs/blaise-blaireau.webp', look: 'blaireau noir et blanc' },
-    { name: 'Rex Croquette', number: 9, position: 'ATT', club: 'Tours FC', photo: 'joueurs/rex-croquette.webp', look: 'chien noir et beige' },
-    { name: 'Séraphin Lavande', number: 10, position: 'ATT', club: 'Tours FC', photo: 'joueurs/seraphin-lavande.webp', look: 'ours bleu lavande' },
-    { name: 'Basile Écharpe', number: 11, position: 'ATT', club: 'Tours FC', photo: 'joueurs/basile-echarpe.webp', look: 'ours gris à écharpe' },
+    { name: 'Blaise Blaireau', position: 'GB', club: 'Tours FC', photo: 'joueurs/blaise-blaireau.webp' },
+    { name: 'Rex Croquette', position: 'ATT', club: 'Tours FC', photo: 'joueurs/rex-croquette.webp' },
+    { name: 'Séraphin Lavande', position: 'ATT', club: 'Tours FC', photo: 'joueurs/seraphin-lavande.webp' },
+    { name: 'Basile Écharpe', position: 'ATT', club: 'Tours FC', photo: 'joueurs/basile-echarpe.webp' },
     // USL Abeille
-    { name: 'Pipo Pyjama', number: 1, position: 'GB', club: 'USL Abeille', photo: 'joueurs/pipo-pyjama.webp', look: 'ours en pyjama jaune' },
-    { name: 'Grégoire Pomme', number: 9, position: 'ATT', club: 'USL Abeille', photo: 'joueurs/gregoire-pomme.webp', look: 'ours à manches rayées et pomme rose' },
-    { name: 'Sacha Rayures', number: 10, position: 'ATT', club: 'USL Abeille', photo: 'joueurs/sacha-rayures.webp', look: 'chien blanc à oreilles noires et chemise rayée' },
-    { name: 'Renaud Roux', number: 11, position: 'ATT', club: 'USL Abeille', photo: 'joueurs/renaud-roux.webp', look: 'renard roux et blanc' },
+    { name: 'Pipo Pyjama', position: 'GB', club: 'USL Abeille', photo: 'joueurs/pipo-pyjama.webp' },
+    { name: 'Grégoire Pomme', position: 'ATT', club: 'USL Abeille', photo: 'joueurs/gregoire-pomme.webp' },
+    { name: 'Sacha Rayures', position: 'ATT', club: 'USL Abeille', photo: 'joueurs/sacha-rayures.webp' },
+    { name: 'Renaud Roux', position: 'ATT', club: 'USL Abeille', photo: 'joueurs/renaud-roux.webp' },
     // Clermandala 63
-    { name: 'Câline Girafon', number: 1, position: 'GB', club: 'Clermandala 63', photo: 'joueurs/caline-girafon.webp', look: 'doudou girafon tout blanc' },
-    { name: 'Nino Braise', number: 9, position: 'ATT', club: 'Clermandala 63', photo: 'joueurs/nino-braise.webp', look: 'petit dragon orange à pointes roses' },
-    { name: 'Clint Ouest', number: 10, position: 'ATT', club: 'Clermandala 63', photo: 'joueurs/clint-ouest.webp', look: 'cowboy à chemise à carreaux' },
-    { name: 'Félix Renardeau', number: 11, position: 'ATT', club: 'Clermandala 63', photo: 'joueurs/felix-renardeau.webp', look: 'renard orange et crème' },
+    { name: 'Câline Girafon', position: 'GB', club: 'Clermandala 63', photo: 'joueurs/caline-girafon.webp' },
+    { name: 'Nino Braise', position: 'ATT', club: 'Clermandala 63', photo: 'joueurs/nino-braise.webp' },
+    { name: 'Clint Ouest', position: 'ATT', club: 'Clermandala 63', photo: 'joueurs/clint-ouest.webp' },
+    { name: 'Félix Renardeau', position: 'ATT', club: 'Clermandala 63', photo: 'joueurs/felix-renardeau.webp' },
     // FC Poussins
-    { name: 'Théo Tortue', number: 1, position: 'GB', club: 'FC Poussins', photo: 'joueurs/theo-tortue.webp', look: 'tortue verte à casquette rouge' },
-    { name: 'Titi Canari', number: 9, position: 'ATT', club: 'FC Poussins', photo: 'joueurs/titi-canari.webp', look: 'poussin tout jaune' },
-    { name: 'Dédé Longcou', number: 10, position: 'ATT', club: 'FC Poussins', photo: 'joueurs/dede-longcou.webp', look: 'dinosaure vert au long cou' },
-    { name: 'Viktor Volt', number: 11, position: 'ATT', club: 'FC Poussins', photo: 'joueurs/viktor-volt.webp', look: 'souris jaune électrique' }
-];
-const PLAYER_PHOTO_LOOKS = Object.fromEntries(DEFAULT_PLAYERS.map(player => [player.photo, player.look]));
-
-const PLAYER_PHOTOS = [
-    { file: 'rabbit-goalkeeper.webp', name: 'Lapin gardien' },
-    { file: 'teddy-shooting.png', name: 'Tir de l’ours' },
-    { file: 'peluches-celebration.webp', name: 'Célébration' },
-    { file: 'peluches-bras-dessus-bras-dessous.webp', name: 'Bras dessus, bras dessous' },
-    { file: 'teddy-crowd.webp', name: 'Public de peluches' },
-    { file: 'embleme-peluche.svg', name: 'Emblème Peluche Élite' },
-    ...DEFAULT_PLAYERS.map(player => ({ file: player.photo, name: `${player.name} — ${player.look}` }))
+    { name: 'Théo Tortue', position: 'GB', club: 'FC Poussins', photo: 'joueurs/theo-tortue.webp' },
+    { name: 'Titi Canari', position: 'ATT', club: 'FC Poussins', photo: 'joueurs/titi-canari.webp' },
+    { name: 'Dédé Longcou', position: 'ATT', club: 'FC Poussins', photo: 'joueurs/dede-longcou.webp' },
+    { name: 'Viktor Volt', position: 'ATT', club: 'FC Poussins', photo: 'joueurs/viktor-volt.webp' }
 ];
 
 let playersData = buildDefaultPlayersData();
@@ -5974,7 +5971,6 @@ function buildDefaultPlayersData() {
         const player = {
             id,
             name: entry.name,
-            number: entry.number,
             position: entry.position === 'GB' ? 'GB' : 'ATT',
             clubId,
             photo: entry.photo,
@@ -6014,40 +6010,9 @@ function mergeDefaultPlayers() {
     return defaults.players.length;
 }
 
-// Champs de statistiques qu'une peluche peut forcer à la main (sinon calcul depuis les matchs).
-const PLAYER_MANUAL_STAT_FIELDS = ['matches', 'goals', 'assists', 'saves', 'conceded', 'cleanSheets'];
-
-function sanitisePlayerStatsOverride(raw) {
-    if (!raw || typeof raw !== 'object') return null;
-    const out = {};
-    PLAYER_MANUAL_STAT_FIELDS.forEach(field => {
-        const value = raw[field];
-        if (value === undefined || value === null || value === '') return;
-        const number = Number(value);
-        if (Number.isFinite(number) && number >= 0) out[field] = Math.round(number);
-    });
-    return Object.keys(out).length ? out : null;
-}
-
-// Overrides par saison : { "8": { goals: 10, assists: 4 }, ... } (memes champs que le total).
-function sanitisePlayerSeasonOverrides(raw) {
-    if (!raw || typeof raw !== 'object') return null;
-    const out = {};
-    Object.keys(raw).forEach(seasonId => {
-        const numericId = Number(seasonId);
-        if (!Number.isFinite(numericId) || numericId <= 0) return;
-        const override = sanitisePlayerStatsOverride(raw[seasonId]);
-        if (override) out[String(Math.round(numericId))] = override;
-    });
-    return Object.keys(out).length ? out : null;
-}
-
-// Texte alternatif d'une photo de joueur : le nom du joueur et l'allure de son doudou.
+// Texte alternatif d'une photo de joueur : son nom.
 function playerPhotoAlt(player) {
-    const name = (player && player.name) ? String(player.name) : 'Joueur';
-    const customLook = player && typeof player.look === 'string' ? player.look.trim() : '';
-    const look = customLook || (player && player.photo ? PLAYER_PHOTO_LOOKS[player.photo] : '');
-    return look ? `${name}, ${look}` : name;
+    return (player && player.name) ? String(player.name) : 'Joueur';
 }
 
 function playerPhotoUrl(player) {
@@ -6056,25 +6021,15 @@ function playerPhotoUrl(player) {
 
 function normalisePlayersData(raw) {
     const source = raw && typeof raw === 'object' ? raw : {};
-    playersData.players = (Array.isArray(source.players) ? source.players : []).filter(player => player && player.id && player.name).map(player => {
-        const record = {
-            id: String(player.id),
-            name: String(player.name),
-            number: Number.isFinite(Number(player.number)) && player.number !== '' && player.number !== null ? Number(player.number) : null,
-            position: player.position === 'GB' ? 'GB' : 'ATT',
-            clubId: String(player.clubId || ''),
-            photo: player.photo ? String(player.photo) : '',
-            active: player.active !== false,
-            createdAt: Number(player.createdAt) || Date.now()
-        };
-        const look = typeof player.look === 'string' ? player.look.trim() : '';
-        if (look) record.look = look;
-        const override = sanitisePlayerStatsOverride(player.statsOverride);
-        if (override) record.statsOverride = override;
-        const seasonOverrides = sanitisePlayerSeasonOverrides(player.seasonOverrides);
-        if (seasonOverrides) record.seasonOverrides = seasonOverrides;
-        return record;
-    }).filter(player => player.clubId);
+    playersData.players = (Array.isArray(source.players) ? source.players : []).filter(player => player && player.id && player.name).map(player => ({
+        id: String(player.id),
+        name: String(player.name),
+        position: player.position === 'GB' ? 'GB' : 'ATT',
+        clubId: String(player.clubId || ''),
+        photo: player.photo ? String(player.photo) : '',
+        active: player.active !== false,
+        createdAt: Number(player.createdAt) || Date.now()
+    })).filter(player => player.clubId);
     playersData.clubs = source.clubs && typeof source.clubs === 'object' ? source.clubs : {};
     playersData.fileId = source.fileId || playersData.fileId || null;
     playersData.filename = source.filename || 'peluches_joueurs.json';
@@ -6130,16 +6085,11 @@ function playersActiveClubs() {
 function playersOfClub(clubId, position) {
     return playersData.players
         .filter(player => player && player.active !== false && player.clubId === clubId && (!position || player.position === position))
-        .sort((a, b) => (Number(a.number) || 99) - (Number(b.number) || 99) || String(a.name).localeCompare(String(b.name), 'fr'));
+        .sort((a, b) => String(a.name).localeCompare(String(b.name), 'fr'));
 }
 
 function findPlayerById(id) {
     return playersData.players.find(player => player.id === id) || null;
-}
-
-function playersNumberIsTaken(clubId, number, exceptId) {
-    if (number === null || number === undefined || number === '') return false;
-    return playersData.players.some(player => player.clubId === clubId && player.id !== exceptId && player.active !== false && Number(player.number) === Number(number));
 }
 
 function createPlayerRecord(input) {
@@ -6153,19 +6103,12 @@ function createPlayerRecord(input) {
     const player = {
         id,
         name,
-        number: Number.isFinite(Number(input.number)) && input.number !== '' && input.number !== null ? Number(input.number) : null,
         position: input.position === 'GB' ? 'GB' : 'ATT',
         clubId,
         photo: input.photo ? String(input.photo) : '',
         active: true,
         createdAt: Date.now()
     };
-    const look = typeof input.look === 'string' ? input.look.trim() : '';
-    if (look) player.look = look;
-    const override = sanitisePlayerStatsOverride(input.statsOverride);
-    if (override) player.statsOverride = override;
-    const seasonOverrides = sanitisePlayerSeasonOverrides(input.seasonOverrides);
-    if (seasonOverrides) player.seasonOverrides = seasonOverrides;
     playersData.players.push(player);
     if (!playersData.clubs[clubId]) playersData.clubs[clubId] = { goalkeeperId: null, order: [] };
     const club = playersData.clubs[clubId];
@@ -6306,16 +6249,16 @@ function designatedKeeper(clubId, round, matchIndex, match) {
 
 function newPlayerRecord(player) {
     return {
-        id: player.id, name: player.name, number: player.number,
-        position: player.position, clubId: player.clubId, photo: player.photo, look: player.look || '',
+        id: player.id, name: player.name,
+        position: player.position, clubId: player.clubId, photo: player.photo,
         photoUrl: playerPhotoUrl(player),
         clubName: playersClubName(player.clubId), clubLogo: playersClubLogo(player.clubId),
-        matches: 0, goals: 0, assists: 0, conceded: 0, saves: 0, saveRate: 0, cleanSheets: 0,
+        matches: 0, goals: 0, assists: 0, conceded: 0, saves: 0, saveRate: 0,
         manualSaves: 0, manualSavesMatches: 0, manualSavesConceded: 0
     };
 }
 
-// Compteurs bruts d'une liste de feuilles de match (avant calcul des arrets et overrides).
+// Compteurs bruts d'une liste de feuilles de match (avant calcul des arrets).
 function accumulatePlayerSheets(sheets) {
     const records = new Map();
     const ensure = player => {
@@ -6329,7 +6272,6 @@ function accumulatePlayerSheets(sheets) {
             const keeperRecord = ensure(keeper);
             keeperRecord.matches++;
             keeperRecord.conceded += sheet.goalsAgainst;
-            if (sheet.goalsAgainst === 0) keeperRecord.cleanSheets++;
             const storedSaves = sheet.match && sheet.match.keeperSaves ? sheet.match.keeperSaves[keeper.id] : undefined;
             if (storedSaves !== undefined && storedSaves !== null && storedSaves !== '' && Number.isFinite(Number(storedSaves))) {
                 keeperRecord.manualSaves += Math.max(0, Math.round(Number(storedSaves)));
@@ -6359,102 +6301,68 @@ function accumulatePlayerSheets(sheets) {
     return records;
 }
 
-// Calcule les stats auto d'un gardien puis applique les overrides champ par champ.
-function finalisePlayerRecord(record, override) {
+// Calcule les stats auto d'un gardien (arrets saisis ou estimes) et son % d'arrets.
+function finalisePlayerRecord(record) {
     const data = Object.assign({}, record);
-    const applied = override || {};
     if (data.position === 'GB') {
         const autoMatches = Math.max(0, data.matches - data.manualSavesMatches);
         const autoConceded = Math.max(0, data.conceded - data.manualSavesConceded);
         data.saves = data.manualSaves + Math.max(0, Math.round(GOALKEEPER_SHOTS_FACED_PER_MATCH * autoMatches) - autoConceded);
     }
-    PLAYER_MANUAL_STAT_FIELDS.forEach(field => {
-        if (applied[field] !== undefined) data[field] = applied[field];
-    });
-    if (data.position === 'GB') {
-        const faced = data.saves + data.conceded;
-        data.saveRate = faced > 0 ? Math.round((data.saves / faced) * 100) : 0;
-    }
+    const faced = data.saves + data.conceded;
+    data.saveRate = data.position === 'GB' && faced > 0 ? Math.round((data.saves / faced) * 100) : 0;
     delete data.manualSaves;
     delete data.manualSavesMatches;
     delete data.manualSavesConceded;
     return data;
 }
 
+// Additionne les stats finalisees de deux saisons : le total = somme des saisons.
+function mergePlayerTotals(target, extra) {
+    target.matches += extra.matches;
+    target.goals += extra.goals;
+    target.assists += extra.assists;
+    target.saves += extra.saves;
+    target.conceded += extra.conceded;
+    const faced = target.saves + target.conceded;
+    target.saveRate = target.position === 'GB' && faced > 0 ? Math.round((target.saves / faced) * 100) : 0;
+    return target;
+}
+
+// Statistiques des joueurs, calculees saison par saison depuis les resultats des matchs.
+// Sans filtre de competition : championnat uniquement (L1 et L2, selon l'equipe du joueur).
 function computePlayerStats(options) {
     const state = Object.assign({}, playersUIState, options || {});
-    const cacheKey = JSON.stringify({ version: playerStatsVersion, comp: state.comp, season: state.season, club: state.club, auto: !!state.ignoreOverrides });
+    const cacheKey = JSON.stringify({ version: playerStatsVersion, comp: state.comp, season: state.season, club: state.club });
     if (playerStatsCache.key === cacheKey && playerStatsCache.stats) return playerStatsCache.stats;
-    const filterSheet = sheet => {
-        if (state.comp !== 'all' && sheet.comp !== state.comp) return false;
+    const sheets = collectPlayerMatchSheets().filter(sheet => {
+        if (state.comp === 'all') {
+            if (sheet.comp !== 'l1' && sheet.comp !== 'l2') return false;
+        } else if (sheet.comp !== state.comp) return false;
         if (state.season !== 'all' && Number(state.season) !== Number(sheet.seasonId)) return false;
         if (state.club !== 'all' && sheet.clubId !== state.club) return false;
         return true;
-    };
-    const allSheets = collectPlayerMatchSheets();
-    const rawRecords = accumulatePlayerSheets(allSheets.filter(filterSheet));
+    });
+    // Chaque saison de championnat est calculee avec ses propres matchs, puis additionnee.
+    const bySeason = new Map();
+    sheets.forEach(sheet => {
+        const key = `${sheet.comp}|${Number(sheet.seasonId)}`;
+        if (!bySeason.has(key)) bySeason.set(key, []);
+        bySeason.get(key).push(sheet);
+    });
+    const totals = new Map();
+    bySeason.forEach(seasonSheets => {
+        accumulatePlayerSheets(seasonSheets).forEach((raw, id) => {
+            const record = finalisePlayerRecord(raw);
+            if (totals.has(id)) mergePlayerTotals(totals.get(id), record);
+            else totals.set(id, record);
+        });
+    });
     playersData.players.filter(player => player.active !== false).forEach(player => {
         if (state.club !== 'all' && player.clubId !== state.club) return;
-        if (!rawRecords.has(player.id)) rawRecords.set(player.id, newPlayerRecord(player));
+        if (!totals.has(player.id)) totals.set(player.id, finalisePlayerRecord(newPlayerRecord(player)));
     });
-    const allowOverrides = !state.ignoreOverrides;
-    const seasonFilter = state.season !== 'all' ? String(Math.round(Number(state.season))) : null;
-    // Ventilation auto par saison : le total additionne les ecarts des overrides de saison.
-    let perSeasonAuto = null;
-    const needsSeasonBreakdown = allowOverrides && !seasonFilter && playersData.players.some(player =>
-        player.seasonOverrides && Object.keys(player.seasonOverrides).length && (state.club === 'all' || player.clubId === state.club));
-    if (needsSeasonBreakdown) {
-        perSeasonAuto = new Map();
-        const bySeason = new Map();
-        allSheets.forEach(sheet => {
-            if (state.comp !== 'all' && sheet.comp !== state.comp) return;
-            if (state.club !== 'all' && sheet.clubId !== state.club) return;
-            const key = String(Number(sheet.seasonId));
-            if (!bySeason.has(key)) bySeason.set(key, []);
-            bySeason.get(key).push(sheet);
-        });
-        bySeason.forEach((seasonSheets, key) => {
-            accumulatePlayerSheets(seasonSheets).forEach((raw, id) => {
-                if (!perSeasonAuto.has(id)) perSeasonAuto.set(id, new Map());
-                perSeasonAuto.get(id).set(key, finalisePlayerRecord(raw, {}));
-            });
-        });
-    }
-    const stats = [...rawRecords.values()].map(record => {
-        const player = playersData.players.find(entry => entry.id === record.id) || null;
-        let override = {};
-        if (allowOverrides && player) {
-            override = Object.assign({}, sanitisePlayerStatsOverride(player.statsOverride) || {});
-            if (seasonFilter) {
-                override = Object.assign(override, sanitisePlayerStatsOverride(player.seasonOverrides ? player.seasonOverrides[seasonFilter] : null) || {});
-            }
-        }
-        const finalRecord = finalisePlayerRecord(record, override);
-        if (perSeasonAuto && player && player.seasonOverrides) {
-            const seasonMap = perSeasonAuto.get(player.id) || new Map();
-            let keeperChanged = false;
-            PLAYER_MANUAL_STAT_FIELDS.forEach(field => {
-                if (override[field] !== undefined) return;
-                let delta = 0;
-                Object.keys(player.seasonOverrides).forEach(key => {
-                    const seasonOverride = sanitisePlayerStatsOverride(player.seasonOverrides[key]);
-                    if (!seasonOverride || seasonOverride[field] === undefined) return;
-                    const auto = seasonMap.get(String(Math.round(Number(key))));
-                    const autoValue = auto ? Number(auto[field]) || 0 : 0;
-                    delta += seasonOverride[field] - autoValue;
-                });
-                if (delta !== 0) {
-                    finalRecord[field] = Math.max(0, Math.round((Number(finalRecord[field]) || 0) + delta));
-                    if (finalRecord.position === 'GB' && (field === 'saves' || field === 'conceded')) keeperChanged = true;
-                }
-            });
-            if (finalRecord.position === 'GB' && keeperChanged) {
-                const faced = finalRecord.saves + finalRecord.conceded;
-                finalRecord.saveRate = faced > 0 ? Math.round((finalRecord.saves / faced) * 100) : 0;
-            }
-        }
-        return finalRecord;
-    });
+    const stats = [...totals.values()];
     playerStatsCache = { key: cacheKey, stats };
     return stats;
 }
@@ -6464,8 +6372,8 @@ function playerSeasonOptions(comp) {
     const add = seasons => (seasons || []).forEach(season => { if (season && season.season_id != null) ids.add(Number(season.season_id)); });
     if (comp === 'all' || comp === 'l1') add(leagueDataStore.l1 && leagueDataStore.l1.seasons);
     if (comp === 'all' || comp === 'l2') add(leagueDataStore.l2 && leagueDataStore.l2.seasons);
-    if (comp === 'all' || comp === 'cdf') add(typeof cdfData !== 'undefined' ? cdfData.seasons : []);
-    if (comp === 'all' || comp === 'ldc') add(typeof ldcData !== 'undefined' ? ldcData.seasons : []);
+    if (comp === 'cdf') add(typeof cdfData !== 'undefined' ? cdfData.seasons : []);
+    if (comp === 'ldc') add(typeof ldcData !== 'undefined' ? ldcData.seasons : []);
     return [...ids].sort((a, b) => b - a);
 }
 
@@ -6502,7 +6410,7 @@ function renderPlayersFilters() {
     const clubSelect = document.getElementById('joueurs-club-select');
     if (compSelect && !compSelect.dataset.filled) {
         compSelect.innerHTML = [
-            ['all', 'Toutes les compétitions'], ['l1', 'Ligue 1'], ['l2', 'Ligue 2'], ['ldc', 'Ligue des Champions'], ['cdf', 'Coupe de France']
+            ['all', 'Championnat (L1/L2)'], ['l1', 'Ligue 1'], ['l2', 'Ligue 2'], ['ldc', 'Ligue des Champions'], ['cdf', 'Coupe de France']
         ].map(option => `<option value="${option[0]}">${option[1]}</option>`).join('');
         compSelect.dataset.filled = '1';
     }
@@ -6531,7 +6439,7 @@ function renderPlayersFilters() {
 }
 
 function playerStatCell(player, key) {
-    if (key === 'saves' || key === 'conceded' || key === 'saveRate' || key === 'cleanSheets') {
+    if (key === 'saves' || key === 'conceded' || key === 'saveRate') {
         return player.position === 'GB' ? player[key] : '—';
     }
     if (key === 'goals' || key === 'assists') {
@@ -6597,7 +6505,7 @@ function renderPlayersTab() {
                     <li class="joueurs-podium__item joueurs-podium__item--${index + 1}" data-player-id="${escapeStandingsHTML(player.id)}" tabindex="0" role="button" aria-label="Ouvrir la fiche de ${escapeStandingsHTML(player.name)}">
                         <span class="joueurs-podium__rank joueurs-podium__rank--${index + 1}">${index + 1}</span>
                         <img class="joueurs-avatar" src="${escapeStandingsHTML(player.photoUrl)}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}" loading="lazy" decoding="async">
-                        <span class="joueurs-podium__name">${escapeStandingsHTML(player.name)}<small>${escapeStandingsHTML(player.clubName)} · N° ${player.number != null ? player.number : '—'}</small></span>
+                        <span class="joueurs-podium__name">${escapeStandingsHTML(player.name)}<small><i class="${PLAYER_POSITION_ICONS[player.position]}" aria-hidden="true"></i> ${escapeStandingsHTML(player.clubName)}</small></span>
                         <span class="joueurs-podium__value">${valueOf(player)}<small>${valueOf(player) === 1 ? (unit === 'buts' ? 'but' : 'arrêt') : unit}</small></span>
                     </li>`).join('')}</ol>` : '<p class="joueurs-empty">Aucune statistique pour le moment.</p>'}
             </div>`;
@@ -6609,25 +6517,24 @@ function renderPlayersTab() {
     if (body) {
         if (!rows.length) {
             const noPlayers = playersData.players.filter(player => player.active !== false).length === 0;
-            body.innerHTML = `<tr><td colspan="10" class="joueurs-empty">${noPlayers
+            body.innerHTML = `<tr><td colspan="9" class="joueurs-empty">${noPlayers
                 ? 'Aucune peluche enregistrée. Ajoute la première avec le bouton « Ajouter une peluche ».'
                 : 'Aucune peluche ne correspond à ces filtres.'}</td></tr>`;
         } else {
             body.innerHTML = rows.map(player => {
-                const number = player.number != null ? player.number : '—';
+                const pos = player.position === 'GB' ? 'GB' : 'ATT';
                 const leader = leaders.has(player.id);
                 return `
-                <tr data-player-id="${escapeStandingsHTML(player.id)}" tabindex="0" class="joueurs-row ${player.position === 'GB' ? 'is-keeper' : 'is-attacker'}${leader ? ' is-leader' : ''}">
-                    <td><div class="joueurs-name"><span class="joueurs-avatar-ring"><img class="joueurs-avatar" src="${escapeStandingsHTML(player.photoUrl)}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}" loading="lazy" decoding="async"></span><span class="joueurs-name__text"><b>${leader ? '<i class="fas fa-crown joueurs-crown" aria-hidden="true"></i>' : ''}${escapeStandingsHTML(player.name)}</b><small><span class="joueurs-jersey">${number}</span>${PLAYER_POSITION_LABELS[player.position]}</small></span></div></td>
+                <tr data-player-id="${escapeStandingsHTML(player.id)}" tabindex="0" class="joueurs-row ${pos === 'GB' ? 'is-keeper' : 'is-attacker'}${leader ? ' is-leader' : ''}">
+                    <td><div class="joueurs-name"><span class="joueurs-avatar-ring joueurs-avatar-ring--${pos}"><img class="joueurs-avatar" src="${escapeStandingsHTML(player.photoUrl)}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}" loading="lazy" decoding="async"></span><span class="joueurs-name__text"><b>${leader ? '<i class="fas fa-crown joueurs-crown" aria-hidden="true"></i>' : ''}${escapeStandingsHTML(player.name)}</b><small class="joueurs-name__role joueurs-name__role--${pos}"><i class="${PLAYER_POSITION_ICONS[pos]}" aria-hidden="true"></i> ${PLAYER_POSITION_LABELS[pos]}</small></span></div></td>
                     <td class="joueurs-club"><img src="${escapeStandingsHTML(player.clubLogo)}" alt="" loading="lazy" decoding="async">${escapeStandingsHTML(player.clubName)}</td>
-                    <td><span class="joueurs-position joueurs-position--${player.position}">${PLAYER_POSITION_LABELS[player.position]}</span></td>
+                    <td><span class="joueurs-position joueurs-position--${pos}"><i class="${PLAYER_POSITION_ICONS[pos]}" aria-hidden="true"></i> ${PLAYER_POSITION_LABELS[pos]}</span></td>
                     <td>${player.matches}</td>
                     <td>${playerStatCell(player, 'goals')}</td>
                     <td>${playerStatCell(player, 'assists')}</td>
                     <td>${playerStatCell(player, 'saves')}</td>
                     <td>${playerStatCell(player, 'conceded')}</td>
-                    <td>${playerStatCell(player, 'saveRate')}${player.position === 'GB' ? '%' : ''}</td>
-                    <td>${playerStatCell(player, 'cleanSheets')}</td>
+                    <td>${playerStatCell(player, 'saveRate')}${pos === 'GB' ? '%' : ''}</td>
                 </tr>`;
             }).join('');
         }
@@ -6802,15 +6709,6 @@ function playerHonourLabel(player) {
     return player.position === 'GB' ? `Meilleur gardien · Saison ${season}` : `Meilleur buteur · Saison ${season}`;
 }
 
-function updatePlayerPhotoPreview() {
-    const preview = document.getElementById('player-photo-preview');
-    const select = document.getElementById('player-form-photo');
-    const urlInput = document.getElementById('player-photo-url');
-    if (!preview) return;
-    const value = (urlInput && urlInput.value.trim()) || (select && select.value) || 'embleme-peluche.svg';
-    preview.src = resolveLogoUrl(value);
-}
-
 function openPlayerModal(playerId, mode) {
     const modal = document.getElementById('player-modal');
     if (!modal) return;
@@ -6822,84 +6720,67 @@ function openPlayerModal(playerId, mode) {
     if (title) title.textContent = isNew ? 'Nouvelle peluche' : 'Fiche de la peluche';
     const clubs = playersActiveClubs();
     const clubOptions = clubs.map(club => `<option value="${escapeStandingsHTML(club.id)}" ${player && player.clubId === club.id ? 'selected' : ''}>${escapeStandingsHTML(club.name)}</option>`).join('');
-    const stats = player ? playerStatsFor(player.id) : { matches: 0, goals: 0, assists: 0, saves: 0, conceded: 0, saveRate: 0, cleanSheets: 0 };
-    const auto = player ? playerAutoStats(player.id) : { matches: 0, goals: 0, assists: 0, saves: 0, conceded: 0, saveRate: 0, cleanSheets: 0 };
-    const override = player && player.statsOverride ? player.statsOverride : null;
-    const hasSeasonOverrides = !!(player && player.seasonOverrides && Object.keys(player.seasonOverrides).length);
-    const hasManualStats = !!(override || hasSeasonOverrides);
-    const look = player ? (player.look || PLAYER_PHOTO_LOOKS[player.photo] || '') : '';
-    const isKeeperPlayer = player && player.position === 'GB';
+    const emptyStats = { matches: 0, goals: 0, assists: 0, saves: 0, conceded: 0, saveRate: 0 };
+    const stats = player ? playerStatsFor(player.id) : emptyStats;
+    const isKeeperPlayer = !!(player && player.position === 'GB');
+    const pos = isKeeperPlayer ? 'GB' : 'ATT';
     const perMatch = isKeeperPlayer
         ? (stats.matches ? (stats.saves / stats.matches).toFixed(1) : '0.0')
         : (stats.matches ? (stats.goals / stats.matches).toFixed(1) : '0.0');
     const honour = player ? playerHonourLabel(stats) : '';
     const clubLogo = player ? playersClubLogo(player.clubId) : '';
     const identityBlock = player ? `
-        <div class="player-modal-hero">
-            <span class="player-modal-hero__num" aria-hidden="true">${player.number != null ? player.number : '—'}</span>
-            <span class="player-modal-hero__ring"><img class="player-modal-avatar" src="${escapeStandingsHTML(playerPhotoUrl(player))}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}"></span>
+        <div class="player-modal-hero player-modal-hero--${pos}">
+            <span class="player-modal-hero__ring player-modal-hero__ring--${pos}"><img class="player-modal-avatar" src="${escapeStandingsHTML(playerPhotoUrl(player))}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}"></span>
             <div class="player-modal-hero__id">
                 <span class="player-modal-hero__kicker">${player.active === false ? 'Peluche archivée' : 'Fiche officielle · Édition 2026'}</span>
                 <b>${escapeStandingsHTML(player.name)}</b>
-                <small><img src="${escapeStandingsHTML(clubLogo)}" alt="" loading="lazy" decoding="async"> ${escapeStandingsHTML(playersClubName(player.clubId))} · ${PLAYER_POSITION_LABELS[player.position]}</small>
+                <small><img src="${escapeStandingsHTML(clubLogo)}" alt="" loading="lazy" decoding="async"> ${escapeStandingsHTML(playersClubName(player.clubId))}</small>
+                <span class="player-modal-hero__role">${playerPositionTag(player.position)}</span>
                 ${honour ? `<span class="player-modal-honour"><i class="fas fa-crown" aria-hidden="true"></i> ${honour}</span>` : ''}
-                ${look ? `<span class="player-modal-look">« ${escapeStandingsHTML(look)} »</span>` : ''}
             </div>
         </div>
         <div class="player-modal-stats">
             ${isKeeperPlayer ? `
                 <div class="player-modal-stat"><i class="fas fa-shirt" aria-hidden="true"></i><span>${stats.matches}</span><small>Matchs</small></div>
-                <div class="player-modal-stat player-modal-stat--gold"><i class="fas fa-hand-paper" aria-hidden="true"></i><span>${stats.saves}</span><small>Arrêts</small></div>
-                <div class="player-modal-stat"><i class="fas fa-door-open" aria-hidden="true"></i><span>${stats.conceded}</span><small>Encaissés</small></div>
-                <div class="player-modal-stat"><i class="fas fa-chart-line" aria-hidden="true"></i><span>${stats.saveRate}%</span><small>% d’arrêts</small></div>
-                <div class="player-modal-stat"><i class="fas fa-lock" aria-hidden="true"></i><span>${stats.cleanSheets}</span><small>Clean sheets</small></div>`
+                <div class="player-modal-stat player-modal-stat--keeper"><i class="fas fa-door-open" aria-hidden="true"></i><span>${stats.conceded}</span><small>Buts encaissés</small></div>
+                <div class="player-modal-stat player-modal-stat--keeper"><i class="fas fa-hand-paper" aria-hidden="true"></i><span>${stats.saves}</span><small>Arrêts</small></div>
+                <div class="player-modal-stat"><i class="fas fa-chart-line" aria-hidden="true"></i><span>${stats.saveRate}%</span><small>% d’arrêts</small></div>`
                 : `
                 <div class="player-modal-stat"><i class="fas fa-shirt" aria-hidden="true"></i><span>${stats.matches}</span><small>Matchs</small></div>
-                <div class="player-modal-stat player-modal-stat--gold"><i class="fas fa-futbol" aria-hidden="true"></i><span>${stats.goals}</span><small>Buts</small></div>
+                <div class="player-modal-stat player-modal-stat--gold"><i class="fas fa-futbol" aria-hidden="true"></i><span>${stats.goals}</span><small>Buts marqués</small></div>
                 <div class="player-modal-stat"><i class="fas fa-shoe-prints" aria-hidden="true"></i><span>${stats.assists}</span><small>Passes</small></div>
-                <div class="player-modal-stat"><i class="fas fa-chart-line" aria-hidden="true"></i><span>${perMatch}</span><small>${isKeeperPlayer ? 'Arrêts / match' : 'Buts / match'}</small></div>`}
+                <div class="player-modal-stat"><i class="fas fa-chart-line" aria-hidden="true"></i><span>${perMatch}</span><small>Buts / match</small></div>`}
         </div>
-        ${override ? '<p class="player-modal-manual-note"><i class="fas fa-pen" aria-hidden="true"></i> Certaines statistiques sont saisies à la main : elles remplacent le calcul par match.</p>' : ''}
+        <p class="player-modal-auto-note"><i class="fas fa-calculator" aria-hidden="true"></i> Statistiques calculées automatiquement avec les résultats des matchs de championnat${isKeeperPlayer ? ' (buts encaissés sur les matchs joués par le gardien)' : ' (buts marqués par l’équipe)'}.</p>
         ${player.active === false ? '<p class="player-modal-archived">Peluche archivée : elle reste dans l’historique mais ne reçoit plus de statistiques.</p>' : ''}
     ` : `
-        <div class="player-modal-new-note"><i class="fas fa-plus-circle" aria-hidden="true"></i> Nouvelle peluche : choisis son portrait, son nom, son club et son poste. Les statistiques et le détail par match s’ajoutent dès l’enregistrement.</div>
+        <div class="player-modal-new-note"><i class="fas fa-plus-circle" aria-hidden="true"></i> Nouvelle peluche : choisis son nom, son poste et son club. Ses statistiques se calculent ensuite toutes seules avec les résultats des matchs.</div>
     `;
-    const photoOptions = PLAYER_PHOTOS.map(item => `<option value="${item.file}" ${player && player.photo === item.file ? 'selected' : ''}>${item.name}</option>`).join('');
-    const customPhoto = player && player.photo && !PLAYER_PHOTOS.some(item => item.file === player.photo) ? player.photo : '';
-    const statFieldDefs = [
-        ['matches', 'Matchs', 'fas fa-shirt'],
-        ['goals', 'Buts', 'fas fa-futbol'],
-        ['assists', 'Passes', 'fas fa-shoe-prints'],
-        ['saves', 'Arrêts', 'fas fa-hand-paper'],
-        ['conceded', 'Encaissés', 'fas fa-door-open'],
-        ['cleanSheets', 'Clean sheets', 'fas fa-lock']
-    ];
-    const statInputs = statFieldDefs.map(field => `<label class="player-stat-field">
-            <span><i class="${field[2]}" aria-hidden="true"></i> ${field[1]}</span>
-            <input type="number" min="0" step="1" inputmode="numeric" id="player-stat-${field[0]}" data-stat-field="${field[0]}" data-auto="${Number(auto[field[0]]) || 0}"${playerStatFieldIsManual(player, field[0]) ? ' data-manual="1"' : ''} value="${playerStatsInputValue(player, stats, field[0])}">
-        </label>`).join('');
     const seasonStats = player ? playerSeasonAutoStats(player.id) : [];
-    const seasonFields = statFieldDefs.filter(field => isKeeperPlayer ? ['matches', 'saves', 'conceded', 'cleanSheets'].includes(field[0]) : ['matches', 'goals', 'assists'].includes(field[0]));
+    const seasonFields = isKeeperPlayer
+        ? [['matches', 'Matchs', 'fas fa-shirt'], ['conceded', 'Encaissés', 'fas fa-door-open'], ['saves', 'Arrêts', 'fas fa-hand-paper'], ['saveRate', '% arrêts', 'fas fa-chart-line']]
+        : [['matches', 'Matchs', 'fas fa-shirt'], ['goals', 'Buts', 'fas fa-futbol'], ['assists', 'Passes', 'fas fa-shoe-prints']];
     const seasonBlock = player ? `
         <section class="player-modal-section">
             <header class="player-modal-section__head">
                 <h4><i class="fas fa-calendar-days" aria-hidden="true"></i> Statistiques par saison</h4>
-                <span class="player-modal-section__hint">${seasonStats.length} saison${seasonStats.length > 1 ? 's' : ''}</span>
+                <span class="player-modal-section__hint">${seasonStats.length} saison${seasonStats.length > 1 ? 's' : ''} de championnat</span>
             </header>
-            <p class="player-form-hint">Modifie un chiffre pour forcer la saison. Le total plus haut s’ajuste tout seul, sauf si tu as forcé le total à la main.</p>
+            <p class="player-form-hint">Chaque saison est calculée avec les résultats des matchs de ${escapeStandingsHTML(playersClubName(player.clubId))} dans son championnat (Ligue 1 ou Ligue 2 selon l’équipe).</p>
             ${seasonStats.length ? `<div class="player-season-list">${seasonStats.map(entry => `
-                <div class="player-season-card" data-season-id="${entry.seasonId}">
+                <div class="player-season-card player-season-card--${pos}">
                     <div class="player-season-card__head">
-                        <b><i class="fas fa-calendar" aria-hidden="true"></i> Saison ${entry.seasonId}</b>
-                        <button type="button" class="player-season-reset" data-reset-season="${entry.seasonId}"><i class="fas fa-rotate-left" aria-hidden="true"></i> Auto</button>
+                        <b><i class="fas fa-calendar" aria-hidden="true"></i> ${escapeStandingsHTML(entry.seasonName)}</b>
+                        <span class="player-season-card__league"><i class="${PLAYER_POSITION_ICONS[pos]}" aria-hidden="true"></i> ${escapeStandingsHTML(entry.leagueLabel)}</span>
                     </div>
-                    <div class="player-stats-grid player-stats-grid--season">
-                        ${seasonFields.map(field => `<label class="player-stat-field player-stat-field--season">
+                    <div class="player-season-stats">
+                        ${seasonFields.map(field => `<div class="player-season-stat">
                             <span><i class="${field[2]}" aria-hidden="true"></i> ${field[1]}</span>
-                            <input type="number" min="0" step="1" inputmode="numeric" data-season-stat-field="${field[0]}" data-season-id="${entry.seasonId}" data-auto="${Number(entry.stats[field[0]]) || 0}" value="${playerSeasonStatsInputValue(player, entry.stats, field[0], entry.seasonId)}">
-                        </label>`).join('')}
+                            <b>${Number(entry.stats[field[0]]) || 0}${field[0] === 'saveRate' ? '%' : ''}</b>
+                        </div>`).join('')}
                     </div>
-                </div>`).join('')}</div>` : '<p class="joueurs-empty">Aucune saison jouée pour le moment.</p>'}
+                </div>`).join('')}</div>` : '<p class="joueurs-empty">Aucune saison de championnat jouée pour le moment.</p>'}
         </section>` : '';
     const perMatchRows = player ? collectPlayerMatchBreakdown(player.id) : [];
     const breakdownBlock = player ? `
@@ -6927,19 +6808,10 @@ function openPlayerModal(playerId, mode) {
             <section class="player-modal-section">
                 <header class="player-modal-section__head">
                     <h4><i class="fas fa-tag" aria-hidden="true"></i> Identité de la peluche</h4>
-                    <span class="player-modal-section__hint">Nom, poste, club, photo et allure</span>
+                    <span class="player-modal-section__hint">Nom, poste et club</span>
                 </header>
-                <div class="player-form-photo">
-                    <span class="player-form-photo__frame"><img id="player-photo-preview" src="${escapeStandingsHTML(player ? playerPhotoUrl(player) : resolveLogoUrl('embleme-peluche.svg'))}" alt="Aperçu de la photo de la peluche"></span>
-                    <div>
-                        <label class="form-label" for="player-form-photo">Photo de la peluche</label>
-                        <select class="form-control" id="player-form-photo">${photoOptions}</select>
-                        <input type="text" class="form-control" id="player-photo-url" placeholder="ou URL d’une image" value="${escapeStandingsHTML(customPhoto)}">
-                    </div>
-                </div>
                 <div class="player-form-row">
                     <div><label class="form-label" for="player-form-name">Nom de la peluche *</label><input type="text" class="form-control" id="player-form-name" value="${player ? escapeStandingsHTML(player.name) : ''}" placeholder="Ex : Toudou du Duvet"></div>
-                    <div><label class="form-label" for="player-form-number">Numéro</label><input type="number" min="1" max="99" class="form-control" id="player-form-number" value="${player && player.number != null ? player.number : ''}"></div>
                 </div>
                 <div class="player-form-row">
                     <div><label class="form-label" for="player-form-position">Poste</label><select class="form-control" id="player-form-position">
@@ -6947,21 +6819,6 @@ function openPlayerModal(playerId, mode) {
                         <option value="GB" ${player && player.position === 'GB' ? 'selected' : ''}>Gardien</option>
                     </select></div>
                     <div><label class="form-label" for="player-form-club">Club</label><select class="form-control" id="player-form-club">${clubOptions}</select></div>
-                </div>
-                <div class="player-form-row player-form-row--full">
-                    <div><label class="form-label" for="player-form-look">Allure de la peluche</label><input type="text" maxlength="120" class="form-control" id="player-form-look" value="${escapeStandingsHTML(look)}" placeholder="Ex : gros ours brun à écharpe rouge"><p class="player-form-hint">Décrit la peluche dans le texte alternatif de sa photo.</p></div>
-                </div>
-            </section>
-            <section class="player-modal-section player-modal-section--stats">
-                <header class="player-modal-section__head">
-                    <h4><i class="fas fa-chart-line" aria-hidden="true"></i> Statistiques · total</h4>
-                    <span class="player-modal-section__hint" id="player-stats-mode">${hasManualStats ? 'Stats manuelles actives' : 'Calculées depuis les matchs'}</span>
-                </header>
-                <p class="player-form-hint">Modifie un chiffre pour forcer le score total (toutes saisons). Laisse-le tel quel pour garder le calcul automatique depuis les feuilles de match et les saisons.</p>
-                <div class="player-stats-grid">${statInputs}</div>
-                <div class="player-stats-actions">
-                    <button type="button" class="player-stats-reset" id="player-stats-reset"><i class="fas fa-calculator" aria-hidden="true"></i> Revenir au calcul par match</button>
-                    <span class="player-stats-auto-summary">Auto : ${auto.matches} match${auto.matches > 1 ? 's' : ''} · ${auto.goals} but${auto.goals > 1 ? 's' : ''} · ${auto.assists} passe${auto.assists > 1 ? 's' : ''} · ${auto.saves} arrêt${auto.saves > 1 ? 's' : ''} · ${auto.conceded} encaissé${auto.conceded > 1 ? 's' : ''}</span>
                 </div>
             </section>
             ${seasonBlock}
@@ -6974,15 +6831,6 @@ function openPlayerModal(playerId, mode) {
             <button class="btn btn-success player-save-btn" id="player-form-save" type="button"><i class="fas fa-save"></i> Enregistrer</button>`;
     }
     modal.classList.add('active');
-    const photoSelect = document.getElementById('player-form-photo');
-    const photoUrl = document.getElementById('player-photo-url');
-    const lookInput = document.getElementById('player-form-look');
-    if (photoSelect) photoSelect.addEventListener('change', () => {
-        if (photoUrl) photoUrl.value = '';
-        updatePlayerPhotoPreview();
-        if (lookInput && PLAYER_PHOTO_LOOKS[photoSelect.value]) lookInput.placeholder = `Ex : ${PLAYER_PHOTO_LOOKS[photoSelect.value]}`;
-    });
-    if (photoUrl) photoUrl.addEventListener('input', updatePlayerPhotoPreview);
     const modalBody = document.getElementById('player-modal-body');
     if (modalBody) modalBody.scrollTop = 0;
     const nameInput = document.getElementById('player-form-name');
@@ -6991,48 +6839,32 @@ function openPlayerModal(playerId, mode) {
 
 function playerStatsFor(playerId) {
     return computePlayerStats({ comp: 'all', season: 'all', club: 'all' }).find(player => player.id === playerId)
-        || { goals: 0, assists: 0, matches: 0, saves: 0, conceded: 0, saveRate: 0, cleanSheets: 0 };
+        || { goals: 0, assists: 0, matches: 0, saves: 0, conceded: 0, saveRate: 0 };
 }
 
-// Statistiques purement calculees depuis les matchs, sans les valeurs forcees a la main.
-function playerAutoStats(playerId) {
-    return computePlayerStats({ comp: 'all', season: 'all', club: 'all', ignoreOverrides: true }).find(player => player.id === playerId)
-        || { goals: 0, assists: 0, matches: 0, saves: 0, conceded: 0, saveRate: 0, cleanSheets: 0 };
-}
-
-// Un total deja force a la main (statsOverride) reste "manuel" : les saisies de saison ne l'ecrasent pas.
-function playerStatFieldIsManual(player, field) {
-    return !!(player && player.statsOverride && player.statsOverride[field] !== undefined);
-}
-
-function playerStatsInputValue(player, stats, field) {
-    if (playerStatFieldIsManual(player, field)) return player.statsOverride[field];
-    return stats ? (Number(stats[field]) || 0) : 0;
-}
-
-// Stats auto d'une peluche pour chaque saison ou elle a joue (ou avec un override de saison).
+// Statistiques d'une peluche pour chaque saison de championnat (L1 ou L2 selon son equipe).
+// Chaque entree n'utilise que les resultats de ce championnat et de cette saison.
 function playerSeasonAutoStats(playerId) {
     const player = findPlayerById(playerId);
     if (!player) return [];
-    const seasonIds = new Set();
-    collectPlayerMatchSheets().forEach(sheet => {
-        if (sheet.clubId === player.clubId) seasonIds.add(Number(sheet.seasonId));
+    const entries = [];
+    [['l1', 'Ligue 1'], ['l2', 'Ligue 2']].forEach(entry => {
+        const comp = entry[0];
+        const leagueLabel = entry[1];
+        const league = leagueDataStore[comp];
+        ((league && league.seasons) || []).forEach(season => {
+            if (!season || season.season_id == null) return;
+            const stats = computePlayerStats({ comp, season: season.season_id, club: 'all' }).find(item => item.id === playerId);
+            if (!stats || !(stats.matches > 0)) return;
+            entries.push({
+                comp, leagueLabel,
+                seasonId: Number(season.season_id),
+                seasonName: season.nom_saison || `Saison ${season.season_id}`,
+                stats
+            });
+        });
     });
-    Object.keys(player.seasonOverrides || {}).forEach(key => {
-        const id = Number(key);
-        if (Number.isFinite(id)) seasonIds.add(id);
-    });
-    return [...seasonIds].filter(Number.isFinite).sort((a, b) => b - a).map(seasonId => {
-        const stats = computePlayerStats({ comp: 'all', season: seasonId, club: 'all', ignoreOverrides: true }).find(playerEntry => playerEntry.id === playerId)
-            || { matches: 0, goals: 0, assists: 0, saves: 0, conceded: 0, saveRate: 0, cleanSheets: 0 };
-        return { seasonId, stats };
-    }).filter(entry => entry.stats.matches > 0 || (player.seasonOverrides && player.seasonOverrides[String(entry.seasonId)]));
-}
-
-function playerSeasonStatsInputValue(player, autoStats, field, seasonId) {
-    const override = player && player.seasonOverrides ? sanitisePlayerStatsOverride(player.seasonOverrides[String(seasonId)]) : null;
-    if (override && override[field] !== undefined) return override[field];
-    return autoStats ? (Number(autoStats[field]) || 0) : 0;
+    return entries.sort((a, b) => b.seasonId - a.seasonId || (a.comp === b.comp ? 0 : a.comp === 'l1' ? -1 : 1));
 }
 
 // Detail match par match d'une peluche : buts et passes pour un attaquant, arrets et buts
@@ -7043,6 +6875,7 @@ function collectPlayerMatchBreakdown(playerId) {
     const isKeeper = player.position === 'GB';
     const rows = [];
     collectPlayerMatchSheets().forEach(sheet => {
+        if (sheet.comp !== 'l1' && sheet.comp !== 'l2') return;
         if (sheet.clubId !== player.clubId) return;
         if (isKeeper) {
             const designated = designatedKeeper(sheet.clubId, sheet.round, sheet.matchIndex, sheet.match).keeper;
@@ -7072,56 +6905,6 @@ function collectPlayerMatchBreakdown(playerId) {
     return rows.sort((a, b) => Number(b.seasonId) - Number(a.seasonId) || b.round - a.round || b.matchIndex - a.matchIndex);
 }
 
-// Le total (non force a la main) suit les ecarts saisis dans « Statistiques par saison ».
-function syncPlayerTotalInputsFromSeasons() {
-    const modal = document.getElementById('player-modal');
-    if (!modal) return;
-    PLAYER_MANUAL_STAT_FIELDS.forEach(field => {
-        const totalInput = document.getElementById(`player-stat-${field}`);
-        if (!totalInput || totalInput.dataset.manual === '1') return;
-        const seasonInputs = [...modal.querySelectorAll(`[data-season-stat-field="${field}"]`)];
-        if (!seasonInputs.length) return;
-        let value = Number(totalInput.dataset.auto) || 0;
-        seasonInputs.forEach(input => {
-            const autoValue = Number(input.dataset.auto) || 0;
-            const current = Math.max(0, Math.round(Number(input.value) || 0));
-            value += current - autoValue;
-        });
-        totalInput.value = Math.max(0, value);
-    });
-    const mode = document.getElementById('player-stats-mode');
-    if (mode) {
-        const differs = input => input.dataset.manual === '1' || Math.max(0, Math.round(Number(input.value) || 0)) !== (Number(input.dataset.auto) || 0);
-        const manual = [...modal.querySelectorAll('[data-stat-field], [data-season-stat-field]')].some(differs);
-        mode.textContent = manual ? 'Stats manuelles actives' : 'Calculées depuis les matchs';
-    }
-}
-
-function resetPlayerSeasonInputs(seasonId) {
-    const modal = document.getElementById('player-modal');
-    if (!modal) return;
-    const card = modal.querySelector(`.player-season-card[data-season-id="${Number(seasonId)}"]`);
-    if (!card) return;
-    card.querySelectorAll('[data-season-stat-field]').forEach(input => {
-        input.value = input.dataset.auto != null ? input.dataset.auto : '0';
-    });
-    syncPlayerTotalInputsFromSeasons();
-    showMessage(`Saison ${seasonId} remise sur le calcul automatique. Enregistre pour valider.`, 2400);
-}
-
-function resetPlayerStatsInputs() {
-    const modal = document.getElementById('player-modal');
-    if (modal) {
-        modal.querySelectorAll('[data-stat-field], [data-season-stat-field]').forEach(input => {
-            input.value = input.dataset.auto != null ? input.dataset.auto : '0';
-            delete input.dataset.manual;
-        });
-    }
-    const mode = document.getElementById('player-stats-mode');
-    if (mode) mode.textContent = 'Calcul automatique · enregistre pour valider';
-    showMessage('Statistiques remises sur le calcul par match. Enregistre pour valider.', 2600);
-}
-
 function closePlayerModal() {
     const modal = document.getElementById('player-modal');
     if (modal) modal.classList.remove('active');
@@ -7130,23 +6913,14 @@ function closePlayerModal() {
 
 async function savePlayerFromModal() {
     const nameInput = document.getElementById('player-form-name');
-    const numberInput = document.getElementById('player-form-number');
     const positionInput = document.getElementById('player-form-position');
     const clubInput = document.getElementById('player-form-club');
-    const photoSelect = document.getElementById('player-form-photo');
-    const photoUrl = document.getElementById('player-photo-url');
-    const lookInput = document.getElementById('player-form-look');
     if (!nameInput || !clubInput) return;
     const name = nameInput.value.trim();
     const clubId = clubInput.value;
     const position = positionInput && positionInput.value === 'GB' ? 'GB' : 'ATT';
-    const number = numberInput && numberInput.value !== '' ? Number(numberInput.value) : null;
-    const photo = (photoUrl && photoUrl.value.trim()) || (photoSelect && photoSelect.value) || '';
-    const look = lookInput ? lookInput.value.trim() : '';
     if (!name) { showMessage('Le nom de la peluche est obligatoire.', 2500, true); return; }
-    if (number !== null && (!Number.isInteger(number) || number < 1 || number > 99)) { showMessage('Le numéro doit être un entier entre 1 et 99.', 2800, true); return; }
     if (!clubId) { showMessage('Choisissez un club.', 2500, true); return; }
-    if (playersNumberIsTaken(clubId, number, playerModalId)) { showMessage('Ce numéro est déjà pris dans ce club.', 3000, true); return; }
     let player = null;
     if (playerModalId) {
         player = findPlayerById(playerModalId);
@@ -7154,10 +6928,8 @@ async function savePlayerFromModal() {
         const previousClub = player.clubId;
         const previousPosition = player.position;
         player.name = name;
-        player.number = number;
         player.position = position;
         player.clubId = clubId;
-        player.photo = photo;
         if (previousClub !== clubId) {
             const oldClub = playersData.clubs[previousClub];
             if (oldClub && Array.isArray(oldClub.order)) oldClub.order = oldClub.order.filter(id => id !== player.id);
@@ -7180,48 +6952,9 @@ async function savePlayerFromModal() {
             }
         }
     } else {
-        player = createPlayerRecord({ name, number, position, clubId, photo });
+        player = createPlayerRecord({ name, position, clubId });
         if (!player) return;
     }
-    if (look) player.look = look; else delete player.look;
-    // Statistiques par saison : seuls les champs differents du calcul auto sont stockes.
-    const saveBody = document.getElementById('player-modal-body');
-    const seasonOverrides = {};
-    if (saveBody) {
-        saveBody.querySelectorAll('.player-season-card[data-season-id]').forEach(card => {
-            const seasonId = String(card.dataset.seasonId || '');
-            if (!seasonId) return;
-            const entry = {};
-            card.querySelectorAll('[data-season-stat-field]').forEach(input => {
-                const field = input.dataset.seasonStatField;
-                const value = Math.max(0, Math.round(Number(input.value) || 0));
-                if (value !== (Number(input.dataset.auto) || 0)) entry[field] = value;
-            });
-            if (Object.keys(entry).length) seasonOverrides[seasonId] = entry;
-        });
-    }
-    const sanitisedSeasons = sanitisePlayerSeasonOverrides(seasonOverrides);
-    if (sanitisedSeasons) player.seasonOverrides = sanitisedSeasons; else delete player.seasonOverrides;
-    // Total : compare a la somme auto + ecarts par saison, pour laisser le total suivre les saisons.
-    const auto = playerAutoStats(player.id);
-    const override = {};
-    PLAYER_MANUAL_STAT_FIELDS.forEach(field => {
-        const input = document.getElementById(`player-stat-${field}`);
-        if (!input) return;
-        const value = Math.max(0, Math.round(Number(input.value) || 0));
-        let base = Number(auto[field]) || 0;
-        if (sanitisedSeasons && saveBody) {
-            Object.keys(sanitisedSeasons).forEach(seasonId => {
-                if (sanitisedSeasons[seasonId][field] === undefined) return;
-                const seasonInput = saveBody.querySelector(`.player-season-card[data-season-id="${seasonId}"] [data-season-stat-field="${field}"]`);
-                const autoSeason = seasonInput ? Number(seasonInput.dataset.auto) || 0 : 0;
-                base += sanitisedSeasons[seasonId][field] - autoSeason;
-            });
-        }
-        base = Math.max(0, base);
-        if (value !== base) override[field] = value;
-    });
-    if (Object.keys(override).length) player.statsOverride = override; else delete player.statsOverride;
     playerStatsVersion++;
     playerStatsCache = { key: '', stats: null };
     closePlayerModal();
@@ -7271,9 +7004,9 @@ function openScorersModal(matchKey) {
         const rows = attackers.map(player => {
             const goalValue = stored[player.id] !== undefined ? Number(stored[player.id]) || 0 : (fallback[player.id] || 0);
             const assistValue = Number(storedAssists[player.id]) || 0;
-            return `<div class="scorer-row">
+            return `<div class="scorer-row scorer-row--attacker">
                 <img class="joueurs-avatar" src="${escapeStandingsHTML(playerPhotoUrl(player))}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}">
-                <span>${escapeStandingsHTML(player.name)}<small>N° ${player.number != null ? player.number : '—'} · Attaquant</small></span>
+                <span>${escapeStandingsHTML(player.name)}<small><i class="fas fa-futbol" aria-hidden="true"></i> Attaquant</small></span>
                 <label class="scorer-input"><small>Buts</small><input type="number" min="0" value="${goalValue}" data-club-id="${escapeStandingsHTML(clubId)}" data-player-id="${escapeStandingsHTML(player.id)}" data-stat="goals" aria-label="Buts de ${escapeStandingsHTML(player.name)}"></label>
                 <label class="scorer-input"><small>Passes</small><input type="number" min="0" value="${assistValue}" data-club-id="${escapeStandingsHTML(clubId)}" data-player-id="${escapeStandingsHTML(player.id)}" data-stat="assists" aria-label="Passes décisives de ${escapeStandingsHTML(player.name)}"></label>
             </div>`;
@@ -7284,7 +7017,7 @@ function openScorersModal(matchKey) {
             const plays = index === keeperIndex;
             return `<div class="scorer-row scorer-row--keeper${plays ? '' : ' is-resting'}">
                 <img class="joueurs-avatar" src="${escapeStandingsHTML(playerPhotoUrl(player))}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}">
-                <span>${escapeStandingsHTML(player.name)}<small>N° ${player.number != null ? player.number : '—'} · Gardien</small></span>
+                <span>${escapeStandingsHTML(player.name)}<small><i class="fas fa-hand-paper" aria-hidden="true"></i> Gardien</small></span>
                 ${plays
                     ? `<label class="scorer-input"><small>Arrêts</small><input type="number" min="0" placeholder="auto" value="${hasSaves ? Number(rawSaves) : ''}" data-club-id="${escapeStandingsHTML(clubId)}" data-player-id="${escapeStandingsHTML(player.id)}" data-stat="saves" aria-label="Arrêts de ${escapeStandingsHTML(player.name)}"></label>`
                     : '<span class="scorer-row__rest">Au repos (rotation)</span>'}
@@ -7292,8 +7025,8 @@ function openScorersModal(matchKey) {
         }).join('');
         return `<section class="scorer-side" data-club-id="${escapeStandingsHTML(clubId)}" data-goals="${expectedGoals}" data-keeper-id="${escapeStandingsHTML(keeperInfo.keeper ? keeperInfo.keeper.id : '')}" style="--club-color:${clubColorFor(side.name)}">
             <header><b><img class="scorer-side__logo" src="${escapeStandingsHTML(playersClubLogo(clubId))}" alt="" loading="lazy" decoding="async">${escapeStandingsHTML(side.name)}</b>${scoreControl}</header>
-            ${attackers.length ? `<div class="scorer-table-head"><span>Attaquant</span><span>Buts</span><span>Passes</span></div>${rows}` : '<p class="joueurs-empty">Aucun attaquant dans ce club. Ajoutez-en un depuis l’onglet Joueurs.</p>'}
-            ${keeperRows ? `<div class="scorer-keeper-block"><span class="scorer-keeper-block__label">Gardien${keepers.length > 1 ? 's' : ''}</span>${keeperRows}</div>` : ''}
+            ${attackers.length ? `<div class="scorer-table-head"><span><i class="fas fa-futbol" aria-hidden="true"></i> Attaquant${attackers.length > 1 ? 's' : ''}</span><span>Buts</span><span>Passes</span></div>${rows}` : '<p class="joueurs-empty">Aucun attaquant dans ce club. Ajoutez-en un depuis l’onglet Joueurs.</p>'}
+            ${keeperRows ? `<div class="scorer-keeper-block"><span class="scorer-keeper-block__label"><i class="fas fa-hand-paper" aria-hidden="true"></i> Gardien${keepers.length > 1 ? 's' : ''}</span>${keeperRows}</div>` : ''}
             <p class="scorer-total">Total buts saisi : <b class="scorer-total__value">0</b> / <span class="scorer-total__target">${hasScore ? side.goals : '—'}</span></p>
         </section>`;
     }).join('') + '<p class="player-form-hint">Chaque but doit être attribué à un attaquant. Pour le championnat (L1/L2), le score de chaque équipe se modifie en haut de sa fiche : les totaux de buts s’ajustent tout seuls. Passes et arrêts sont facultatifs : laisse « auto » pour garder le calcul par match (arrêts estimés : 3,5 tirs cadrés par match moins les buts encaissés).</p>';
@@ -7561,26 +7294,13 @@ function initPlayersUI() {
             else if (event.target.closest('#player-form-save')) savePlayerFromModal();
             else if (event.target.closest('#player-form-cancel')) closePlayerModal();
             else if (event.target.closest('#player-form-archive')) archivePlayerFromModal();
-            else if (event.target.closest('#player-stats-reset')) resetPlayerStatsInputs();
             else {
-                const resetSeason = event.target.closest('[data-reset-season]');
-                if (resetSeason) { resetPlayerSeasonInputs(resetSeason.dataset.resetSeason); return; }
                 const editMatch = event.target.closest('[data-edit-match]');
                 if (editMatch) {
                     const key = editMatch.dataset.editMatch;
                     closePlayerModal();
                     openScorersModal(key);
                 }
-            }
-        });
-        playerModal.addEventListener('input', event => {
-            const target = event.target;
-            if (!target || typeof target.closest !== 'function') return;
-            if (target.closest('[data-season-stat-field]')) {
-                syncPlayerTotalInputsFromSeasons();
-            } else if (target.closest('[data-stat-field]')) {
-                target.dataset.manual = '1';
-                syncPlayerTotalInputsFromSeasons();
             }
         });
     }
@@ -7883,14 +7603,17 @@ function renderPlayerFlops() {
     const worstAttacker = attackers[0] || null;
     const worstKeeper = keepers[0] || null;
     if (!worstAttacker && !worstKeeper) { container.innerHTML = ''; return; }
-    const card = (kind, label, player, statLine, jab) => `
+    const card = (kind, label, player, statLine, jab) => {
+        const pos = kind === 'gb' ? 'GB' : 'ATT';
+        return `
         <article class="flop-card flop-card--${kind}">
             <span class="flop-card__tag">${label}</span>
             <img class="joueurs-avatar" src="${escapeStandingsHTML(player.photoUrl)}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}">
-            <div class="flop-card__id"><b>${escapeStandingsHTML(player.name)}</b><small>${escapeStandingsHTML(player.clubName)}</small></div>
+            <div class="flop-card__id"><b>${escapeStandingsHTML(player.name)}</b><small>${escapeStandingsHTML(player.clubName)}</small><span class="flop-card__role flop-card__role--${pos.toLowerCase()}"><i class="${PLAYER_POSITION_ICONS[pos]}" aria-hidden="true"></i> ${PLAYER_POSITION_LABELS[pos]}</span></div>
             <span class="flop-card__stat">${statLine}</span>
             <p>« ${jab} »</p>
         </article>`;
+    };
     container.innerHTML = `
         <header class="flops-head">
             <h3><i class="fas fa-face-grin-tears" aria-hidden="true"></i> Le Mur de la honte</h3>

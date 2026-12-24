@@ -8593,14 +8593,26 @@ html.ui-motion .reveal.is-in { opacity: 1; transform: none; }
     border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 .pub-apours__price {
-    display: block;
+    display: inline-block;
+    padding: 0;
+    border: 0;
+    background: none;
     color: #f5f5f7;
     font-family: var(--pub-tv-font);
     font-size: 1.6rem;
     font-weight: 700;
     letter-spacing: -0.03em;
     line-height: 1;
+    text-align: left;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: color 0.18s ease, transform 0.18s ease;
 }
+.pub-apours__price:hover { color: #ffffff; transform: translateY(-1px); }
+.pub-apours__price:hover small { color: #d5d5da; }
+.pub-apours__price:active { transform: translateY(0); }
+.pub-apours__price:focus-visible { outline: 2px solid #f5f5f7; outline-offset: 5px; border-radius: 6px; }
 .pub-apours__price small { margin-left: 4px; color: #86868b; font-size: 0.7rem; font-weight: 500; letter-spacing: 0; }
 .pub-apours__price-note {
     display: block;
@@ -8877,6 +8889,8 @@ html.ui-motion .reveal.is-in { opacity: 1; transform: none; }
     .pub-l1__live i,
     .pub-tv__live i,
     .pub-apours__float-app { animation: none !important; }
+    .pub-apours__price { transition: none; }
+    .pub-apours__price:hover { transform: none; }
 }
 
 @media print {

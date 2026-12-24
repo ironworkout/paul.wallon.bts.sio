@@ -197,7 +197,15 @@ une peluche (nom, stats, stats par match…) et de donner plus de caractère à 
   tableau navy/or, badges maillot, couronne du leader, modales navy/or, responsive). Gardien désigné
   stable par match (`keeperIds` / `keeperSaves` prioritaires sur la rotation), lignes et podiums
   accessibles au clavier, textes éditables échappés. 247 tests OK, rendus contrôlés à 1440 px et
-  390 px (0 débordement horizontal). Aucun push : commit local à faire.
+  390 px (0 débordement horizontal). Poussé sur `main` (commit `1267b5b`).
+
+## ✅ Livrés hors feuille de route (24 déc. 2026)
+
+### 26. Prix 0 € d'Apours TV et photo teddy-crowd
+- **Fait et vérifié** : le prix « 0 € / mois » du spot Apours TV devient un bouton cliquable ; au clic,
+  le bandeau annonce que l'argent a été transféré dans « la banane de Petitpottame ». La photo
+  `teddy-crowd.jpeg` (original 1536 × 1024, 165 Ko) entre dans le dépôt à côté de sa version WebP.
+  251 tests OK.
 
 ---
 

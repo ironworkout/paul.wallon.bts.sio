@@ -194,7 +194,9 @@ Total des quatre SVG : **5,2 Ko**.
   pied de page (`#apours-tv-pub`) avec écran TV simulé, et pastille « Partenaires officiels » dans le
   pied de page (`#footer-partenaires`).
 - Toutes les annonces portent une étiquette « Pub » et sont masquées à l'impression. Le bouton
-  « Essayer Apours TV » appelle `openApoursTvOffer()` et rappelle que la plateforme est fictive.
+  « Essayer Apours TV » appelle `openApoursTvOffer()` et rappelle que la plateforme est fictive. Le prix
+  « 0 € / mois » est un bouton : un clic appelle `openApoursTvBanana()` et annonce que l’argent a été
+  transféré dans « la banane de Petitpottame ».
 
 ---
 

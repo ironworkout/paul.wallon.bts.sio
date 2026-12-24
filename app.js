@@ -7711,6 +7711,12 @@ function openApoursTvOffer() {
     showMessage('Apours TV : plateforme fictive. Aucun ours n’a été débité — ils n’ont pas de carte bancaire.', 4500);
 }
 
+// Le prix « 0 € / mois » du spot est cliquable : l'argent ne va pas plus loin
+// qu'une banane, celle de Petitpottame.
+function openApoursTvBanana() {
+    showMessage('Apours TV : l’argent a été transféré dans « la banane de Petitpottame ». Aucun ours n’a été débité — la banane est blindée.', 5000);
+}
+
 /* ==================== Habillage 2026 (sceau, révélation, projecteur) ==================== */
 /* =================================================================
    PELUCHE ÉLITE — HABILLAGE 2026

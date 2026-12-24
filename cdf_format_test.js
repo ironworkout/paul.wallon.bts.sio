@@ -64,7 +64,7 @@ js += `
     populateSwapTargetClubs, onSwapSeasonChange, getClubRawLogo, getSeasonTeamUniverse, executeSwapOrChangeClub,
     removeSelectedCatalogLogo: window.removeSelectedCatalogLogo, restoreRemovedCatalogLogos: window.restoreRemovedCatalogLogos,
     removeSelectedCatalogLogo: window.removeSelectedCatalogLogo, restoreRemovedCatalogLogos: window.restoreRemovedCatalogLogos,
-    openApoursTvOffer,
+    openApoursTvOffer, openApoursTvBanana,
     startLDCDraw, renderLDCBracket, advanceLDCWinner, resolveLDCByeMatch, renderLDCSetupPanel, renderLDCNationalPanel, ldcLeagueTeams,
     LDC_ROUND_NAMES, LDC_TARGET_CLUBS,
     submitLDCInternationalClub: window.submitLDCInternationalClub,
@@ -272,6 +272,15 @@ console.log('\n=== TEST PUBLICITES APOURS TV ===\n');
     assert(fs.existsSync(f), 'Asset Apours TV present : ' + f);
 });
 assert(typeof T.openApoursTvOffer === 'function', 'Offre Apours TV : fonction globale presente');
+assert(typeof T.openApoursTvBanana === 'function', 'Prix 0 € Apours TV : fonction globale presente');
+let apoursBananaMessage = '';
+const apoursShowMessage = sandbox.showMessage;
+sandbox.showMessage = (msg) => { apoursBananaMessage = msg; };
+T.openApoursTvBanana();
+sandbox.showMessage = apoursShowMessage;
+assert(apoursBananaMessage.includes('l’argent a été transféré dans « la banane de Petitpottame »'), 'Prix 0 € Apours TV : message de transfert dans la banane de Petitpottame');
+assert(/<button[^>]*class="pub-apours__price"[^>]*onclick="openApoursTvBanana\(\)"/.test(html), 'Prix 0 € Apours TV : bouton relie a openApoursTvBanana');
+assert(/<button[^>]*class="pub-apours__price"[^>]*>0 €<small>\/ mois<\/small><\/button>/.test(html), 'Prix 0 € Apours TV : libelle 0 € / mois conserve');
 
 console.log('\n=== TEST SAISONS ANTERIEURES : CLUBS REMPLACES ===\n');
 // Scenario : saison passee avec X et Y, remplaces aujourd'hui par P et Q dans l'effectif.

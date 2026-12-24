@@ -67,7 +67,8 @@ Deux campagnes maison, intégrées à l’album et étiquetées « Pub » :
 - **Apours TV**, la télé des ours (parodie de plateforme de streaming) : bandeau dans l’onglet
   Ligue 2, spot complet avant le pied de page (écran TV simulé, offre à 0 € payable en câlins)
   et pastille « Partenaires officiels » dans le pied de page. Le bouton « Essayer Apours TV »
-  affiche un message : la plateforme est fictive.
+  affiche un message : la plateforme est fictive. Le prix « 0 € / mois » est cliquable :
+  il annonce que l’argent a été transféré dans « la banane de Petitpottame ».
 - **Logos Apours TV** : `apours-tv-icon.svg` (pomme-ours croquée), `apours-tv.svg` (version
   claire), `apours-tv-dark.svg` (version sombre) et `apours-tv-app.svg` (tuile d’application).
 
@@ -94,7 +95,7 @@ Le script charge `app.js` (le JavaScript réellement servi par `index.html`) et 
 simulé. Il vérifie aussi que `index.html` référence bien `style.css` et `app.js`, puis affiche :
 
 ```
-RESULTAT: 247 reussis, 0 echecs
+RESULTAT: 251 reussis, 0 echecs
 ```
 
 Il sort en **code 1** dès qu'une assertion échoue, et tourne automatiquement en CI
@@ -106,9 +107,9 @@ l'effectif de base, les portraits des joueurs, les feuilles de match, l'édition
 
 ```
 index.html            # Structure de la page (81 Ko, 1 250 lignes)
-style.css             # Feuille de style complète (272 Ko, 10 245 lignes)
-app.js                # Application : données, rendus, Drive, roulette (426 Ko, 7 851 lignes)
-cdf_format_test.js    # Suite de tests Node (247 assertions), charge app.js
+style.css             # Feuille de style complète (273 Ko, 10 259 lignes)
+app.js                # Application : données, rendus, Drive, roulette (426 Ko, 7 857 lignes)
+cdf_format_test.js    # Suite de tests Node (251 assertions), charge app.js
 illustrations/        # Affiche officielle 2026 (WebP 1392 et 800 px)
 icons/                # Icônes d'écran d'accueil et favicons
 joueurs/              # 48 portraits carrés des joueurs (WebP 256 px, kebab-case, 196 Ko)
@@ -119,6 +120,7 @@ INSTRUCTIONS.md       # Consignes de travail : conventions, modèle de données,
 VISUELS.md            # Direction artistique LDC/CDF et prompts des visuels à produire
 .github/workflows/    # CI : tests à chaque push
 *.webp / *.svg        # Écussons des clubs (WebP 256 px, SVG pour la L3), illustrations et logos Apours TV
+teddy-crowd.jpeg      # Photo d'accueil d'origine (1536 × 1024), version WebP servie par la page
 *.png                 # Visuels non convertis (photo teddy-shooting, OIP, logo L2)
 *.mp3                 # Hymnes (ligue1.mp3, ligue2.mp3, ldc.mp3, hymne-cdf.mp3)
 ```
@@ -161,4 +163,6 @@ Les 6 illustrations ont été converties en WebP le 7 novembre 2026 (11,8 Mo →
 Les 13 écussons PNG ont été convertis en WebP 256 px le 5 décembre 2026 (4 954 883 octets → 135 696 octets, −97 %).
 L'affiche de clôture 2026 est livrée en deux tailles WebP (1392 px, 206 Ko ; 800 px, 59 Ko).
 Les quatre déclinaisons du logo Apours TV (19 déc. 2026) pèsent 5,2 Ko à elles quatre.
+La photo d'accueil d'origine `teddy-crowd.jpeg` (1536 × 1024) est versionnée en JPEG (165 Ko) ;
+la page sert sa version WebP.
 Toute nouvelle image doit arriver en WebP compressé (`cwebp -q 80`), jamais en PNG de plusieurs Mo.

@@ -12,11 +12,11 @@ Créé le **7 novembre 2026**, après une vérification complète du dépôt et 
 | Dépôt | `https://github.com/ironworkout/paul.wallon.bts.sio` |
 | Visibilité | publique |
 | Branches | `main` uniquement (branche par défaut) |
-| Tête de `main` | voir `git log --oneline -1` (dernière vérification : 23 déc. 2026) |
-| `index.html` | 80 977 octets, **1 250 lignes** (structure seule ; mise à jour du 23 déc. 2026) |
-| `style.css` | 272 121 octets, **10 245 lignes** (feuille de style complète ; mise à jour du 23 déc. 2026) |
-| `app.js` | 426 038 octets, **7 851 lignes** (application, script classique ; mise à jour du 23 déc. 2026) |
-| Suite de tests | `cdf_format_test.js` → **247 réussis, 0 échec** |
+| Tête de `main` | voir `git log --oneline -1` (dernière vérification : 24 déc. 2026) |
+| `index.html` | 81 058 octets, **1 250 lignes** (structure seule ; mise à jour du 24 déc. 2026) |
+| `style.css` | 272 714 octets, **10 259 lignes** (feuille de style complète ; mise à jour du 24 déc. 2026) |
+| `app.js` | 426 364 octets, **7 857 lignes** (application, script classique ; mise à jour du 24 déc. 2026) |
+| Suite de tests | `cdf_format_test.js` → **251 réussis, 0 échec** |
 | Taille du dépôt | ~11 Mo (dont 196 Ko de portraits joueurs dans `joueurs/`) |
 | Build | **aucun** (pas de bundler) ; Node ne sert qu'aux tests |
 
@@ -71,7 +71,7 @@ Contrôle d'intégrité du clone : `git diff --stat origin/main` doit être vide
 node cdf_format_test.js
 ```
 
-Doit finir par **`RESULTAT: 247 reussis, 0 echecs`** (référence du 23 déc. 2026).
+Doit finir par **`RESULTAT: 251 reussis, 0 echecs`** (référence du 24 déc. 2026).
 À relancer après **toute** modification touchant CDF, LDC, classement, palmarès, saisons, logos,
 l'effectif de base, les portraits des joueurs, les feuilles de match, l'édition des peluches ou le
 découpage HTML/CSS/JS. Le test charge `app.js` et l'exécute dans un contexte simulé : il fournit
@@ -140,9 +140,10 @@ Ne jamais « faire passer » un test en l'affaiblissant : si une assertion casse
 - Publicités (19 déc. 2026) : deux campagnes fictives dans `index.html` — `#pub-ligue1` (onglet Ligue 1),
   `#pub-apours-l2` (bandeau compact dans l'onglet Ligue 2), `#apours-tv-pub` (spot avant le pied de page)
   et `#footer-partenaires`. Styles dans le bloc « Régie publicitaire » en fin de `style.css` ;
-  `openApoursTvOffer()` dans `app.js` affiche le message de plateforme fictive. Visuels : `apours-tv.svg`
+  `openApoursTvOffer()` dans `app.js` affiche le message de plateforme fictive ; le prix « 0 € / mois »
+  est un bouton qui appelle `openApoursTvBanana()` (« la banane de Petitpottame »). Visuels : `apours-tv.svg`
   (clair), `apours-tv-dark.svg` (sombre), `apours-tv-icon.svg` (icône) et `apours-tv-app.svg` (tuile).
-  Cinq assertions de `cdf_format_test.js` vérifient la présence des quatre SVG et de la fonction globale.
+  Neuf assertions de `cdf_format_test.js` vérifient les quatre SVG, les fonctions globales et le bouton 0 €.
 
 ---
 

@@ -209,3 +209,22 @@ Dans le site, chaque portrait s'affiche dans l'avatar rond existant (`.joueurs-a
 `.player-modal-avatar`, `object-fit: cover`) : tableau des joueurs, podiums, fiche joueur et sélecteur
 « Photo du joueur ». Son texte alternatif reprend le nom du joueur et l'allure du doudou
 (« Barnabé Grizzli, gros ours brun »).
+
+---
+
+## Trophées individuels et onglet Joueurs (23 déc. 2026)
+
+Les deux trophées sont des **médailles SVG vectorielles** dessinées dans `app.js` (aucun fichier
+image ajouté), en 200 × 200 : disque or brossé, anneau crénelé, rayons animés (`.trophy-rays`).
+
+- **Soulier d'Or** (`TROPHY_BOOT_SVG`) : chaussure de foot or à crampons, lacets, étoile sur la tige,
+  dans une médaille cerclée d'or.
+- **Gant d'Or** (`TROPHY_GLOVE_SVG`) : gant de gardien (paume, quatre doigts, pouce, sangle de poignet)
+  avec étoile sur la paume, dans une médaille or.
+- **Mini-icône** (`TROPHY_BOOT_ICON_SVG`, 52 × 52) : reprise du soulier pour le titre « Soulier d'Or »
+  sous les classements L1/L2.
+
+L'onglet Joueurs reprend la palette navy／or (`--ui-ink`, `--ui-gold`, `--ui-surface`) : hero avec
+filigrane de l'emblème et pile d'avatars, cartes chiffrées colorées, podiums « Soulier d'Or » (or) et
+« Gant d'Or » (teal), tableau à en-tête navy／or, badges maillot, couronne du leader, feuilles de
+match façon ticket et modales navy／or. Rendu vérifié à 1440 px et 390 px.

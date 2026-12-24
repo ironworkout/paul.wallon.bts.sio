@@ -12,11 +12,11 @@ Créé le **7 novembre 2026**, après une vérification complète du dépôt et 
 | Dépôt | `https://github.com/ironworkout/paul.wallon.bts.sio` |
 | Visibilité | publique |
 | Branches | `main` uniquement (branche par défaut) |
-| Tête de `main` | voir `git log --oneline -1` (dernière vérification : 19 déc. 2026) |
-| `index.html` | 80 367 octets, **1 248 lignes** (structure seule ; mise à jour du 19 déc. 2026) |
-| `style.css` | 231 935 octets, **8 884 lignes** (feuille de style complète) |
-| `app.js` | 404 624 octets, **7 558 lignes** (application, script classique) |
-| Suite de tests | `cdf_format_test.js` → **220 réussis, 0 échec** |
+| Tête de `main` | voir `git log --oneline -1` (dernière vérification : 23 déc. 2026) |
+| `index.html` | 80 977 octets, **1 250 lignes** (structure seule ; mise à jour du 23 déc. 2026) |
+| `style.css` | 272 121 octets, **10 245 lignes** (feuille de style complète ; mise à jour du 23 déc. 2026) |
+| `app.js` | 426 038 octets, **7 851 lignes** (application, script classique ; mise à jour du 23 déc. 2026) |
+| Suite de tests | `cdf_format_test.js` → **247 réussis, 0 échec** |
 | Taille du dépôt | ~11 Mo (dont 196 Ko de portraits joueurs dans `joueurs/`) |
 | Build | **aucun** (pas de bundler) ; Node ne sert qu'aux tests |
 
@@ -71,9 +71,10 @@ Contrôle d'intégrité du clone : `git diff --stat origin/main` doit être vide
 node cdf_format_test.js
 ```
 
-Doit finir par **`RESULTAT: 220 reussis, 0 echecs`** (référence du 20 déc. 2026).
+Doit finir par **`RESULTAT: 247 reussis, 0 echecs`** (référence du 23 déc. 2026).
 À relancer après **toute** modification touchant CDF, LDC, classement, palmarès, saisons, logos,
-l'effectif de base ou les portraits des joueurs, au découpage HTML/CSS/JS ou aux logos. Le test charge `app.js` et l'exécute dans un contexte simulé : il fournit
+l'effectif de base, les portraits des joueurs, les feuilles de match, l'édition des peluches ou le
+découpage HTML/CSS/JS. Le test charge `app.js` et l'exécute dans un contexte simulé : il fournit
 `googleAccessToken = 'fake-token'` mais **aucun `fetch`**, donc les appels Drive échouent silencieusement
 et ne doivent jamais toucher le vrai Drive.
 
@@ -100,11 +101,22 @@ Ne jamais « faire passer » un test en l'affaiblissant : si une assertion casse
   `populateClassement()`, tableau `.classement-table`, cellule `.classement-total`.
 - Ligues : `leagueDataStore.l1.teams`, `.l2.teams`, `.l3.clubs` ; saisons avec `fixtures[][]`
   (`{home, away, scoreHome, scoreAway}`) et `standings`.
-- Joueurs : `playersData = { players: [{ id, name, number, position: 'ATT'|'GB', clubId, active, createdAt }], clubs }`,
-  fichier Drive `peluches_joueurs.json`, champ `photo` ; buteurs stockés sur le match (`match.scorers`),
-  `computePlayerStats`, `collectPlayerMatchSheets`, `freezeMatchScorers`, `savePlayersToDrive`,
-  `renderPlayerFlops` (anti-trophées) et `buildActuItems` / `refreshActuTickers` (bandeaux L1-L2) ; arrêts =
-  `max(0, round(3,5 × matchs) − buts encaissés)` (`GOALKEEPER_SHOTS_FACED_PER_MATCH`).
+- Joueurs : `playersData = { players: [{ id, name, number, position: 'ATT'|'GB', clubId, photo, active, createdAt, look?, statsOverride? }], clubs }`,
+  fichier Drive `peluches_joueurs.json` ; champs éditables : `photo`, `look` (allure personnalisée,
+  prioritaire sur `PLAYER_PHOTO_LOOKS` dans `playerPhotoAlt`), `statsOverride` (uniquement les champs
+  `matches, goals, assists, saves, conceded, cleanSheets` différents du calcul auto, via
+  `sanitisePlayerStatsOverride`). Sur les matchs : `match.scorers` (buts), `match.assists` (passes),
+  `match.keeperSaves` (arrêts par gardien et par match) et `match.keeperIds[clubId]` (gardien désigné
+  pour ce match). `designatedKeeper(clubId, round, matchIndex, match)` est la source unique :
+  `keeperIds`, sinon `keeperSaves`, sinon rotation `(round + matchIndex) % gardiens`.
+  Fonctions : `computePlayerStats({ comp, season, club, ignoreOverrides })`, `playerAutoStats`,
+  `playerStatsFor`, `collectPlayerMatchSheets`, `collectPlayerMatchBreakdown`, `freezeMatchScorers`,
+  `savePlayersToDrive`, `openPlayerModal` / `savePlayerFromModal` / `archivePlayerFromModal`,
+  `openScorersModal` / `saveScorersFromModal` / `resetPlayerStatsInputs`, `designatedKeeper`, `TROPHY_BOOT_SVG` /
+  `TROPHY_GLOVE_SVG` / `TROPHY_BOOT_ICON_SVG`, `renderPlayerFlops` (anti-trophées) et
+  `buildActuItems` / `refreshActuTickers` (bandeaux L1-L2) ; arrêts estimés =
+  `max(0, round(3,5 × matchs) − buts encaissés)` (`GOALKEEPER_SHOTS_FACED_PER_MATCH`), remplacés par
+  `match.keeperSaves` quand ils sont saisis.
   Effectif de base (20 déc. 2026) : `DEFAULT_PLAYERS` = 48 joueurs (12 clubs L1/L2 × 1 GB + 3 ATT,
   numéros 1/9/10/11), `DEFAULT_PLAYER_CREATED_AT`, `buildDefaultPlayersData()` (ids stables
   `p_<nom>_<clubId>`), `mergeDefaultPlayers()` (fusion douce avec les joueurs Drive, sans écraser un
@@ -149,12 +161,21 @@ Ne jamais « faire passer » un test en l'affaiblissant : si une assertion casse
   l'utilisent sur des listes réduites) ; c'est `mergeDefaultPlayers()` qui le fait, après
   `rebuildClubRegistry()` dans `loadAllDataFromDrive()`. Un joueur Drive de même id garde la priorité
   (y compris `active: false`) et la fusion est idempotente.
+- `statsOverride` ne recopie jamais les valeurs automatiques : le formulaire ne stocke que les
+  écarts ; un champ absent (ou un objet vide) signifie « calcul par match ». Le total des buts de la
+  feuille de match doit toujours égaler le score, sinon l'enregistrement est refusé.
+- La règle globale `header { background-color: var(--primary-color); position: sticky; … }` s'applique
+  à tous les `<header>` du site : tout en-tête de section ou de carte doit remettre
+  `position: static; background: transparent; padding: 0; box-shadow: none;` (voir
+  `.joueurs-podium__head`, `.flops-head`, `.player-modal-section__head`, `.scorer-side header`).
+- Les textes éditables (nom, club, allure, URL de photo) sont injectés via `escapeStandingsHTML`
+  avant d'être concaténés dans du HTML.
 
 ---
 
 ## 7. Feuille de route et suivi
 
-`AMELIORATIONS.md` contient les 23 idées numérotées ; les cases se cochent **uniquement** quand l'idée
+`AMELIORATIONS.md` contient 25 idées numérotées (1 à 23 + livrés hors feuille de route 24 et 25) ; les cases se cochent **uniquement** quand l'idée
 est réellement implémentée et vérifiée. Ordre de travail recommandé (dépendances) :
 
 1. Mode sombre (tokeniser les couleurs une fois pour toutes) — idée 9.

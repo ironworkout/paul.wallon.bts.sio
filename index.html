@@ -846,13 +846,15 @@
     <div class="tab-content joueurs-content" id="joueurs-content">
         <div class="container">
             <section class="joueurs-hero">
+                <span class="joueurs-hero__watermark" aria-hidden="true"></span>
                 <div class="joueurs-hero__text">
-                    <span class="joueurs-hero__kicker">Statistiques individuelles</span>
-                    <h2>Joueurs</h2>
-                    <p>Buts, passes et arrêts calculés à partir des feuilles de match. Choisissez la photo de chaque joueur et saisissez les buteurs rencontre par rencontre.</p>
+                    <span class="joueurs-hero__kicker"><i class="fas fa-paw" aria-hidden="true"></i> Statistiques individuelles · Édition 2026</span>
+                    <h2>Joueurs <em>&amp; peluches</em></h2>
+                    <p>Buts, passes et arrêts calculés à partir des feuilles de match. Clique sur une peluche pour modifier son nom, sa photo, son allure et toutes ses statistiques.</p>
                 </div>
+                <div class="joueurs-hero__deck" id="joueurs-hero-deck" aria-hidden="true"></div>
                 <div class="joueurs-actions">
-                    <button class="btn joueurs-action" id="joueurs-add-btn" type="button"><i class="fas fa-plus"></i> Ajouter un joueur</button>
+                    <button class="btn joueurs-action" id="joueurs-add-btn" type="button"><i class="fas fa-plus"></i> Ajouter une peluche</button>
                     <button class="btn joueurs-action joueurs-action--save" id="joueurs-save-btn" type="button"><i class="fas fa-cloud-upload-alt"></i> Sauvegarder les joueurs</button>
                     <p class="joueurs-save-status" id="joueurs-save-status" role="status" aria-live="polite"></p>
                 </div>
@@ -862,7 +864,7 @@
                 <label>Compétition <select id="joueurs-comp-select"></select></label>
                 <label>Saison <select id="joueurs-season-select"></select></label>
                 <label>Club <select id="joueurs-club-select"></select></label>
-                <label class="joueurs-search">Recherche <input type="search" id="joueurs-search-input" placeholder="Nom du joueur ou du club..."></label>
+                <label class="joueurs-search">Recherche <input type="search" id="joueurs-search-input" placeholder="Nom de la peluche ou du club..."></label>
                 <div class="joueurs-chips" role="group" aria-label="Filtrer par poste">
                     <button type="button" class="joueurs-chip is-active" data-position="all" aria-pressed="true">Tous</button>
                     <button type="button" class="joueurs-chip" data-position="ATT" aria-pressed="false">Attaquants</button>
@@ -894,13 +896,13 @@
                     <tbody id="joueurs-table-body"></tbody>
                 </table>
             </div>
-            <p class="joueurs-legend">Arrêts estimés : 3,5 tirs cadrés subis par match, moins les buts encaissés. Cliquez sur un joueur pour ouvrir sa fiche.</p>
+            <p class="joueurs-legend"><i class="fas fa-hand-pointer" aria-hidden="true"></i> Clique sur une peluche pour ouvrir sa fiche : nom, numéro, poste, club, photo, allure, statistiques et détail par match. Arrêts estimés : 3,5 tirs cadrés subis par match, moins les buts encaissés.</p>
 
             <section class="joueurs-matches-panel">
                 <header class="joueurs-matches-head">
                     <div>
                         <h3><i class="fas fa-clipboard-list" aria-hidden="true"></i> Feuilles de match</h3>
-                        <p>Saisissez les buteurs : un match peut se finir 2 buts pour l’un, 1 pour un autre, 0 pour le troisième.</p>
+                        <p>Pour chaque rencontre : buts et passes des attaquants, arrêts du gardien. Un match peut se finir 2 buts pour l’un, 1 pour un autre, 0 pour le troisième.</p>
                     </div>
                     <span class="joueurs-matches-count" id="joueurs-matches-count"></span>
                 </header>
@@ -911,10 +913,10 @@
     </div>
 
     <!-- MODAL FICHE JOUEUR -->
-    <div class="modal-overlay" id="player-modal">
+    <div class="modal-overlay" id="player-modal" role="dialog" aria-modal="true" aria-labelledby="player-modal-title">
         <div class="modal-content" style="max-width:560px;">
             <div class="modal-header">
-                <h3 class="modal-title" id="player-modal-title">Fiche joueur</h3>
+                <h3 class="modal-title" id="player-modal-title">Fiche de la peluche</h3>
                 <button class="modal-close" type="button" data-close-player-modal aria-label="Fermer">&times;</button>
             </div>
             <div class="modal-body" id="player-modal-body"></div>
@@ -923,10 +925,10 @@
     </div>
 
     <!-- MODAL BUTEURS -->
-    <div class="modal-overlay" id="scorers-modal">
+    <div class="modal-overlay" id="scorers-modal" role="dialog" aria-modal="true" aria-labelledby="scorers-modal-title">
         <div class="modal-content" style="max-width:640px;">
             <div class="modal-header">
-                <h3 class="modal-title" id="scorers-modal-title">Buteurs du match</h3>
+                <h3 class="modal-title" id="scorers-modal-title">Feuille de match</h3>
                 <button class="modal-close" type="button" data-close-scorers-modal aria-label="Fermer">&times;</button>
             </div>
             <div class="modal-body" id="scorers-modal-body"></div>

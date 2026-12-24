@@ -19,7 +19,7 @@ Navigation par onglets, une page unique :
 | Barrages | Accession / maintien, avec échanges de places entre ligues et tirs au but interactifs |
 | Palmarès | Trophées par club, Hall of Fame des saisons imprimable et records all-time |
 | Classement | Classement général, triable (officiel, total, par compétition) |
-| Joueurs | Effectif de 48 joueurs (portrait, nom, club, poste), fiches, buteurs saisis match par match, arrêts des gardiens calculés |
+| Joueurs | Effectif de 48 joueurs (portrait, nom, club, poste), fiches modifiables (identité, allure, stats manuelles, détail par match), feuilles de match (buteurs, passes, arrêts), Soulier d'Or et Gant d'Or |
 
 Saisons séparées pour la CDF et la LDC (sélecteur de saison par compétition).
 
@@ -41,6 +41,22 @@ transforme en fiches joueurs et `mergeDefaultPlayers()` les fusionne avec le fic
 à côté des six visuels historiques.
 - Chaque portrait a un texte alternatif : nom du joueur et description du doudou
 (« Barnabé Grizzli, gros ours brun »).
+
+### Modifier une peluche
+
+- Chaque peluche s'ouvre au clic (ligne du tableau, podium, carte) dans la **Fiche de la peluche** :
+  nom, numéro, poste, club, photo (sélecteur ou URL), **allure** (`look`) et statistiques. Un chiffre
+  saisi à la main (`statsOverride`) remplace le calcul par match ; le bouton « Revenir au calcul par
+  match » remet les champs sur les valeurs automatiques. La section « Par match » liste les 24 derniers
+  matchs et son crayon ouvre la feuille de match correspondante.
+- La **Feuille de match** permet de saisir les buts et les passes par attaquant, ainsi que les arrêts
+  du gardien qui joue (les autres gardiens sont marqués « Au repos (rotation) »). Le total des buts doit
+  égaler le score de l'équipe. Le bouton « Ajouter une peluche » crée une nouvelle fiche ; « Archiver »
+  la sort des effectifs actifs sans l'effacer.
+- Tout est enregistré dans `peluches_joueurs.json` (joueurs) et dans les fichiers de compétition
+  (matchs : `scorers`, `assists`, `keeperSaves`, `keeperIds` pour le gardien désigné), via Drive.
+- Le Soulier d'Or et le Gant d'Or sont dessinés en SVG (médailles 200 × 200, rayons animés) ; une
+  mini-icône de soulier accompagne le titre « Soulier d'Or » sous les classements L1/L2.
 
 ## Publicités fictives
 
@@ -78,27 +94,27 @@ Le script charge `app.js` (le JavaScript réellement servi par `index.html`) et 
 simulé. Il vérifie aussi que `index.html` référence bien `style.css` et `app.js`, puis affiche :
 
 ```
-RESULTAT: 220 reussis, 0 echecs
+RESULTAT: 247 reussis, 0 echecs
 ```
 
 Il sort en **code 1** dès qu'une assertion échoue, et tourne automatiquement en CI
 (`.github/workflows/tests.yml`) à chaque push et pull request sur `main`.
 À lancer après toute modification touchant la CDF, la LDC, le classement, le palmarès, les saisons,
-l'effectif de base, les portraits des joueurs ou les logos.
+l'effectif de base, les portraits des joueurs, les feuilles de match, l'édition des peluches ou les logos.
 
 ## Structure du dépôt
 
 ```
-index.html            # Structure de la page (80 Ko, 1 248 lignes)
-style.css             # Feuille de style complète (232 Ko, 8 884 lignes)
-app.js                # Application : données, rendus, Drive, roulette (395 Ko, 7 558 lignes)
-cdf_format_test.js    # Suite de tests Node (220 assertions), charge app.js
+index.html            # Structure de la page (81 Ko, 1 250 lignes)
+style.css             # Feuille de style complète (272 Ko, 10 245 lignes)
+app.js                # Application : données, rendus, Drive, roulette (426 Ko, 7 851 lignes)
+cdf_format_test.js    # Suite de tests Node (247 assertions), charge app.js
 illustrations/        # Affiche officielle 2026 (WebP 1392 et 800 px)
 icons/                # Icônes d'écran d'accueil et favicons
 joueurs/              # 48 portraits carrés des joueurs (WebP 256 px, kebab-case, 196 Ko)
 favicon.ico           # Favicon multi-tailles
 site.webmanifest      # Manifeste d'installation (nom court, couleurs, icônes)
-AMELIORATIONS.md      # Feuille de route : 23 idées, cases cochées quand c'est fait
+AMELIORATIONS.md      # Feuille de route : 25 idées, cases cochées quand c'est fait
 INSTRUCTIONS.md       # Consignes de travail : conventions, modèle de données, vérifications
 VISUELS.md            # Direction artistique LDC/CDF et prompts des visuels à produire
 .github/workflows/    # CI : tests à chaque push

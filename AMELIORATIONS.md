@@ -2,7 +2,7 @@
 
 Liste d'idées pour faire évoluer le projet, classées par thème et par impact/effort.
 
-**Légende** : ✅ = fait et vérifié. Dernière vérification : **20 décembre 2026**. Les chiffres cités
+**Légende** : ✅ = fait et vérifié. Dernière vérification : **23 décembre 2026**. Les chiffres cités
 (nombre de lignes des fichiers, nombre d'assertions des tests) sont ceux mesurés à cette date.
 Une case ne se coche que si l'idée est réellement implémentée **et** vérifiée.
 
@@ -182,6 +182,22 @@ Les photos des doudous prises par Paul (48 images) donnent un visage et un nom �
   attaquants) chargé au démarrage et fusionné sans perte avec Drive ; portraits ajoutés au sélecteur
   « Photo du joueur » ; textes alternatifs « Nom, allure du doudou » ; rendus contrôlés à 1440 px et
   390 px (0 débordement, filtres et fiche joueur OK), 220 tests OK.
+
+## ✅ Livrés hors feuille de route (23 déc. 2026)
+
+### 25. Modification des peluches, trophées redessinés et caractère de l'UI
+Paul a demandé de remplacer les logos « Gant d'Or » et « Soulier d'Or », de pouvoir tout modifier sur
+une peluche (nom, stats, stats par match…) et de donner plus de caractère à l'interface.
+- **Fait et vérifié** : fiche « Fiche de la peluche » complète (identité, photo ou URL, allure, 6 stats
+  manuelles avec retour au calcul par match, 24 derniers matchs avec accès direct à la feuille) ;
+  feuille de match enrichie (buts et passes par attaquant, arrêts du gardien qui joue, gardiens au
+  repos, contrôle du total des buts) ; nouvelle peluche et archivage ; trophées SVG 200 × 200
+  (soulier à crampons et étoile, gant de gardien à sangle) avec rayons animés et mini-icône Soulier
+  d'Or sous les classements ; onglet Joueurs habillé (hero, cartes chiffrées, podiums or/teal,
+  tableau navy/or, badges maillot, couronne du leader, modales navy/or, responsive). Gardien désigné
+  stable par match (`keeperIds` / `keeperSaves` prioritaires sur la rotation), lignes et podiums
+  accessibles au clavier, textes éditables échappés. 247 tests OK, rendus contrôlés à 1440 px et
+  390 px (0 débordement horizontal). Aucun push : commit local à faire.
 
 ---
 

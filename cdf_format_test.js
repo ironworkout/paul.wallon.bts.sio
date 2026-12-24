@@ -79,6 +79,8 @@ js += `
     get baseClubsData() { return baseClubsData; }, set baseClubsData(v) { baseClubsData = v; },
     computePlayerStats, collectPlayerMatchSheets, distributeClubGoals, freezeMatchScorers, collectEditableMatches,
     createPlayerRecord, archivePlayerRecord, normalisePlayersData, playersNumberIsTaken, resolvePlayerClubId, playersSavePayload,
+    collectPlayerMatchBreakdown, designatedKeeper, playerAutoStats, playerStatsInputValue, sanitisePlayerStatsOverride, PLAYER_MANUAL_STAT_FIELDS,
+    TROPHY_BOOT_SVG, TROPHY_GLOVE_SVG, TROPHY_BOOT_ICON_SVG,
     DEFAULT_PLAYERS, PLAYER_PHOTOS, DEFAULT_PLAYER_CREATED_AT, buildDefaultPlayersData, mergeDefaultPlayers, playerPhotoAlt, playerPhotoUrl, playersClubName,
     buildActuItems,
     buildPalmaresActuItems,
@@ -889,6 +891,90 @@ assert(T.playersData.players.length === 49, 'Fusion douce idempotente : aucun do
 assert(T.playersData.players.find(p => p.id === 'p_ancien').active === false, 'Fusion douce : joueur Drive et son archivage conserves');
 const mergedClubs = Object.keys(T.playersData.clubs);
 assert(mergedClubs.length === 12 && mergedClubs.every(id => T.playersData.clubs[id].goalkeeperId && T.playersData.clubs[id].order.length === 4), 'Fusion douce : 12 clubs de base avec gardien et ordre');
+T.playersData = { players: [], clubs: {}, fileId: null, filename: 'peluches_joueurs.json' };
+
+// ==================== MODIFICATION DES PELUCHES : STATS, PAR MATCH, TROPHEES ====================
+console.log('\n=== TEST MODIFICATION DES PELUCHES ===\n');
+T.leagueDataStore.l1.seasons = [{ season_id: 8, fixtures: [[ { home: 'ClubA', away: 'ClubB', scoreHome: 3, scoreAway: 2 } ]] }];
+T.leagueDataStore.l1.active_season_id = 8;
+T.leagueDataStore.l2.seasons = [];
+T.cdfData.rounds = {}; T.cdfData.seasons = []; T.cdfData.active_season_id = null;
+T.ldcData.rounds = {}; T.ldcData.seasons = []; T.ldcData.active_season_id = null;
+T.playersData = { players: [], clubs: {}, fileId: null, filename: 'peluches_joueurs.json' };
+const clubMod = T.resolvePlayerClubId('ClubA');
+const clubModB = T.resolvePlayerClubId('ClubB');
+const modButeur = T.createPlayerRecord({ name: 'Mod Buteur', number: 9, position: 'ATT', clubId: clubMod, photo: 'joueurs/momo-poilu.webp', look: 'monstre rose' });
+const modPasseur = T.createPlayerRecord({ name: 'Mod Passeur', number: 10, position: 'ATT', clubId: clubMod });
+const modGardien = T.createPlayerRecord({ name: 'Mod Gardien', number: 1, position: 'GB', clubId: clubMod });
+T.createPlayerRecord({ name: 'Mod Adverse', number: 9, position: 'ATT', clubId: clubModB });
+T.playerStatsVersion++;
+const modMatch = T.leagueDataStore.l1.seasons[0].fixtures[0][0];
+modMatch.scorers = { [modButeur.id]: 2, [modPasseur.id]: 1 };
+modMatch.assists = { [modButeur.id]: 1, [modPasseur.id]: 2 };
+modMatch.keeperSaves = { [modGardien.id]: 6 };
+const modStats = T.computePlayerStats({ comp: 'l1', season: 8, club: 'all' });
+const modButeurStats = modStats.find(p => p.id === modButeur.id);
+const modPasseurStats = modStats.find(p => p.id === modPasseur.id);
+const modGardienStats = modStats.find(p => p.id === modGardien.id);
+assert(modPasseurStats.assists === 2 && modButeurStats.assists === 1, 'Passes par match saisies et comptees (2 / 1)');
+assert(modGardienStats.saves === 6 && modGardienStats.conceded === 2 && modGardienStats.saveRate === 75, 'Arrets par match saisis pour le gardien (6, 75 %)');
+assert(modButeurStats.look === 'monstre rose', 'Allure personnalisee conservee dans les stats');
+const modBreakdown = T.collectPlayerMatchBreakdown(modButeur.id);
+assert(modBreakdown.length === 1 && modBreakdown[0].goals === 2 && modBreakdown[0].assists === 1 && modBreakdown[0].opponentName === 'ClubB' && modBreakdown[0].goalsAuto === false, 'Detail par match de l attaquant (buts, passes, adversaire)');
+const keeperBreakdown = T.collectPlayerMatchBreakdown(modGardien.id);
+assert(keeperBreakdown.length === 1 && keeperBreakdown[0].saves === 6 && keeperBreakdown[0].conceded === 2, 'Detail par match du gardien (arrets, encaisses)');
+// Stats forcees a la main
+T.playersData.players.find(p => p.id === modButeur.id).statsOverride = { goals: 7, assists: 3 };
+T.playerStatsVersion++;
+const overrideStats = T.computePlayerStats({ comp: 'l1', season: 8, club: 'all' });
+const overrideButeur = overrideStats.find(p => p.id === modButeur.id);
+assert(overrideButeur.goals === 7 && overrideButeur.assists === 3 && overrideButeur.matches === 1, 'Stats manuelles prioritaires sur le calcul par match');
+assert(T.playerAutoStats(modButeur.id).goals === 2, 'Stats automatiques disponibles sans les valeurs forcees');
+assert(T.collectPlayerMatchBreakdown(modButeur.id)[0].goals === 2, 'Le detail par match reste base sur les feuilles de match');
+assert(T.playerStatsInputValue({ statsOverride: { goals: 7 } }, { goals: 2, assists: 1 }, 'goals') === 7 && T.playerStatsInputValue({}, { goals: 2 }, 'goals') === 2, 'Champs de stats : valeur manuelle sinon valeur calculee');
+// Gardien designe stable malgre la rotation (keeperSaves puis keeperIds prioritaires)
+const modGardien2 = T.createPlayerRecord({ name: 'Mod Gardien 2', number: 30, position: 'GB', clubId: clubMod });
+const modFixtures = T.leagueDataStore.l1.seasons[0].fixtures;
+modFixtures[0].push({ home: 'ClubA', away: 'ClubB', scoreHome: 1, scoreAway: 0, scorers: { [modButeur.id]: 1 }, keeperSaves: { [modGardien.id]: 4 } });
+T.playerStatsVersion++;
+assert(T.designatedKeeper(clubMod, 0, 1, modFixtures[0][1]).keeper.id === modGardien.id && T.designatedKeeper(clubMod, 0, 1, modFixtures[0][1]).index === 0, 'Gardien designe : keeperSaves prioritaire sur la rotation');
+let keeperStats = T.computePlayerStats({ comp: 'l1', season: 8, club: 'all' });
+let modGardienAll = keeperStats.find(p => p.id === modGardien.id);
+let modGardien2All = keeperStats.find(p => p.id === modGardien2.id);
+assert(modGardienAll.matches === 2 && modGardienAll.saves === 10 && modGardienAll.conceded === 2 && modGardienAll.cleanSheets === 1, 'Arrets conserves pour le gardien designe malgre un 2e gardien dans le club');
+assert(modGardien2All.matches === 0 && modGardien2All.saves === 0, 'Second gardien au repos : aucun match attribue par la rotation');
+assert(T.collectPlayerMatchBreakdown(modGardien.id).length === 2, 'Detail par match du gardien : 2 matchs joues');
+modFixtures.push([
+    { home: 'ClubA', away: 'ClubB', scoreHome: 2, scoreAway: 1, scorers: { [modButeur.id]: 2 }, keeperIds: { [clubMod]: modGardien.id } },
+    { home: 'ClubA', away: 'ClubB', scoreHome: 1, scoreAway: 0, scorers: { [modButeur.id]: 1 }, keeperIds: { [clubMod]: modGardien2.id }, keeperSaves: { [modGardien2.id]: 3 } }
+]);
+T.playerStatsVersion++;
+assert(T.designatedKeeper(clubMod, 1, 0, modFixtures[1][0]).keeper.id === modGardien.id, 'Gardien designe : keeperIds prioritaire sur la rotation');
+keeperStats = T.computePlayerStats({ comp: 'l1', season: 8, club: 'all' });
+modGardienAll = keeperStats.find(p => p.id === modGardien.id);
+modGardien2All = keeperStats.find(p => p.id === modGardien2.id);
+assert(modGardienAll.matches === 3 && modGardienAll.saves === 13 && modGardienAll.saveRate === 81, 'Stats du gardien titulaire : 3 matchs, 13 arrets, 81 %');
+assert(modGardien2All.matches === 1 && modGardien2All.saves === 3 && modGardien2All.cleanSheets === 1 && modGardien2All.saveRate === 100, 'Stats du gardien designe par keeperIds et keeperSaves : 1 match, 3 arrets, 100 %');
+const keeper2Breakdown = T.collectPlayerMatchBreakdown(modGardien2.id);
+assert(keeper2Breakdown.length === 1 && keeper2Breakdown[0].saves === 3 && keeper2Breakdown[0].conceded === 0, 'Detail par match du second gardien : 1 match, 3 arrets');
+const orderedBreakdown = T.collectPlayerMatchBreakdown(modButeur.id);
+assert(orderedBreakdown.length === 4 && orderedBreakdown.map(r => r.round + ':' + r.matchIndex).join(',') === '1:1,1:0,0:1,0:0', 'Detail par match : du plus recent au plus ancien');
+// Normalisation / sauvegarde
+T.normalisePlayersData({ players: [{ id: 'p_override', name: 'Override', number: 7, position: 'ATT', clubId: clubMod, photo: '', active: true, look: '  doudou violet  ', statsOverride: { goals: 4, assists: -2, saves: 'abc', cleanSheets: 1.6 } }], clubs: {} });
+const normalisedOverride = T.playersData.players[0];
+assert(normalisedOverride.look === 'doudou violet', 'Normalisation : allure nettoyee');
+assert(normalisedOverride.statsOverride.goals === 4 && normalisedOverride.statsOverride.cleanSheets === 2 && normalisedOverride.statsOverride.assists === undefined && normalisedOverride.statsOverride.saves === undefined, 'Normalisation : stats manuelles valides conservees, invalides ignorees');
+const overridePayload = T.playersSavePayload();
+assert(JSON.stringify(overridePayload).includes('statsOverride') && JSON.stringify(overridePayload).includes('doudou violet'), 'Payload Drive : stats manuelles et allure incluses');
+assert(T.playerPhotoAlt({ name: 'Override', photo: '', look: 'doudou violet' }) === 'Override, doudou violet', 'Texte alternatif : allure personnalisee prioritaire');
+// Trophees
+assert(T.TROPHY_BOOT_SVG.includes('aria-label="Soulier d’Or"') && T.TROPHY_BOOT_SVG.includes('crampons') && T.TROPHY_BOOT_SVG.includes('etoile'), 'Trophee Soulier d Or : medaille, soulier, crampons et etoile');
+assert(T.TROPHY_GLOVE_SVG.includes('aria-label="Gant d’Or"') && T.TROPHY_GLOVE_SVG.includes('pouce') && T.TROPHY_GLOVE_SVG.includes('doigts') && T.TROPHY_GLOVE_SVG.includes('paume'), 'Trophee Gant d Or : medaille, gant, pouce et doigts');
+assert(T.TROPHY_BOOT_ICON_SVG.includes('<svg') && T.TROPHY_BOOT_ICON_SVG.includes('currentColor'), 'Icone Soulier d Or pour les classements');
+const bootDrawing = T.TROPHY_BOOT_SVG.replace(/<!--[\s\S]*?-->/g, '');
+const gloveDrawing = T.TROPHY_GLOVE_SVG.replace(/<!--[\s\S]*?-->/g, '');
+assert(bootDrawing.includes('viewBox="0 0 200 200"') && (bootDrawing.match(/<path/g) || []).length >= 2 && bootDrawing.includes('class="trophy-rays"') && !bootDrawing.includes('<text'), 'Trophee Soulier d Or : dessin vectoriel 200x200 avec rayons');
+assert(gloveDrawing.includes('viewBox="0 0 200 200"') && (gloveDrawing.match(/<path/g) || []).length >= 2 && gloveDrawing.includes('class="trophy-rays"') && !gloveDrawing.includes('<text'), 'Trophee Gant d Or : dessin vectoriel 200x200 avec rayons');
 T.playersData = { players: [], clubs: {}, fileId: null, filename: 'peluches_joueurs.json' };
 
 console.log('RESULTAT: ' + pass + ' reussis, ' + fail + ' echecs');

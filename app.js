@@ -5974,10 +5974,26 @@ function mergeDefaultPlayers() {
     return defaults.players.length;
 }
 
+// Champs de statistiques qu'une peluche peut forcer à la main (sinon calcul depuis les matchs).
+const PLAYER_MANUAL_STAT_FIELDS = ['matches', 'goals', 'assists', 'saves', 'conceded', 'cleanSheets'];
+
+function sanitisePlayerStatsOverride(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const out = {};
+    PLAYER_MANUAL_STAT_FIELDS.forEach(field => {
+        const value = raw[field];
+        if (value === undefined || value === null || value === '') return;
+        const number = Number(value);
+        if (Number.isFinite(number) && number >= 0) out[field] = Math.round(number);
+    });
+    return Object.keys(out).length ? out : null;
+}
+
 // Texte alternatif d'une photo de joueur : le nom du joueur et l'allure de son doudou.
 function playerPhotoAlt(player) {
     const name = (player && player.name) ? String(player.name) : 'Joueur';
-    const look = player && player.photo ? PLAYER_PHOTO_LOOKS[player.photo] : '';
+    const customLook = player && typeof player.look === 'string' ? player.look.trim() : '';
+    const look = customLook || (player && player.photo ? PLAYER_PHOTO_LOOKS[player.photo] : '');
     return look ? `${name}, ${look}` : name;
 }
 
@@ -5987,16 +6003,23 @@ function playerPhotoUrl(player) {
 
 function normalisePlayersData(raw) {
     const source = raw && typeof raw === 'object' ? raw : {};
-    playersData.players = (Array.isArray(source.players) ? source.players : []).filter(player => player && player.id && player.name).map(player => ({
-        id: String(player.id),
-        name: String(player.name),
-        number: Number.isFinite(Number(player.number)) && player.number !== '' && player.number !== null ? Number(player.number) : null,
-        position: player.position === 'GB' ? 'GB' : 'ATT',
-        clubId: String(player.clubId || ''),
-        photo: player.photo ? String(player.photo) : '',
-        active: player.active !== false,
-        createdAt: Number(player.createdAt) || Date.now()
-    })).filter(player => player.clubId);
+    playersData.players = (Array.isArray(source.players) ? source.players : []).filter(player => player && player.id && player.name).map(player => {
+        const record = {
+            id: String(player.id),
+            name: String(player.name),
+            number: Number.isFinite(Number(player.number)) && player.number !== '' && player.number !== null ? Number(player.number) : null,
+            position: player.position === 'GB' ? 'GB' : 'ATT',
+            clubId: String(player.clubId || ''),
+            photo: player.photo ? String(player.photo) : '',
+            active: player.active !== false,
+            createdAt: Number(player.createdAt) || Date.now()
+        };
+        const look = typeof player.look === 'string' ? player.look.trim() : '';
+        if (look) record.look = look;
+        const override = sanitisePlayerStatsOverride(player.statsOverride);
+        if (override) record.statsOverride = override;
+        return record;
+    }).filter(player => player.clubId);
     playersData.clubs = source.clubs && typeof source.clubs === 'object' ? source.clubs : {};
     playersData.fileId = source.fileId || playersData.fileId || null;
     playersData.filename = source.filename || 'peluches_joueurs.json';
@@ -6082,6 +6105,10 @@ function createPlayerRecord(input) {
         active: true,
         createdAt: Date.now()
     };
+    const look = typeof input.look === 'string' ? input.look.trim() : '';
+    if (look) player.look = look;
+    const override = sanitisePlayerStatsOverride(input.statsOverride);
+    if (override) player.statsOverride = override;
     playersData.players.push(player);
     if (!playersData.clubs[clubId]) playersData.clubs[clubId] = { goalkeeperId: null, order: [] };
     const club = playersData.clubs[clubId];
@@ -6152,6 +6179,7 @@ function collectPlayerMatchSheets() {
         sheets.push({
             comp, seasonId, round, matchIndex,
             clubId: resolvePlayerClubId(clubName),
+            opponentName,
             goalsFor, goalsAgainst, matchKey: key, match
         });
     };
@@ -6200,9 +6228,28 @@ function collectPlayerMatchSheets() {
     return sheets;
 }
 
+// Gardien qui joue pour un club sur un match : celui enregistre dans la feuille (keeperIds puis
+// keeperSaves), sinon rotation (journee + index du match) % nombre de gardiens.
+function designatedKeeper(clubId, round, matchIndex, match) {
+    const keepers = playersOfClub(clubId, 'GB');
+    if (!keepers.length) return { keepers, keeper: null, index: -1 };
+    const data = match || {};
+    let index = -1;
+    const storedId = data.keeperIds && data.keeperIds[clubId] ? String(data.keeperIds[clubId]) : '';
+    if (storedId) index = keepers.findIndex(player => player.id === storedId);
+    if (index < 0 && data.keeperSaves && typeof data.keeperSaves === 'object') {
+        index = keepers.findIndex(player => {
+            const raw = data.keeperSaves[player.id];
+            return raw !== undefined && raw !== null && raw !== '' && Number.isFinite(Number(raw));
+        });
+    }
+    if (index < 0) index = (Number(round) + Number(matchIndex)) % keepers.length;
+    return { keepers, keeper: keepers[index], index };
+}
+
 function computePlayerStats(options) {
     const state = Object.assign({}, playersUIState, options || {});
-    const cacheKey = JSON.stringify({ version: playerStatsVersion, comp: state.comp, season: state.season, club: state.club });
+    const cacheKey = JSON.stringify({ version: playerStatsVersion, comp: state.comp, season: state.season, club: state.club, auto: !!state.ignoreOverrides });
     if (playerStatsCache.key === cacheKey && playerStatsCache.stats) return playerStatsCache.stats;
     const sheets = collectPlayerMatchSheets().filter(sheet => {
         if (state.comp !== 'all' && sheet.comp !== state.comp) return false;
@@ -6215,23 +6262,30 @@ function computePlayerStats(options) {
         if (!records.has(player.id)) {
             records.set(player.id, {
                 id: player.id, name: player.name, number: player.number,
-                position: player.position, clubId: player.clubId, photo: player.photo,
+                position: player.position, clubId: player.clubId, photo: player.photo, look: player.look || '',
                 photoUrl: playerPhotoUrl(player),
                 clubName: playersClubName(player.clubId), clubLogo: playersClubLogo(player.clubId),
-                matches: 0, goals: 0, assists: 0, conceded: 0, saves: 0, saveRate: 0, cleanSheets: 0
+                matches: 0, goals: 0, assists: 0, conceded: 0, saves: 0, saveRate: 0, cleanSheets: 0,
+                manualSaves: 0, manualSavesMatches: 0, manualSavesConceded: 0,
+                override: state.ignoreOverrides ? null : sanitisePlayerStatsOverride(player.statsOverride)
             });
         }
         return records.get(player.id);
     };
     sheets.forEach(sheet => {
         playersOfClub(sheet.clubId, 'ATT').forEach(player => { ensure(player).matches++; });
-        const keepers = playersOfClub(sheet.clubId, 'GB');
-        if (keepers.length) {
-            const keeper = keepers[(sheet.round + sheet.matchIndex) % keepers.length];
+        const keeper = designatedKeeper(sheet.clubId, sheet.round, sheet.matchIndex, sheet.match).keeper;
+        if (keeper) {
             const keeperRecord = ensure(keeper);
             keeperRecord.matches++;
             keeperRecord.conceded += sheet.goalsAgainst;
             if (sheet.goalsAgainst === 0) keeperRecord.cleanSheets++;
+            const storedSaves = sheet.match && sheet.match.keeperSaves ? sheet.match.keeperSaves[keeper.id] : undefined;
+            if (storedSaves !== undefined && storedSaves !== null && storedSaves !== '' && Number.isFinite(Number(storedSaves))) {
+                keeperRecord.manualSaves += Math.max(0, Math.round(Number(storedSaves)));
+                keeperRecord.manualSavesMatches++;
+                keeperRecord.manualSavesConceded += sheet.goalsAgainst;
+            }
         }
         const stored = sheet.match && sheet.match.scorers;
         if (stored && typeof stored === 'object' && Object.keys(stored).length) {
@@ -6257,11 +6311,23 @@ function computePlayerStats(options) {
         ensure(player);
     });
     const stats = [...records.values()].map(record => {
+        const override = record.override || {};
         if (record.position === 'GB') {
-            record.saves = Math.max(0, Math.round(GOALKEEPER_SHOTS_FACED_PER_MATCH * record.matches) - record.conceded);
+            const autoMatches = Math.max(0, record.matches - record.manualSavesMatches);
+            const autoConceded = Math.max(0, record.conceded - record.manualSavesConceded);
+            record.saves = record.manualSaves + Math.max(0, Math.round(GOALKEEPER_SHOTS_FACED_PER_MATCH * autoMatches) - autoConceded);
+        }
+        PLAYER_MANUAL_STAT_FIELDS.forEach(field => {
+            if (override[field] !== undefined) record[field] = override[field];
+        });
+        if (record.position === 'GB') {
             const faced = record.saves + record.conceded;
             record.saveRate = faced > 0 ? Math.round((record.saves / faced) * 100) : 0;
         }
+        delete record.manualSaves;
+        delete record.manualSavesMatches;
+        delete record.manualSavesConceded;
+        delete record.override;
         return record;
     });
     playerStatsCache = { key: cacheKey, stats };
@@ -6356,41 +6422,62 @@ function renderPlayersTab() {
     const all = computePlayerStats();
     const rows = sortPlayerStats(filteredPlayerStats());
 
+    const deck = document.getElementById('joueurs-hero-deck');
+    if (deck) {
+        const activePlayers = playersData.players.filter(player => player.active !== false);
+        const sample = activePlayers.slice(0, 5);
+        deck.innerHTML = `<span class="joueurs-hero__stack">${sample.map(player => `<img src="${escapeStandingsHTML(playerPhotoUrl(player))}" alt="" loading="lazy" decoding="async">`).join('')}</span>
+            <span class="joueurs-hero__count"><b>${activePlayers.length}</b> peluches<small>en lice dans le championnat</small></span>`;
+    }
+
+    const attackersRanked = all.filter(player => player.position === 'ATT' && player.goals > 0)
+        .sort((a, b) => b.goals - a.goals || b.assists - a.assists);
+    const keepersRanked = all.filter(player => player.position === 'GB' && player.matches > 0)
+        .sort((a, b) => b.saves - a.saves || b.saveRate - a.saveRate);
+    const leaders = new Set();
+    if (attackersRanked[0]) leaders.add(attackersRanked[0].id);
+    if (keepersRanked[0]) leaders.add(keepersRanked[0].id);
+
     const cards = document.getElementById('joueurs-cards');
     if (cards) {
         const goals = all.reduce((sum, player) => sum + player.goals, 0);
         const assists = all.reduce((sum, player) => sum + player.assists, 0);
         const saves = all.reduce((sum, player) => sum + player.saves, 0);
         cards.innerHTML = [
-            ['Joueurs', all.length, 'fas fa-users', 'suivis'],
-            ['Buts', goals, 'fas fa-futbol', 'marqués'],
-            ['Passes', assists, 'fas fa-shoe-prints', 'décisives'],
-            ['Arrêts', saves, 'fas fa-hand-paper', 'réalisés']
-        ].map(card => `<div class="joueurs-card"><span class="joueurs-card__icon"><i class="${card[2]}" aria-hidden="true"></i></span><span class="joueurs-card__value">${card[1]}</span><span class="joueurs-card__label">${card[0]} <small>${card[3]}</small></span></div>`).join('');
+            ['Joueurs', all.length, 'fas fa-users', 'suivis', 'squad'],
+            ['Buts', goals, 'fas fa-futbol', 'marqués', 'goals'],
+            ['Passes', assists, 'fas fa-shoe-prints', 'décisives', 'assists'],
+            ['Arrêts', saves, 'fas fa-hand-paper', 'réalisés', 'saves']
+        ].map(card => `<div class="joueurs-card joueurs-card--${card[4]}">
+                <span class="joueurs-card__icon"><i class="${card[2]}" aria-hidden="true"></i></span>
+                <span class="joueurs-card__value">${card[1]}</span>
+                <span class="joueurs-card__label">${card[0]} <small>${card[3]}</small></span>
+                <span class="joueurs-card__watermark" aria-hidden="true">${card[0].slice(0, 1)}</span>
+            </div>`).join('');
     }
 
     const podiums = document.getElementById('joueurs-podiums');
     if (podiums) {
-        const attackers = all.filter(player => player.position === 'ATT' && player.goals > 0)
-            .sort((a, b) => b.goals - a.goals || b.assists - a.assists).slice(0, 3);
-        const keepers = all.filter(player => player.position === 'GB' && player.matches > 0)
-            .sort((a, b) => b.saves - a.saves || b.saveRate - a.saveRate).slice(0, 3);
-        const podium = (title, subtitle, icon, list, valueOf, unit) => `
-            <div class="joueurs-podium">
+        const podium = (modifier, title, subtitle, icon, list, valueOf, unit) => `
+            <div class="joueurs-podium joueurs-podium--${modifier}">
                 <header class="joueurs-podium__head">
+                    <div class="joueurs-podium__title">
+                        <span class="joueurs-podium__kicker">Trophée individuel</span>
+                        <h3>${title}</h3>
+                        <p>${subtitle}</p>
+                    </div>
                     <span class="joueurs-podium__trophy">${icon}</span>
-                    <div><h3>${title}</h3><p>${subtitle}</p></div>
                 </header>
                 ${list.length ? `<ol class="joueurs-podium__list">${list.map((player, index) => `
-                    <li class="joueurs-podium__item" data-player-id="${player.id}">
+                    <li class="joueurs-podium__item joueurs-podium__item--${index + 1}" data-player-id="${escapeStandingsHTML(player.id)}" tabindex="0" role="button" aria-label="Ouvrir la fiche de ${escapeStandingsHTML(player.name)}">
                         <span class="joueurs-podium__rank joueurs-podium__rank--${index + 1}">${index + 1}</span>
-                        <img class="joueurs-avatar" src="${player.photoUrl}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}" loading="lazy" decoding="async">
-                        <span class="joueurs-podium__name">${player.name}<small>${player.clubName}</small></span>
-                        <span class="joueurs-podium__value">${valueOf(player)}<small>${unit}</small></span>
+                        <img class="joueurs-avatar" src="${escapeStandingsHTML(player.photoUrl)}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}" loading="lazy" decoding="async">
+                        <span class="joueurs-podium__name">${escapeStandingsHTML(player.name)}<small>${escapeStandingsHTML(player.clubName)} · N° ${player.number != null ? player.number : '—'}</small></span>
+                        <span class="joueurs-podium__value">${valueOf(player)}<small>${valueOf(player) === 1 ? (unit === 'buts' ? 'but' : 'arrêt') : unit}</small></span>
                     </li>`).join('')}</ol>` : '<p class="joueurs-empty">Aucune statistique pour le moment.</p>'}
             </div>`;
-        podiums.innerHTML = podium('Soulier d’Or', 'Meilleurs buteurs', TROPHY_BOOT_SVG, attackers, player => player.goals, 'buts')
-            + podium('Gant d’Or', 'Meilleurs gardiens', TROPHY_GLOVE_SVG, keepers, player => player.saves, 'arrêts');
+        podiums.innerHTML = podium('boot', 'Soulier d’Or', 'Meilleurs buteurs', TROPHY_BOOT_SVG, attackersRanked.slice(0, 3), player => player.goals, 'buts')
+            + podium('glove', 'Gant d’Or', 'Meilleurs gardiens', TROPHY_GLOVE_SVG, keepersRanked.slice(0, 3), player => player.saves, 'arrêts');
     }
 
     const body = document.getElementById('joueurs-table-body');
@@ -6398,13 +6485,16 @@ function renderPlayersTab() {
         if (!rows.length) {
             const noPlayers = playersData.players.filter(player => player.active !== false).length === 0;
             body.innerHTML = `<tr><td colspan="10" class="joueurs-empty">${noPlayers
-                ? 'Aucun joueur enregistré. Ajoutez votre premier joueur avec le bouton « Ajouter un joueur ».'
-                : 'Aucun joueur ne correspond à ces filtres.'}</td></tr>`;
+                ? 'Aucune peluche enregistrée. Ajoute la première avec le bouton « Ajouter une peluche ».'
+                : 'Aucune peluche ne correspond à ces filtres.'}</td></tr>`;
         } else {
-            body.innerHTML = rows.map(player => `
-                <tr data-player-id="${player.id}" class="${player.position === 'GB' ? 'is-keeper' : 'is-attacker'}">
-                    <td><div class="joueurs-name"><img class="joueurs-avatar" src="${player.photoUrl}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}" loading="lazy" decoding="async"><span class="joueurs-name__text"><b>${player.name}</b><small>N° ${player.number != null ? player.number : '—'}</small></span></div></td>
-                    <td class="joueurs-club"><img src="${player.clubLogo}" alt="" loading="lazy" decoding="async">${player.clubName}</td>
+            body.innerHTML = rows.map(player => {
+                const number = player.number != null ? player.number : '—';
+                const leader = leaders.has(player.id);
+                return `
+                <tr data-player-id="${escapeStandingsHTML(player.id)}" tabindex="0" class="joueurs-row ${player.position === 'GB' ? 'is-keeper' : 'is-attacker'}${leader ? ' is-leader' : ''}">
+                    <td><div class="joueurs-name"><span class="joueurs-avatar-ring"><img class="joueurs-avatar" src="${escapeStandingsHTML(player.photoUrl)}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}" loading="lazy" decoding="async"></span><span class="joueurs-name__text"><b>${leader ? '<i class="fas fa-crown joueurs-crown" aria-hidden="true"></i>' : ''}${escapeStandingsHTML(player.name)}</b><small><span class="joueurs-jersey">${number}</span>${PLAYER_POSITION_LABELS[player.position]}</small></span></div></td>
+                    <td class="joueurs-club"><img src="${escapeStandingsHTML(player.clubLogo)}" alt="" loading="lazy" decoding="async">${escapeStandingsHTML(player.clubName)}</td>
                     <td><span class="joueurs-position joueurs-position--${player.position}">${PLAYER_POSITION_LABELS[player.position]}</span></td>
                     <td>${player.matches}</td>
                     <td>${playerStatCell(player, 'goals')}</td>
@@ -6413,7 +6503,8 @@ function renderPlayersTab() {
                     <td>${playerStatCell(player, 'conceded')}</td>
                     <td>${playerStatCell(player, 'saveRate')}${player.position === 'GB' ? '%' : ''}</td>
                     <td>${playerStatCell(player, 'cleanSheets')}</td>
-                </tr>`).join('');
+                </tr>`;
+            }).join('');
         }
     }
     document.querySelectorAll('.joueurs-sort').forEach(button => {
@@ -6528,12 +6619,12 @@ function renderPlayerMatches() {
                 playerMatchRefs[item.key] = item;
                 const filled = matchScorersFilled(item.match);
                 const label = item.sides.map(side => side.name).join(' · ');
-                return `<div class="joueurs-match">
-                    <span class="joueurs-match__comp">${item.comp.toUpperCase()} · S${item.seasonId} · J.${item.round + 1}</span>
+                return `<div class="joueurs-match joueurs-match--${item.comp}">
+                    <span class="joueurs-match__comp joueurs-match__comp--${item.comp}">${item.comp.toUpperCase()} · S${item.seasonId} · J.${item.round + 1}</span>
                     <span class="joueurs-match__teams">${label}</span>
-                    <span class="joueurs-match__score">${item.sides.map(side => side.goals).join(' - ')}</span>
-                    <span class="joueurs-match__badge ${filled ? 'is-filled' : ''}">${filled ? 'Buteurs saisis' : 'À renseigner'}</span>
-                    <button type="button" class="joueurs-match__btn" data-match-key="${item.key}">${filled ? 'Modifier' : 'Saisir'}</button>
+                    <span class="joueurs-match__score">${item.sides.map(side => side.goals).join(' – ')}</span>
+                    <span class="joueurs-match__badge ${filled ? 'is-filled' : ''}">${filled ? 'Feuille saisie' : 'À renseigner'}</span>
+                    <button type="button" class="joueurs-match__btn" data-match-key="${item.key}"><i class="fas fa-pen" aria-hidden="true"></i> ${filled ? 'Modifier' : 'Saisir'}</button>
                 </div>`;
             }).join('')}</div>
         </section>`).join('');
@@ -6568,63 +6659,145 @@ function openPlayerModal(playerId, mode) {
     const player = isNew ? null : findPlayerById(playerId);
     if (!isNew && !player) return;
     const title = document.getElementById('player-modal-title');
-    if (title) title.textContent = isNew ? 'Ajouter un joueur' : (player ? 'Fiche joueur' : 'Joueur');
+    if (title) title.textContent = isNew ? 'Nouvelle peluche' : 'Fiche de la peluche';
     const clubs = playersActiveClubs();
-    const clubOptions = clubs.map(club => `<option value="${club.id}" ${player && player.clubId === club.id ? 'selected' : ''}>${club.name}</option>`).join('');
-    const stats = player ? playerStatsFor(player.id) : null;
-    const statsBlock = player ? `
-        <div class="player-modal-identity">
-            <img class="player-modal-avatar" src="${playerPhotoUrl(player)}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}">
-            <div><b>${player.name}</b><small>${playersClubName(player.clubId)} · ${PLAYER_POSITION_LABELS[player.position]}</small>${playerHonourLabel(stats) ? `<span class="player-modal-honour">${playerHonourLabel(stats)}</span>` : ''}</div>
+    const clubOptions = clubs.map(club => `<option value="${escapeStandingsHTML(club.id)}" ${player && player.clubId === club.id ? 'selected' : ''}>${escapeStandingsHTML(club.name)}</option>`).join('');
+    const stats = player ? playerStatsFor(player.id) : { matches: 0, goals: 0, assists: 0, saves: 0, conceded: 0, saveRate: 0, cleanSheets: 0 };
+    const auto = player ? playerAutoStats(player.id) : { matches: 0, goals: 0, assists: 0, saves: 0, conceded: 0, saveRate: 0, cleanSheets: 0 };
+    const override = player && player.statsOverride ? player.statsOverride : null;
+    const look = player ? (player.look || PLAYER_PHOTO_LOOKS[player.photo] || '') : '';
+    const isKeeperPlayer = player && player.position === 'GB';
+    const perMatch = isKeeperPlayer
+        ? (stats.matches ? (stats.saves / stats.matches).toFixed(1) : '0.0')
+        : (stats.matches ? (stats.goals / stats.matches).toFixed(1) : '0.0');
+    const honour = player ? playerHonourLabel(stats) : '';
+    const clubLogo = player ? playersClubLogo(player.clubId) : '';
+    const identityBlock = player ? `
+        <div class="player-modal-hero">
+            <span class="player-modal-hero__num" aria-hidden="true">${player.number != null ? player.number : '—'}</span>
+            <span class="player-modal-hero__ring"><img class="player-modal-avatar" src="${escapeStandingsHTML(playerPhotoUrl(player))}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}"></span>
+            <div class="player-modal-hero__id">
+                <span class="player-modal-hero__kicker">${player.active === false ? 'Peluche archivée' : 'Fiche officielle · Édition 2026'}</span>
+                <b>${escapeStandingsHTML(player.name)}</b>
+                <small><img src="${escapeStandingsHTML(clubLogo)}" alt="" loading="lazy" decoding="async"> ${escapeStandingsHTML(playersClubName(player.clubId))} · ${PLAYER_POSITION_LABELS[player.position]}</small>
+                ${honour ? `<span class="player-modal-honour"><i class="fas fa-crown" aria-hidden="true"></i> ${honour}</span>` : ''}
+                ${look ? `<span class="player-modal-look">« ${escapeStandingsHTML(look)} »</span>` : ''}
+            </div>
         </div>
         <div class="player-modal-stats">
-            ${player.position === 'ATT' ? `
-                <div><span>${stats.goals}</span><small>Buts</small></div>
-                <div><span>${stats.matches}</span><small>Matchs</small></div>
-                <div><span>${stats.goals && stats.matches ? (stats.goals / stats.matches).toFixed(1) : '0.0'}</span><small>Buts / match</small></div>`
+            ${isKeeperPlayer ? `
+                <div class="player-modal-stat"><i class="fas fa-shirt" aria-hidden="true"></i><span>${stats.matches}</span><small>Matchs</small></div>
+                <div class="player-modal-stat player-modal-stat--gold"><i class="fas fa-hand-paper" aria-hidden="true"></i><span>${stats.saves}</span><small>Arrêts</small></div>
+                <div class="player-modal-stat"><i class="fas fa-door-open" aria-hidden="true"></i><span>${stats.conceded}</span><small>Encaissés</small></div>
+                <div class="player-modal-stat"><i class="fas fa-chart-line" aria-hidden="true"></i><span>${stats.saveRate}%</span><small>% d’arrêts</small></div>
+                <div class="player-modal-stat"><i class="fas fa-lock" aria-hidden="true"></i><span>${stats.cleanSheets}</span><small>Clean sheets</small></div>`
                 : `
-                <div><span>${stats.saves}</span><small>Arrêts</small></div>
-                <div><span>${stats.conceded}</span><small>Encaissés</small></div>
-                <div><span>${stats.saveRate}%</span><small>% d’arrêts</small></div>`}
+                <div class="player-modal-stat"><i class="fas fa-shirt" aria-hidden="true"></i><span>${stats.matches}</span><small>Matchs</small></div>
+                <div class="player-modal-stat player-modal-stat--gold"><i class="fas fa-futbol" aria-hidden="true"></i><span>${stats.goals}</span><small>Buts</small></div>
+                <div class="player-modal-stat"><i class="fas fa-shoe-prints" aria-hidden="true"></i><span>${stats.assists}</span><small>Passes</small></div>
+                <div class="player-modal-stat"><i class="fas fa-chart-line" aria-hidden="true"></i><span>${perMatch}</span><small>${isKeeperPlayer ? 'Arrêts / match' : 'Buts / match'}</small></div>`}
         </div>
-        ${player.active === false ? '<p class="player-modal-archived">Joueur archivé : il reste dans l’historique mais ne reçoit plus de statistiques.</p>' : ''}
-    ` : '';
+        ${override ? '<p class="player-modal-manual-note"><i class="fas fa-pen" aria-hidden="true"></i> Certaines statistiques sont saisies à la main : elles remplacent le calcul par match.</p>' : ''}
+        ${player.active === false ? '<p class="player-modal-archived">Peluche archivée : elle reste dans l’historique mais ne reçoit plus de statistiques.</p>' : ''}
+    ` : `
+        <div class="player-modal-new-note"><i class="fas fa-plus-circle" aria-hidden="true"></i> Nouvelle peluche : choisis son portrait, son nom, son club et son poste. Les statistiques et le détail par match s’ajoutent dès l’enregistrement.</div>
+    `;
     const photoOptions = PLAYER_PHOTOS.map(item => `<option value="${item.file}" ${player && player.photo === item.file ? 'selected' : ''}>${item.name}</option>`).join('');
     const customPhoto = player && player.photo && !PLAYER_PHOTOS.some(item => item.file === player.photo) ? player.photo : '';
+    const statInputs = [
+        ['matches', 'Matchs', 'fas fa-shirt'],
+        ['goals', 'Buts', 'fas fa-futbol'],
+        ['assists', 'Passes', 'fas fa-shoe-prints'],
+        ['saves', 'Arrêts', 'fas fa-hand-paper'],
+        ['conceded', 'Encaissés', 'fas fa-door-open'],
+        ['cleanSheets', 'Clean sheets', 'fas fa-lock']
+    ].map(field => `<label class="player-stat-field">
+            <span><i class="${field[2]}" aria-hidden="true"></i> ${field[1]}</span>
+            <input type="number" min="0" step="1" id="player-stat-${field[0]}" data-stat-field="${field[0]}" data-auto="${Number(auto[field[0]]) || 0}" value="${playerStatsInputValue(player, stats, field[0])}">
+        </label>`).join('');
+    const perMatchRows = player ? collectPlayerMatchBreakdown(player.id) : [];
+    const breakdownBlock = player ? `
+        <section class="player-modal-section">
+            <header class="player-modal-section__head">
+                <h4><i class="fas fa-list" aria-hidden="true"></i> Par match</h4>
+                <span class="player-modal-section__hint">${perMatchRows.length} match${perMatchRows.length > 1 ? 's' : ''} joué${perMatchRows.length > 1 ? 's' : ''}</span>
+            </header>
+            ${perMatchRows.length ? `<div class="player-match-list">${perMatchRows.slice(0, 24).map(row => {
+                const statLine = isKeeperPlayer
+                    ? `Arrêts <b>${row.saves != null ? row.saves : 'auto'}</b> · ${row.conceded} encaissé${row.conceded > 1 ? 's' : ''}`
+                    : `<b>${row.goals}</b> but${row.goals > 1 ? 's' : ''}${row.goalsAuto ? ' <em>auto</em>' : ''} · <b>${row.assists}</b> passe${row.assists > 1 ? 's' : ''}`;
+                return `<div class="player-match-row">
+                    <span class="player-match-row__meta">${row.comp.toUpperCase()} · S${row.seasonId} · J.${row.round + 1}</span>
+                    <span class="player-match-row__opp">vs ${escapeStandingsHTML(row.opponentName || '—')}</span>
+                    <span class="player-match-row__score">${row.goalsFor}–${row.goalsAgainst}</span>
+                    <span class="player-match-row__stat">${statLine}</span>
+                    <button type="button" class="player-match-row__btn" data-edit-match="${row.key}" aria-label="Modifier la feuille de match ${row.comp.toUpperCase()} saison ${row.seasonId} journée ${row.round + 1}"><i class="fas fa-pen" aria-hidden="true"></i></button>
+                </div>`;
+            }).join('')}</div>${perMatchRows.length > 24 ? '<p class="player-form-hint">Les 24 matchs les plus récents sont affichés. Tous restent modifiables dans « Feuilles de match ».</p>' : ''}` : '<p class="joueurs-empty">Aucun match terminé pour cette peluche.</p>'}
+        </section>` : '';
     const body = document.getElementById('player-modal-body');
     if (body) {
-        body.innerHTML = `${statsBlock}
-            <div class="player-form-photo">
-                <img id="player-photo-preview" src="${player ? playerPhotoUrl(player) : resolveLogoUrl('embleme-peluche.svg')}" alt="Aperçu de la photo du joueur">
-                <div>
-                    <label class="form-label">Photo du joueur</label>
-                    <select class="form-control" id="player-form-photo">${photoOptions}</select>
-                    <input type="text" class="form-control" id="player-photo-url" placeholder="ou URL d’une image" value="${customPhoto.replace(/"/g, '&quot;')}">
+        body.innerHTML = `${identityBlock}
+            <section class="player-modal-section">
+                <header class="player-modal-section__head">
+                    <h4><i class="fas fa-tag" aria-hidden="true"></i> Identité de la peluche</h4>
+                    <span class="player-modal-section__hint">Nom, poste, club, photo et allure</span>
+                </header>
+                <div class="player-form-photo">
+                    <span class="player-form-photo__frame"><img id="player-photo-preview" src="${escapeStandingsHTML(player ? playerPhotoUrl(player) : resolveLogoUrl('embleme-peluche.svg'))}" alt="Aperçu de la photo de la peluche"></span>
+                    <div>
+                        <label class="form-label" for="player-form-photo">Photo de la peluche</label>
+                        <select class="form-control" id="player-form-photo">${photoOptions}</select>
+                        <input type="text" class="form-control" id="player-photo-url" placeholder="ou URL d’une image" value="${escapeStandingsHTML(customPhoto)}">
+                    </div>
                 </div>
-            </div>
-            <div class="player-form-row">
-                <div><label class="form-label">Nom du joueur *</label><input type="text" class="form-control" id="player-form-name" value="${player ? player.name.replace(/"/g, '&quot;') : ''}" placeholder="Ex : Toudou du Duvet"></div>
-                <div><label class="form-label">Numéro</label><input type="number" min="1" max="99" class="form-control" id="player-form-number" value="${player && player.number != null ? player.number : ''}"></div>
-            </div>
-            <div class="player-form-row">
-                <div><label class="form-label">Poste</label><select class="form-control" id="player-form-position">
-                    <option value="ATT" ${!player || player.position === 'ATT' ? 'selected' : ''}>Attaquant</option>
-                    <option value="GB" ${player && player.position === 'GB' ? 'selected' : ''}>Gardien</option>
-                </select></div>
-                <div><label class="form-label">Club</label><select class="form-control" id="player-form-club">${clubOptions}</select></div>
-            </div>`;
+                <div class="player-form-row">
+                    <div><label class="form-label" for="player-form-name">Nom de la peluche *</label><input type="text" class="form-control" id="player-form-name" value="${player ? escapeStandingsHTML(player.name) : ''}" placeholder="Ex : Toudou du Duvet"></div>
+                    <div><label class="form-label" for="player-form-number">Numéro</label><input type="number" min="1" max="99" class="form-control" id="player-form-number" value="${player && player.number != null ? player.number : ''}"></div>
+                </div>
+                <div class="player-form-row">
+                    <div><label class="form-label" for="player-form-position">Poste</label><select class="form-control" id="player-form-position">
+                        <option value="ATT" ${!player || player.position === 'ATT' ? 'selected' : ''}>Attaquant</option>
+                        <option value="GB" ${player && player.position === 'GB' ? 'selected' : ''}>Gardien</option>
+                    </select></div>
+                    <div><label class="form-label" for="player-form-club">Club</label><select class="form-control" id="player-form-club">${clubOptions}</select></div>
+                </div>
+                <div class="player-form-row player-form-row--full">
+                    <div><label class="form-label" for="player-form-look">Allure de la peluche</label><input type="text" maxlength="120" class="form-control" id="player-form-look" value="${escapeStandingsHTML(look)}" placeholder="Ex : gros ours brun à écharpe rouge"><p class="player-form-hint">Décrit la peluche dans le texte alternatif de sa photo.</p></div>
+                </div>
+            </section>
+            <section class="player-modal-section player-modal-section--stats">
+                <header class="player-modal-section__head">
+                    <h4><i class="fas fa-chart-line" aria-hidden="true"></i> Statistiques</h4>
+                    <span class="player-modal-section__hint" id="player-stats-mode">${override ? 'Stats manuelles actives' : 'Calculées depuis les matchs'}</span>
+                </header>
+                <p class="player-form-hint">Modifie un chiffre pour forcer la valeur. Laisse-le tel quel pour garder le calcul automatique depuis les feuilles de match.</p>
+                <div class="player-stats-grid">${statInputs}</div>
+                <div class="player-stats-actions">
+                    <button type="button" class="player-stats-reset" id="player-stats-reset"><i class="fas fa-calculator" aria-hidden="true"></i> Revenir au calcul par match</button>
+                    <span class="player-stats-auto-summary">Auto : ${auto.matches} match${auto.matches > 1 ? 's' : ''} · ${auto.goals} but${auto.goals > 1 ? 's' : ''} · ${auto.assists} passe${auto.assists > 1 ? 's' : ''} · ${auto.saves} arrêt${auto.saves > 1 ? 's' : ''} · ${auto.conceded} encaissé${auto.conceded > 1 ? 's' : ''}</span>
+                </div>
+            </section>
+            ${breakdownBlock}`;
     }
     const footer = document.getElementById('player-modal-footer');
     if (footer) {
         footer.innerHTML = `${player && player.active !== false ? '<button class="btn player-archive-btn" id="player-form-archive" type="button"><i class="fas fa-box-archive"></i> Archiver</button>' : ''}
-            <button class="btn" id="player-form-cancel" type="button" style="background:#5b6478;color:#fff;">Annuler</button>
-            <button class="btn btn-success" id="player-form-save" type="button"><i class="fas fa-save"></i> Enregistrer</button>`;
+            <button class="btn player-cancel-btn" id="player-form-cancel" type="button">Annuler</button>
+            <button class="btn btn-success player-save-btn" id="player-form-save" type="button"><i class="fas fa-save"></i> Enregistrer</button>`;
     }
     modal.classList.add('active');
     const photoSelect = document.getElementById('player-form-photo');
     const photoUrl = document.getElementById('player-photo-url');
-    if (photoSelect) photoSelect.addEventListener('change', () => { if (photoUrl) photoUrl.value = ''; updatePlayerPhotoPreview(); });
+    const lookInput = document.getElementById('player-form-look');
+    if (photoSelect) photoSelect.addEventListener('change', () => {
+        if (photoUrl) photoUrl.value = '';
+        updatePlayerPhotoPreview();
+        if (lookInput && PLAYER_PHOTO_LOOKS[photoSelect.value]) lookInput.placeholder = `Ex : ${PLAYER_PHOTO_LOOKS[photoSelect.value]}`;
+    });
     if (photoUrl) photoUrl.addEventListener('input', updatePlayerPhotoPreview);
+    const modalBody = document.getElementById('player-modal-body');
+    if (modalBody) modalBody.scrollTop = 0;
     const nameInput = document.getElementById('player-form-name');
     if (nameInput) setTimeout(() => nameInput.focus(), 60);
 }
@@ -6632,6 +6805,63 @@ function openPlayerModal(playerId, mode) {
 function playerStatsFor(playerId) {
     return computePlayerStats({ comp: 'all', season: 'all', club: 'all' }).find(player => player.id === playerId)
         || { goals: 0, assists: 0, matches: 0, saves: 0, conceded: 0, saveRate: 0, cleanSheets: 0 };
+}
+
+// Statistiques purement calculees depuis les matchs, sans les valeurs forcees a la main.
+function playerAutoStats(playerId) {
+    return computePlayerStats({ comp: 'all', season: 'all', club: 'all', ignoreOverrides: true }).find(player => player.id === playerId)
+        || { goals: 0, assists: 0, matches: 0, saves: 0, conceded: 0, saveRate: 0, cleanSheets: 0 };
+}
+
+function playerStatsInputValue(player, stats, field) {
+    if (player && player.statsOverride && player.statsOverride[field] !== undefined) return player.statsOverride[field];
+    return stats ? (Number(stats[field]) || 0) : 0;
+}
+
+// Detail match par match d'une peluche : buts et passes pour un attaquant, arrets et buts
+// encaisses pour un gardien (le gardien joue selon la rotation de computePlayerStats).
+function collectPlayerMatchBreakdown(playerId) {
+    const player = findPlayerById(playerId);
+    if (!player) return [];
+    const isKeeper = player.position === 'GB';
+    const rows = [];
+    collectPlayerMatchSheets().forEach(sheet => {
+        if (sheet.clubId !== player.clubId) return;
+        if (isKeeper) {
+            const designated = designatedKeeper(sheet.clubId, sheet.round, sheet.matchIndex, sheet.match).keeper;
+            if (!designated || designated.id !== player.id) return;
+        }
+        const match = sheet.match || {};
+        const storedScorers = match.scorers && typeof match.scorers === 'object' && Object.keys(match.scorers).length ? match.scorers : null;
+        const storedAssists = match.assists && typeof match.assists === 'object' ? match.assists : {};
+        let goals = 0;
+        let goalsAuto = false;
+        let saves = null;
+        if (isKeeper) {
+            const rawSaves = match.keeperSaves ? match.keeperSaves[player.id] : undefined;
+            saves = rawSaves !== undefined && rawSaves !== null && rawSaves !== '' && Number.isFinite(Number(rawSaves)) ? Math.max(0, Math.round(Number(rawSaves))) : null;
+        } else if (storedScorers) {
+            goals = Number(storedScorers[player.id]) || 0;
+        } else {
+            goals = distributeClubGoals(player.clubId, sheet.goalsFor, sheet.matchKey).scorers[player.id] || 0;
+            goalsAuto = true;
+        }
+        rows.push({
+            key: sheet.matchKey, comp: sheet.comp, seasonId: sheet.seasonId, round: sheet.round, matchIndex: sheet.matchIndex,
+            opponentName: sheet.opponentName || '', goalsFor: sheet.goalsFor, goalsAgainst: sheet.goalsAgainst,
+            goals, goalsAuto, assists: Number(storedAssists[player.id]) || 0, saves, conceded: sheet.goalsAgainst
+        });
+    });
+    return rows.sort((a, b) => Number(b.seasonId) - Number(a.seasonId) || b.round - a.round || b.matchIndex - a.matchIndex);
+}
+
+function resetPlayerStatsInputs() {
+    document.querySelectorAll('#player-modal [data-stat-field]').forEach(input => {
+        input.value = input.dataset.auto != null ? input.dataset.auto : '0';
+    });
+    const mode = document.getElementById('player-stats-mode');
+    if (mode) mode.textContent = 'Calcul automatique · enregistre pour valider';
+    showMessage('Statistiques remises sur le calcul par match. Enregistre pour valider.', 2600);
 }
 
 function closePlayerModal() {
@@ -6647,19 +6877,24 @@ async function savePlayerFromModal() {
     const clubInput = document.getElementById('player-form-club');
     const photoSelect = document.getElementById('player-form-photo');
     const photoUrl = document.getElementById('player-photo-url');
+    const lookInput = document.getElementById('player-form-look');
     if (!nameInput || !clubInput) return;
     const name = nameInput.value.trim();
     const clubId = clubInput.value;
     const position = positionInput && positionInput.value === 'GB' ? 'GB' : 'ATT';
     const number = numberInput && numberInput.value !== '' ? Number(numberInput.value) : null;
     const photo = (photoUrl && photoUrl.value.trim()) || (photoSelect && photoSelect.value) || '';
-    if (!name) { showMessage('Le nom du joueur est obligatoire.', 2500, true); return; }
+    const look = lookInput ? lookInput.value.trim() : '';
+    if (!name) { showMessage('Le nom de la peluche est obligatoire.', 2500, true); return; }
+    if (number !== null && (!Number.isInteger(number) || number < 1 || number > 99)) { showMessage('Le numéro doit être un entier entre 1 et 99.', 2800, true); return; }
     if (!clubId) { showMessage('Choisissez un club.', 2500, true); return; }
     if (playersNumberIsTaken(clubId, number, playerModalId)) { showMessage('Ce numéro est déjà pris dans ce club.', 3000, true); return; }
+    let player = null;
     if (playerModalId) {
-        const player = findPlayerById(playerModalId);
+        player = findPlayerById(playerModalId);
         if (!player) return;
         const previousClub = player.clubId;
+        const previousPosition = player.position;
         player.name = name;
         player.number = number;
         player.position = position;
@@ -6668,23 +6903,44 @@ async function savePlayerFromModal() {
         if (previousClub !== clubId) {
             const oldClub = playersData.clubs[previousClub];
             if (oldClub && Array.isArray(oldClub.order)) oldClub.order = oldClub.order.filter(id => id !== player.id);
+            if (oldClub && oldClub.goalkeeperId === player.id) {
+                const otherKeeper = playersData.players.find(p => p.id !== player.id && p.clubId === previousClub && p.position === 'GB' && p.active !== false);
+                oldClub.goalkeeperId = otherKeeper ? otherKeeper.id : null;
+            }
             if (!playersData.clubs[clubId]) playersData.clubs[clubId] = { goalkeeperId: null, order: [] };
             const newClub = playersData.clubs[clubId];
             newClub.order = Array.isArray(newClub.order) ? newClub.order : [];
             if (!newClub.order.includes(player.id)) newClub.order.push(player.id);
         }
         if (!playersData.clubs[clubId]) playersData.clubs[clubId] = { goalkeeperId: null, order: [] };
-        if (!playersData.clubs[clubId].goalkeeperId) playersData.clubs[clubId].goalkeeperId = player.id;
-        playerStatsVersion++;
+        if (position === 'GB' && !playersData.clubs[clubId].goalkeeperId) playersData.clubs[clubId].goalkeeperId = player.id;
+        if (previousPosition === 'GB' && position !== 'GB') {
+            const currentClub = playersData.clubs[clubId];
+            if (currentClub && currentClub.goalkeeperId === player.id) {
+                const otherKeeper = playersData.players.find(p => p.id !== player.id && p.clubId === clubId && p.position === 'GB' && p.active !== false);
+                currentClub.goalkeeperId = otherKeeper ? otherKeeper.id : null;
+            }
+        }
     } else {
-        const created = createPlayerRecord({ name, number, position, clubId, photo });
-        if (!created) return;
+        player = createPlayerRecord({ name, number, position, clubId, photo });
+        if (!player) return;
     }
-    closePlayerModal();
+    if (look) player.look = look; else delete player.look;
+    const auto = playerAutoStats(player.id);
+    const override = {};
+    PLAYER_MANUAL_STAT_FIELDS.forEach(field => {
+        const input = document.getElementById(`player-stat-${field}`);
+        if (!input) return;
+        const value = Math.max(0, Math.round(Number(input.value) || 0));
+        if (value !== (Number(auto[field]) || 0)) override[field] = value;
+    });
+    if (Object.keys(override).length) player.statsOverride = override; else delete player.statsOverride;
+    playerStatsVersion++;
     playerStatsCache = { key: '', stats: null };
+    closePlayerModal();
     renderPlayersTab();
     const saved = await savePlayersToDrive();
-    showMessage(saved ? 'Joueur enregistré et sauvegardé sur Drive.' : 'Joueur enregistré. Connecte-toi à Google Drive pour le conserver.', saved ? 2400 : 4200, !saved);
+    showMessage(saved ? 'Peluche enregistrée et sauvegardée sur Drive.' : 'Peluche enregistrée. Connecte-toi à Google Drive pour la conserver.', saved ? 2400 : 4200, !saved);
 }
 
 async function archivePlayerFromModal() {
@@ -6705,40 +6961,58 @@ function openScorersModal(matchKey) {
     scorerMatchKey = matchKey;
     const modal = document.getElementById('scorers-modal');
     const title = document.getElementById('scorers-modal-title');
-    if (title) title.textContent = `${item.comp.toUpperCase()} · Saison ${item.seasonId} · Journée ${item.round + 1}`;
+    if (title) title.textContent = `Feuille de match · ${item.comp.toUpperCase()} · S${item.seasonId} · J${item.round + 1}`;
     const body = document.getElementById('scorers-modal-body');
     if (!body) return;
     body.innerHTML = item.sides.map(side => {
         const clubId = resolvePlayerClubId(side.name);
         const attackers = playersOfClub(clubId, 'ATT');
+        const keepers = playersOfClub(clubId, 'GB');
         const stored = item.match.scorers || {};
-        const fallback = distributeClubGoals(clubId, side.goals, matchKey).scorers;
-        if (!attackers.length) {
-            return `<section class="scorer-side"><header><b>${side.name}</b><span>${side.goals} but${side.goals > 1 ? 's' : ''}</span></header><p class="joueurs-empty">Aucun attaquant dans ce club. Ajoutez-en un depuis l’onglet Joueurs.</p></section>`;
-        }
+        const hasStored = Object.keys(stored).length > 0;
+        const storedAssists = item.match.assists || {};
+        const storedSaves = item.match.keeperSaves || {};
+        const fallback = hasStored ? {} : distributeClubGoals(clubId, side.goals, matchKey).scorers;
+        const keeperInfo = designatedKeeper(clubId, item.round, item.matchIndex, item.match);
+        const keeperIndex = keeperInfo.index;
         const rows = attackers.map(player => {
-            const value = stored[player.id] !== undefined ? Number(stored[player.id]) || 0 : (fallback[player.id] || 0);
-            return `<label class="scorer-row">
-                <img class="joueurs-avatar" src="${playerPhotoUrl(player)}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}">
-                <span>${player.name}<small>N° ${player.number != null ? player.number : '—'}</small></span>
-                <input type="number" min="0" max="${side.goals}" value="${value}" data-club-id="${clubId}" data-player-id="${player.id}">
-            </label>`;
+            const goalValue = stored[player.id] !== undefined ? Number(stored[player.id]) || 0 : (fallback[player.id] || 0);
+            const assistValue = Number(storedAssists[player.id]) || 0;
+            return `<div class="scorer-row">
+                <img class="joueurs-avatar" src="${escapeStandingsHTML(playerPhotoUrl(player))}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}">
+                <span>${escapeStandingsHTML(player.name)}<small>N° ${player.number != null ? player.number : '—'} · Attaquant</small></span>
+                <label class="scorer-input"><small>Buts</small><input type="number" min="0" max="${side.goals}" value="${goalValue}" data-club-id="${escapeStandingsHTML(clubId)}" data-player-id="${escapeStandingsHTML(player.id)}" data-stat="goals" aria-label="Buts de ${escapeStandingsHTML(player.name)}"></label>
+                <label class="scorer-input"><small>Passes</small><input type="number" min="0" value="${assistValue}" data-club-id="${escapeStandingsHTML(clubId)}" data-player-id="${escapeStandingsHTML(player.id)}" data-stat="assists" aria-label="Passes décisives de ${escapeStandingsHTML(player.name)}"></label>
+            </div>`;
         }).join('');
-        return `<section class="scorer-side" data-club-id="${clubId}" data-goals="${side.goals}">
-            <header><b>${side.name}</b><span>${side.goals} but${side.goals > 1 ? 's' : ''}</span></header>
-            ${rows}
-            <p class="scorer-total">Total saisi : <b class="scorer-total__value">0</b> / ${side.goals}</p>
+        const keeperRows = keepers.map((player, index) => {
+            const rawSaves = storedSaves[player.id];
+            const hasSaves = rawSaves !== undefined && rawSaves !== null && rawSaves !== '' && Number.isFinite(Number(rawSaves));
+            const plays = index === keeperIndex;
+            return `<div class="scorer-row scorer-row--keeper${plays ? '' : ' is-resting'}">
+                <img class="joueurs-avatar" src="${escapeStandingsHTML(playerPhotoUrl(player))}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}">
+                <span>${escapeStandingsHTML(player.name)}<small>N° ${player.number != null ? player.number : '—'} · Gardien</small></span>
+                ${plays
+                    ? `<label class="scorer-input"><small>Arrêts</small><input type="number" min="0" placeholder="auto" value="${hasSaves ? Number(rawSaves) : ''}" data-club-id="${escapeStandingsHTML(clubId)}" data-player-id="${escapeStandingsHTML(player.id)}" data-stat="saves" aria-label="Arrêts de ${escapeStandingsHTML(player.name)}"></label>`
+                    : '<span class="scorer-row__rest">Au repos (rotation)</span>'}
+            </div>`;
+        }).join('');
+        return `<section class="scorer-side" data-club-id="${escapeStandingsHTML(clubId)}" data-goals="${side.goals}" data-keeper-id="${escapeStandingsHTML(keeperInfo.keeper ? keeperInfo.keeper.id : '')}">
+            <header><b><img class="scorer-side__logo" src="${escapeStandingsHTML(playersClubLogo(clubId))}" alt="" loading="lazy" decoding="async">${escapeStandingsHTML(side.name)}</b><span>${side.goals} but${side.goals > 1 ? 's' : ''}</span></header>
+            ${attackers.length ? `<div class="scorer-table-head"><span>Attaquant</span><span>Buts</span><span>Passes</span></div>${rows}` : '<p class="joueurs-empty">Aucun attaquant dans ce club. Ajoutez-en un depuis l’onglet Joueurs.</p>'}
+            ${keeperRows ? `<div class="scorer-keeper-block"><span class="scorer-keeper-block__label">Gardien${keepers.length > 1 ? 's' : ''}</span>${keeperRows}</div>` : ''}
+            <p class="scorer-total">Total buts saisi : <b class="scorer-total__value">0</b> / ${side.goals}</p>
         </section>`;
-    }).join('') + '<p class="player-form-hint">Chaque but doit être attribué à un attaquant. Les gardiens ne marquent pas ici.</p>';
+    }).join('') + '<p class="player-form-hint">Chaque but doit être attribué à un attaquant. Passes et arrêts sont facultatifs : laisse « auto » pour garder le calcul par match (arrêts estimés : 3,5 tirs cadrés par match moins les buts encaissés).</p>';
     const footer = document.getElementById('scorers-modal-footer');
     if (footer) {
-        footer.innerHTML = `<button class="btn" type="button" id="scorers-cancel" style="background:#5b6478;color:#fff;">Annuler</button>
-            <button class="btn btn-success" type="button" id="scorers-save"><i class="fas fa-save"></i> Enregistrer les buteurs</button>`;
+        footer.innerHTML = `<button class="btn" type="button" id="scorers-cancel">Annuler</button>
+            <button class="btn btn-success" type="button" id="scorers-save"><i class="fas fa-save"></i> Enregistrer la feuille</button>`;
     }
     modal.classList.add('active');
     const refreshTotals = () => {
         modal.querySelectorAll('.scorer-side').forEach(section => {
-            const total = [...section.querySelectorAll('input')].reduce((sum, input) => sum + (Number(input.value) || 0), 0);
+            const total = [...section.querySelectorAll('input[data-stat="goals"]')].reduce((sum, input) => sum + (Number(input.value) || 0), 0);
             const target = section.querySelector('.scorer-total__value');
             if (target) target.textContent = total;
             section.classList.toggle('is-invalid', total !== Number(section.dataset.goals));
@@ -6760,20 +7034,36 @@ function saveScorersFromModal() {
     if (!item) return;
     const modal = document.getElementById('scorers-modal');
     const scorers = {};
+    const assists = {};
+    const keeperSaves = {};
+    const keeperIds = {};
     let invalid = false;
     modal.querySelectorAll('.scorer-side').forEach(section => {
         const expected = Number(section.dataset.goals) || 0;
-        const inputs = [...section.querySelectorAll('input')];
-        const total = inputs.reduce((sum, input) => sum + (Number(input.value) || 0), 0);
-        if (total !== expected) invalid = true;
-        inputs.forEach(input => {
-            const goals = Number(input.value) || 0;
+        const clubId = section.dataset.clubId;
+        const keeperId = section.dataset.keeperId;
+        if (clubId && keeperId) keeperIds[clubId] = keeperId;
+        let total = 0;
+        section.querySelectorAll('input[data-stat="goals"]').forEach(input => {
+            const goals = Math.max(0, Math.round(Number(input.value) || 0));
+            total += goals;
             if (goals > 0) scorers[input.dataset.playerId] = (scorers[input.dataset.playerId] || 0) + goals;
         });
+        if (total !== expected) invalid = true;
+        section.querySelectorAll('input[data-stat="assists"]').forEach(input => {
+            const value = Math.max(0, Math.round(Number(input.value) || 0));
+            if (value > 0) assists[input.dataset.playerId] = (assists[input.dataset.playerId] || 0) + value;
+        });
+        section.querySelectorAll('input[data-stat="saves"]').forEach(input => {
+            if (input.value === '' || input.value === null) return;
+            keeperSaves[input.dataset.playerId] = Math.max(0, Math.round(Number(input.value) || 0));
+        });
     });
-    if (invalid) { showMessage('Le total des buteurs doit égaler le score de chaque équipe.', 3200, true); return; }
+    if (invalid) { showMessage('Le total des buts doit égaler le score de chaque équipe.', 3200, true); return; }
     item.match.scorers = scorers;
-    item.match.assists = item.match.assists || {};
+    if (Object.keys(assists).length) item.match.assists = assists; else delete item.match.assists;
+    if (Object.keys(keeperSaves).length) item.match.keeperSaves = keeperSaves; else delete item.match.keeperSaves;
+    if (Object.keys(keeperIds).length) item.match.keeperIds = keeperIds; else delete item.match.keeperIds;
     playerStatsVersion++;
     playerStatsCache = { key: '', stats: null };
     closeScorersModal();
@@ -6781,7 +7071,7 @@ function saveScorersFromModal() {
     if (item.comp === 'l1' || item.comp === 'l2') saveDataToDrive(item.comp);
     else if (item.comp === 'cdf') saveCDFToDrive();
     else saveLDCToDrive();
-    showMessage('Buteurs enregistrés.', 2200);
+    showMessage('Feuille de match enregistrée.', 2200);
 }
 
 function playersSavePayload() {
@@ -6850,8 +7140,8 @@ function renderLeagueTopScorers(standingsBodyId, leagueId, seasonId) {
     }
     if (!top.length) { panel.innerHTML = ''; panel.style.display = 'none'; return; }
     panel.style.display = '';
-    panel.innerHTML = `<h3 class="league-top-scorers__title"><i class="fas fa-shoe-prints" aria-hidden="true"></i> Soulier d’Or ${leagueId.toUpperCase()}</h3>
-        <ol class="league-top-scorers__list">${top.map(player => `<li><img class="joueurs-avatar" src="${player.photoUrl}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}"><span>${player.name}<small>${player.clubName}</small></span><b>${player.goals}</b></li>`).join('')}</ol>`;
+    panel.innerHTML = `<h3 class="league-top-scorers__title">${TROPHY_BOOT_ICON_SVG}<span>Soulier d’Or ${leagueId.toUpperCase()}</span></h3>
+        <ol class="league-top-scorers__list">${top.map(player => `<li><img class="joueurs-avatar" src="${escapeStandingsHTML(player.photoUrl)}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}"><span>${escapeStandingsHTML(player.name)}<small>${escapeStandingsHTML(player.clubName)}</small></span><b>${player.goals}</b></li>`).join('')}</ol>`;
 }
 
 function initPlayersUI() {
@@ -6882,15 +7172,33 @@ function initPlayersUI() {
         renderPlayersTab();
     }));
     const tableBody = document.getElementById('joueurs-table-body');
-    if (tableBody) tableBody.addEventListener('click', event => {
-        const row = event.target.closest('tr[data-player-id]');
-        if (row) openPlayerModal(row.dataset.playerId);
-    });
+    if (tableBody) {
+        tableBody.addEventListener('click', event => {
+            const row = event.target.closest('tr[data-player-id]');
+            if (row) openPlayerModal(row.dataset.playerId);
+        });
+        tableBody.addEventListener('keydown', event => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            const row = event.target.closest('tr[data-player-id]');
+            if (!row) return;
+            event.preventDefault();
+            openPlayerModal(row.dataset.playerId);
+        });
+    }
     const podiums = document.getElementById('joueurs-podiums');
-    if (podiums) podiums.addEventListener('click', event => {
-        const item = event.target.closest('[data-player-id]');
-        if (item) openPlayerModal(item.dataset.playerId);
-    });
+    if (podiums) {
+        podiums.addEventListener('click', event => {
+            const item = event.target.closest('[data-player-id]');
+            if (item) openPlayerModal(item.dataset.playerId);
+        });
+        podiums.addEventListener('keydown', event => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            const item = event.target.closest('[data-player-id]');
+            if (!item) return;
+            event.preventDefault();
+            openPlayerModal(item.dataset.playerId);
+        });
+    }
     const matches = document.getElementById('joueurs-matches');
     if (matches) matches.addEventListener('click', event => {
         const button = event.target.closest('[data-match-key]');
@@ -6920,6 +7228,15 @@ function initPlayersUI() {
             else if (event.target.closest('#player-form-save')) savePlayerFromModal();
             else if (event.target.closest('#player-form-cancel')) closePlayerModal();
             else if (event.target.closest('#player-form-archive')) archivePlayerFromModal();
+            else if (event.target.closest('#player-stats-reset')) resetPlayerStatsInputs();
+            else {
+                const editMatch = event.target.closest('[data-edit-match]');
+                if (editMatch) {
+                    const key = editMatch.dataset.editMatch;
+                    closePlayerModal();
+                    openScorersModal(key);
+                }
+            }
         });
     }
     const scorersModal = document.getElementById('scorers-modal');
@@ -6991,219 +7308,195 @@ populateStandingsDOM = function (standingsBodyId, calculatedStandings, teamsForL
 };
 
 // ---- Trophées vectoriels (nets a toutes les resolutions) ----
+// Medailles or : soulier (Soulier d'Or) et gant de gardien (Gant d'Or), lisibles des 32 px.
+const TROPHY_BOOT_ICON_SVG = `<svg class="trophy-inline-icon" viewBox="44 42 132 108" aria-hidden="true" focusable="false"><path fill="currentColor" d="M57 55C58 50 63 48 69 48L84 48C91 48 96 52 99 59L107 82C111 90 119 95 127 98C144 104 158 112 165 122C169 128 167 132 160 132L66 132C57 132 51 127 51 118L52 88C52 74 54 63 57 55Z"/><path fill="currentColor" d="M50 134H158C165 134 170 137 170 140C170 143 166 144 161 144H58C53 144 49 142 48 138Z"/></svg>`;
+
 const TROPHY_BOOT_SVG = `<svg class="joueurs-trophy-svg" viewBox="0 0 200 200" role="img" aria-label="Soulier d’Or">
-    <defs>
-        <linearGradient id="trophyBootGold" gradientUnits="userSpaceOnUse" x1="52" y1="62" x2="156" y2="152">
-            <stop offset="0" stop-color="#fffce8"/>
-            <stop offset="0.2" stop-color="#ffe9a6"/>
-            <stop offset="0.45" stop-color="#f4ca5d"/>
-            <stop offset="0.7" stop-color="#cf9826"/>
-            <stop offset="1" stop-color="#8a5a08"/>
+<defs>
+        <radialGradient id="trophyBootMedal" cx="0.5" cy="0.34" r="0.78">
+            <stop offset="0" stop-color="#27408f"/>
+            <stop offset="0.55" stop-color="#111c48"/>
+            <stop offset="1" stop-color="#060b20"/>
+        </radialGradient>
+        <linearGradient id="trophyBootGold" gradientUnits="userSpaceOnUse" x1="48" y1="46" x2="160" y2="138">
+            <stop offset="0" stop-color="#fff8d8"/>
+            <stop offset="0.28" stop-color="#ffdf82"/>
+            <stop offset="0.6" stop-color="#f0b429"/>
+            <stop offset="1" stop-color="#9c6a0a"/>
         </linearGradient>
-        <linearGradient id="trophyBootDeep" gradientUnits="userSpaceOnUse" x1="60" y1="130" x2="156" y2="180">
-            <stop offset="0" stop-color="#d9a52e"/>
-            <stop offset="0.55" stop-color="#a3700f"/>
-            <stop offset="1" stop-color="#5f3d05"/>
-        </linearGradient>
-        <linearGradient id="trophyBootLight" gradientUnits="userSpaceOnUse" x1="70" y1="62" x2="130" y2="150">
-            <stop offset="0" stop-color="#fffdf2"/>
-            <stop offset="0.6" stop-color="#ffe28b"/>
-            <stop offset="1" stop-color="#e7b53f"/>
-        </linearGradient>
-        <linearGradient id="trophyBootBaseTop" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#3a5096"/>
-            <stop offset="1" stop-color="#1b2b5c"/>
-        </linearGradient>
-        <linearGradient id="trophyBootBaseL" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#223468"/>
-            <stop offset="1" stop-color="#0d1738"/>
-        </linearGradient>
-        <linearGradient id="trophyBootBaseR" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#0a1128"/>
-            <stop offset="1" stop-color="#1b2b5c"/>
+        <linearGradient id="trophyBootSole" gradientUnits="userSpaceOnUse" x1="50" y1="128" x2="166" y2="150">
+            <stop offset="0" stop-color="#e3a51e"/>
+            <stop offset="0.55" stop-color="#b07a10"/>
+            <stop offset="1" stop-color="#6b4505"/>
         </linearGradient>
         <linearGradient id="trophyBootRing" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#fff3bf"/>
-            <stop offset="0.45" stop-color="#daa62f"/>
+            <stop offset="0" stop-color="#fff3c0"/>
+            <stop offset="0.45" stop-color="#e9b53a"/>
             <stop offset="1" stop-color="#8a5a08"/>
         </linearGradient>
-        <radialGradient id="trophyBootGlow" cx="0.5" cy="0.44" r="0.52">
-            <stop offset="0" stop-color="#ffd766" stop-opacity="0.62"/>
-            <stop offset="0.55" stop-color="#ffbd39" stop-opacity="0.2"/>
+        <radialGradient id="trophyBootGlow" cx="0.5" cy="0.46" r="0.52">
+            <stop offset="0" stop-color="#ffd766" stop-opacity="0.55"/>
+            <stop offset="0.6" stop-color="#ffbd39" stop-opacity="0.16"/>
             <stop offset="1" stop-color="#ffbd39" stop-opacity="0"/>
         </radialGradient>
     </defs>
-    <circle cx="100" cy="92" r="90" fill="url(#trophyBootGlow)"/>
-    <g class="trophy-rays" fill="#ffd15c" opacity="0.2">
-        <path d="M100 46 L96.5 6 H103.5 Z"/>
-        <path d="M100 46 L96.5 6 H103.5 Z" transform="rotate(30 100 92)"/>
-        <path d="M100 46 L96.5 6 H103.5 Z" transform="rotate(60 100 92)"/>
-        <path d="M100 46 L96.5 6 H103.5 Z" transform="rotate(90 100 92)"/>
-        <path d="M100 46 L96.5 6 H103.5 Z" transform="rotate(120 100 92)"/>
-        <path d="M100 46 L96.5 6 H103.5 Z" transform="rotate(150 100 92)"/>
-        <path d="M100 46 L96.5 6 H103.5 Z" transform="rotate(180 100 92)"/>
-        <path d="M100 46 L96.5 6 H103.5 Z" transform="rotate(210 100 92)"/>
-        <path d="M100 46 L96.5 6 H103.5 Z" transform="rotate(240 100 92)"/>
-        <path d="M100 46 L96.5 6 H103.5 Z" transform="rotate(270 100 92)"/>
-        <path d="M100 46 L96.5 6 H103.5 Z" transform="rotate(300 100 92)"/>
-        <path d="M100 46 L96.5 6 H103.5 Z" transform="rotate(330 100 92)"/>
+    <circle cx="100" cy="96" r="96" fill="url(#trophyBootGlow)"/>
+    <g class="trophy-rays" fill="#ffd15c" opacity="0.32">
+        <path d="M100 24 L96 2 H104 Z"/>
+        <path d="M100 24 L96 2 H104 Z" transform="rotate(30 100 96)"/>
+        <path d="M100 24 L96 2 H104 Z" transform="rotate(60 100 96)"/>
+        <path d="M100 24 L96 2 H104 Z" transform="rotate(90 100 96)"/>
+        <path d="M100 24 L96 2 H104 Z" transform="rotate(120 100 96)"/>
+        <path d="M100 24 L96 2 H104 Z" transform="rotate(150 100 96)"/>
+        <path d="M100 24 L96 2 H104 Z" transform="rotate(180 100 96)"/>
+        <path d="M100 24 L96 2 H104 Z" transform="rotate(210 100 96)"/>
+        <path d="M100 24 L96 2 H104 Z" transform="rotate(240 100 96)"/>
+        <path d="M100 24 L96 2 H104 Z" transform="rotate(270 100 96)"/>
+        <path d="M100 24 L96 2 H104 Z" transform="rotate(300 100 96)"/>
+        <path d="M100 24 L96 2 H104 Z" transform="rotate(330 100 96)"/>
     </g>
-    <circle cx="100" cy="92" r="67" fill="none" stroke="url(#trophyBootRing)" stroke-width="2.2"/>
-    <circle cx="100" cy="92" r="73" fill="none" stroke="#ffe4a0" stroke-width="1" stroke-dasharray="1.5 6.5" opacity="0.5"/>
-    <path class="trophy-sparkle" d="M46 58 l2.2 6.2 6.2 2.2 -6.2 2.2 -2.2 6.2 -2.2 -6.2 -6.2 -2.2 6.2 -2.2 Z" fill="#fff5c9" opacity="0.85"/>
-    <path class="trophy-sparkle trophy-sparkle--late" d="M156 74 l1.8 5 5 1.8 -5 1.8 -1.8 5 -1.8 -5 -5 -1.8 5 -1.8 Z" fill="#fff5c9" opacity="0.7"/>
-    <path d="M142 40 l2 5.4 5.4 2 -5.4 2 -2 5.4 -2 -5.4 -5.4 -2 5.4 -2 Z" fill="#fff5c9" opacity="0.45"/>
-    <ellipse cx="100" cy="181" rx="52" ry="7" fill="#000" opacity="0.42"/>
-    <path d="M48 154 L100 166 L100 188 L48 176 Z" fill="url(#trophyBootBaseL)"/>
-    <path d="M152 154 L100 166 L100 188 L152 176 Z" fill="url(#trophyBootBaseR)"/>
-    <path d="M100 142 L152 154 L100 166 L48 154 Z" fill="url(#trophyBootBaseTop)"/>
-    <path d="M48 154 L100 166 L152 154" stroke="#e8c25c" stroke-width="2" fill="none"/>
-    <path d="M48 154 L100 142 L152 154" stroke="#e8c25c" stroke-width="1.2" opacity="0.55" fill="none"/>
-    <path d="M100 166 V188" stroke="#e8c25c" stroke-width="1" opacity="0.35"/>
-    <path d="M74 168 l1.8 4 4.2 .3 -3.2 2.6 1 4 -3.8 -2.2 -3.8 2.2 1 -4 -3.2 -2.6 4.2 -.3 Z" fill="#e8c25c" opacity="0.75"/>
-    <ellipse cx="106" cy="155" rx="44" ry="7" fill="#000" opacity="0.25"/>
-    <path d="M60 151 L58.5 98 C58 86 60 76 64.5 70 C66.5 67 69.5 65.5 73 65 L88 64 C93 64 96 68 98 74 L102 88 L106 98 L124 108 C139 117 150 127 155 137 C157 141 157 146 155 149 C153 151 150 152 146 152 L64 152 C61.5 152 60 151 60 151 Z" fill="url(#trophyBootGold)" stroke="#7a4f08" stroke-width="1.2"/>
-    <path d="M62 145 H148 C154 145 158 148 158 152 C158 156 154 157 149 157 H68 C63 157 60 154 60 151 Z" fill="url(#trophyBootDeep)" stroke="#5f3d05" stroke-width="1"/>
-    <g fill="#5f3d05">
-        <rect x="68" y="156" width="8" height="7" rx="2.5"/>
-        <rect x="86" y="156" width="8" height="7" rx="2.5"/>
-        <rect x="104" y="156" width="8" height="7" rx="2.5"/>
-        <rect x="122" y="156" width="8" height="7" rx="2.5"/>
-        <rect x="139" y="156" width="8" height="7" rx="2.5"/>
+    <circle cx="100" cy="96" r="86" fill="none" stroke="#ffe4a0" stroke-width="1" stroke-dasharray="1.5 6.5" opacity="0.45"/>
+    <circle cx="100" cy="96" r="80" fill="none" stroke="url(#trophyBootRing)" stroke-width="2.2"/>
+    <circle cx="100" cy="96" r="74" fill="url(#trophyBootMedal)" stroke="url(#trophyBootRing)" stroke-width="3"/>
+    <circle cx="100" cy="96" r="66" fill="none" stroke="#ffdf8f" stroke-width="0.9" opacity="0.26"/>
+    <!-- halo derriere le soulier -->
+    <ellipse cx="100" cy="102" rx="58" ry="44" fill="#ffcf5e" opacity="0.08"/>
+    <!-- ombre au sol -->
+    <ellipse cx="106" cy="150" rx="54" ry="8" fill="#000" opacity="0.5"/>
+    <!-- crampons -->
+    <g fill="#3a2603">
+        <rect x="64" y="140" width="10" height="9" rx="3"/>
+        <rect x="84" y="140" width="10" height="9" rx="3"/>
+        <rect x="104" y="140" width="10" height="9" rx="3"/>
+        <rect x="124" y="140" width="10" height="9" rx="3"/>
+        <rect x="144" y="140" width="10" height="8" rx="3"/>
     </g>
-    <path d="M68 150 C64 132 65 112 70 96" stroke="#7a4f08" stroke-width="1.4" fill="none" opacity="0.45"/>
-    <path d="M89 68 C95 72 99 80 101 88 L95 91 L86 77 Z" fill="#ffe9a6" opacity="0.55"/>
-    <path d="M94 88 C101 96 107 105 111 113 L127 109 C123 101 117 92 110 84 Z" fill="#c98f1c" opacity="0.4"/>
-    <path d="M90 80 C96 82 100 87 102 92 L95 95 L86 84 Z" fill="#ffe9a6" opacity="0.6"/>
-    <path d="M60 151 C58 133 59 114 63 99 L75 103 C70 118 69 134 72 150 Z" fill="#a3700f" opacity="0.3"/>
-    <ellipse cx="80" cy="67" rx="14.5" ry="4.6" transform="rotate(-6 80 67)" fill="#2b1c00" opacity="0.68"/>
-    <path d="M66 67 C73 62 85 61 93 65" stroke="#ffe6a0" stroke-width="1.4" fill="none" opacity="0.85"/>
-    <g stroke="#6b4306" stroke-width="1.8" stroke-linecap="round" opacity="0.85">
-        <path d="M97 94 L110 86"/>
-        <path d="M101 100 L114 92"/>
-        <path d="M106 106 L119 98"/>
-        <path d="M111 112 L124 104"/>
+    <!-- semelle -->
+    <path d="M50 128 L158 128 C165 128 170 131 170 136 C170 140 166 142 161 142 L58 142 C53 142 49 139 48 133 Z" fill="url(#trophyBootSole)" stroke="#5e3c05" stroke-width="2" stroke-linejoin="round"/>
+    <!-- tige du soulier -->
+    <path d="M57 55 C58 50 63 48 69 48 L84 48 C91 48 96 52 99 59 L107 82 C111 90 119 95 127 98 C144 104 158 112 165 122 C169 128 167 132 160 132 L66 132 C57 132 51 127 51 118 L52 88 C52 74 54 63 57 55 Z" fill="url(#trophyBootGold)" stroke="#5e3c05" stroke-width="2.2" stroke-linejoin="round"/>
+    <!-- ouverture du col -->
+    <ellipse cx="73" cy="53" rx="17" ry="5.4" fill="#33200a" stroke="#5e3c05" stroke-width="1.4"/>
+    <path d="M59 52 C65 48 81 48 87 52" stroke="#ffe6a0" stroke-width="1.4" fill="none" opacity="0.8" stroke-linecap="round"/>
+    <!-- patte de laçage -->
+    <path d="M88 56 L97 58 L115 92 L105 96 Z" fill="#b98112" opacity="0.5"/>
+    <!-- laçage -->
+    <g stroke="#4d3204" stroke-width="2.4" stroke-linecap="round">
+        <path d="M88 66 L98 59"/>
+        <path d="M92 74 L102 67"/>
+        <path d="M96 82 L106 75"/>
+        <path d="M100 90 L110 83"/>
     </g>
-    <g stroke="#ffeeb0" stroke-width=".8" stroke-linecap="round" opacity="0.55">
-        <path d="M97 92 L110 84"/>
-        <path d="M101 98 L114 90"/>
-        <path d="M106 104 L119 96"/>
-        <path d="M111 110 L124 102"/>
+    <g stroke="#ffe9ad" stroke-width="0.9" stroke-linecap="round" opacity="0.6">
+        <path d="M88 65 L98 58"/>
+        <path d="M92 73 L102 66"/>
+        <path d="M96 81 L106 74"/>
+        <path d="M100 89 L110 82"/>
     </g>
-    <g fill="#3a2704" opacity="0.6">
-        <circle cx="97" cy="94" r="1.2"/><circle cx="110" cy="86" r="1.2"/>
-        <circle cx="101" cy="100" r="1.2"/><circle cx="114" cy="92" r="1.2"/>
-        <circle cx="106" cy="106" r="1.2"/><circle cx="119" cy="98" r="1.2"/>
-        <circle cx="111" cy="112" r="1.2"/><circle cx="124" cy="104" r="1.2"/>
-    </g>
-    <path d="M140 136 C147 140 152 144 154 148" stroke="#7a4f08" stroke-width="1.1" fill="none" opacity="0.5"/>
-    <path d="M70 84 C75 76 82 68 90 66" stroke="#fff8d4" stroke-width="1.8" fill="none" opacity="0.6" stroke-linecap="round"/>
-    <path d="M122 108 C137 118 148 128 153 138" stroke="#fff2b0" stroke-width="1.8" fill="none" opacity="0.55" stroke-linecap="round"/>
-    <path d="M62 146 H148" stroke="#ffe28b" stroke-width="1" opacity="0.35"/>
+    <!-- couture talon -->
+    <path d="M82 56 C78 78 78 106 82 131" stroke="#7a4f08" stroke-width="1.5" fill="none" opacity="0.5"/>
+    <!-- reflets -->
+    <path d="M60 62 C58 80 57 100 58 120" stroke="#fff8d8" stroke-width="3.2" fill="none" opacity="0.55" stroke-linecap="round"/>
+    <path d="M128 102 C144 108 156 115 162 124" stroke="#fff2b0" stroke-width="2.4" fill="none" opacity="0.55" stroke-linecap="round"/>
+    <path d="M64 124 C80 128 104 128 132 126" stroke="#fff2b0" stroke-width="1.4" fill="none" opacity="0.3" stroke-linecap="round"/>
+    <!-- etoile gravee -->
+    <path d="M73 86 L76.4 94.3 L85.4 95 L78.5 100.8 L80.6 109.5 L73 104.8 L65.4 109.5 L67.5 100.8 L60.6 95 L69.6 94.3 Z" fill="#fff0bd" opacity="0.95"/>
+    <!-- petite etoile scintillante -->
+    <path class="trophy-sparkle" d="M148 56 l2 5.4 5.4 2 -5.4 2 -2 5.4 -2 -5.4 -5.4 -2 5.4 -2 Z" fill="#fff5c9" opacity="0.9"/>
 </svg>`;
 
 const TROPHY_GLOVE_SVG = `<svg class="joueurs-trophy-svg" viewBox="0 0 200 200" role="img" aria-label="Gant d’Or">
-    <defs>
-        <linearGradient id="trophyGloveGold" gradientUnits="userSpaceOnUse" x1="52" y1="62" x2="156" y2="152">
-            <stop offset="0" stop-color="#fffce8"/>
-            <stop offset="0.2" stop-color="#ffe9a6"/>
-            <stop offset="0.45" stop-color="#f4ca5d"/>
-            <stop offset="0.7" stop-color="#cf9826"/>
-            <stop offset="1" stop-color="#8a5a08"/>
+<defs>
+        <radialGradient id="trophyGloveMedal" cx="0.5" cy="0.34" r="0.78">
+            <stop offset="0" stop-color="#15566b"/>
+            <stop offset="0.55" stop-color="#0b2a3f"/>
+            <stop offset="1" stop-color="#04101c"/>
+        </radialGradient>
+        <linearGradient id="trophyGloveGold" gradientUnits="userSpaceOnUse" x1="34" y1="34" x2="146" y2="170">
+            <stop offset="0" stop-color="#fff8d8"/>
+            <stop offset="0.28" stop-color="#ffdf82"/>
+            <stop offset="0.6" stop-color="#f0b429"/>
+            <stop offset="1" stop-color="#9c6a0a"/>
         </linearGradient>
-        <linearGradient id="trophyGloveDeep" gradientUnits="userSpaceOnUse" x1="60" y1="130" x2="156" y2="180">
-            <stop offset="0" stop-color="#d9a52e"/>
-            <stop offset="0.55" stop-color="#a3700f"/>
-            <stop offset="1" stop-color="#5f3d05"/>
-        </linearGradient>
-        <linearGradient id="trophyGloveLight" gradientUnits="userSpaceOnUse" x1="70" y1="62" x2="130" y2="150">
-            <stop offset="0" stop-color="#fffdf2"/>
-            <stop offset="0.6" stop-color="#ffe28b"/>
-            <stop offset="1" stop-color="#e7b53f"/>
-        </linearGradient>
-        <linearGradient id="trophyGloveBaseTop" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#3a5096"/>
-            <stop offset="1" stop-color="#1b2b5c"/>
-        </linearGradient>
-        <linearGradient id="trophyGloveBaseL" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#223468"/>
-            <stop offset="1" stop-color="#0d1738"/>
-        </linearGradient>
-        <linearGradient id="trophyGloveBaseR" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#0a1128"/>
-            <stop offset="1" stop-color="#1b2b5c"/>
+        <linearGradient id="trophyGloveCuff" gradientUnits="userSpaceOnUse" x1="64" y1="140" x2="136" y2="172">
+            <stop offset="0" stop-color="#e3a51e"/>
+            <stop offset="0.55" stop-color="#b07a10"/>
+            <stop offset="1" stop-color="#6b4505"/>
         </linearGradient>
         <linearGradient id="trophyGloveRing" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#fff3bf"/>
-            <stop offset="0.45" stop-color="#daa62f"/>
+            <stop offset="0" stop-color="#fff3c0"/>
+            <stop offset="0.45" stop-color="#e9b53a"/>
             <stop offset="1" stop-color="#8a5a08"/>
         </linearGradient>
-        <radialGradient id="trophyGloveGlow" cx="0.5" cy="0.44" r="0.52">
-            <stop offset="0" stop-color="#ffd766" stop-opacity="0.62"/>
-            <stop offset="0.55" stop-color="#ffbd39" stop-opacity="0.2"/>
+        <radialGradient id="trophyGloveGlow" cx="0.5" cy="0.46" r="0.52">
+            <stop offset="0" stop-color="#ffd766" stop-opacity="0.55"/>
+            <stop offset="0.6" stop-color="#ffbd39" stop-opacity="0.16"/>
             <stop offset="1" stop-color="#ffbd39" stop-opacity="0"/>
         </radialGradient>
     </defs>
-    <circle cx="100" cy="92" r="90" fill="url(#trophyGloveGlow)"/>
-    <g class="trophy-rays" fill="#ffd15c" opacity="0.2">
-        <path d="M100 46 L96.5 6 H103.5 Z"/>
-        <path d="M100 46 L96.5 6 H103.5 Z" transform="rotate(30 100 92)"/>
-        <path d="M100 46 L96.5 6 H103.5 Z" transform="rotate(60 100 92)"/>
-        <path d="M100 46 L96.5 6 H103.5 Z" transform="rotate(90 100 92)"/>
-        <path d="M100 46 L96.5 6 H103.5 Z" transform="rotate(120 100 92)"/>
-        <path d="M100 46 L96.5 6 H103.5 Z" transform="rotate(150 100 92)"/>
-        <path d="M100 46 L96.5 6 H103.5 Z" transform="rotate(180 100 92)"/>
-        <path d="M100 46 L96.5 6 H103.5 Z" transform="rotate(210 100 92)"/>
-        <path d="M100 46 L96.5 6 H103.5 Z" transform="rotate(240 100 92)"/>
-        <path d="M100 46 L96.5 6 H103.5 Z" transform="rotate(270 100 92)"/>
-        <path d="M100 46 L96.5 6 H103.5 Z" transform="rotate(300 100 92)"/>
-        <path d="M100 46 L96.5 6 H103.5 Z" transform="rotate(330 100 92)"/>
+    <circle cx="100" cy="96" r="96" fill="url(#trophyGloveGlow)"/>
+    <g class="trophy-rays" fill="#ffd15c" opacity="0.32">
+        <path d="M100 24 L96 2 H104 Z"/>
+        <path d="M100 24 L96 2 H104 Z" transform="rotate(30 100 96)"/>
+        <path d="M100 24 L96 2 H104 Z" transform="rotate(60 100 96)"/>
+        <path d="M100 24 L96 2 H104 Z" transform="rotate(90 100 96)"/>
+        <path d="M100 24 L96 2 H104 Z" transform="rotate(120 100 96)"/>
+        <path d="M100 24 L96 2 H104 Z" transform="rotate(150 100 96)"/>
+        <path d="M100 24 L96 2 H104 Z" transform="rotate(180 100 96)"/>
+        <path d="M100 24 L96 2 H104 Z" transform="rotate(210 100 96)"/>
+        <path d="M100 24 L96 2 H104 Z" transform="rotate(240 100 96)"/>
+        <path d="M100 24 L96 2 H104 Z" transform="rotate(270 100 96)"/>
+        <path d="M100 24 L96 2 H104 Z" transform="rotate(300 100 96)"/>
+        <path d="M100 24 L96 2 H104 Z" transform="rotate(330 100 96)"/>
     </g>
-    <circle cx="100" cy="92" r="67" fill="none" stroke="url(#trophyGloveRing)" stroke-width="2.2"/>
-    <circle cx="100" cy="92" r="73" fill="none" stroke="#ffe4a0" stroke-width="1" stroke-dasharray="1.5 6.5" opacity="0.5"/>
-    <path class="trophy-sparkle" d="M46 58 l2.2 6.2 6.2 2.2 -6.2 2.2 -2.2 6.2 -2.2 -6.2 -6.2 -2.2 6.2 -2.2 Z" fill="#fff5c9" opacity="0.85"/>
-    <path class="trophy-sparkle trophy-sparkle--late" d="M156 74 l1.8 5 5 1.8 -5 1.8 -1.8 5 -1.8 -5 -5 -1.8 5 -1.8 Z" fill="#fff5c9" opacity="0.7"/>
-    <path d="M142 40 l2 5.4 5.4 2 -5.4 2 -2 5.4 -2 -5.4 -5.4 -2 5.4 -2 Z" fill="#fff5c9" opacity="0.45"/>
-    <ellipse cx="100" cy="181" rx="52" ry="7" fill="#000" opacity="0.42"/>
-    <path d="M48 154 L100 166 L100 188 L48 176 Z" fill="url(#trophyGloveBaseL)"/>
-    <path d="M152 154 L100 166 L100 188 L152 176 Z" fill="url(#trophyGloveBaseR)"/>
-    <path d="M100 142 L152 154 L100 166 L48 154 Z" fill="url(#trophyGloveBaseTop)"/>
-    <path d="M48 154 L100 166 L152 154" stroke="#e8c25c" stroke-width="2" fill="none"/>
-    <path d="M48 154 L100 142 L152 154" stroke="#e8c25c" stroke-width="1.2" opacity="0.55" fill="none"/>
-    <path d="M100 166 V188" stroke="#e8c25c" stroke-width="1" opacity="0.35"/>
-    <path d="M74 168 l1.8 4 4.2 .3 -3.2 2.6 1 4 -3.8 -2.2 -3.8 2.2 1 -4 -3.2 -2.6 4.2 -.3 Z" fill="#e8c25c" opacity="0.75"/>
-    <ellipse cx="101" cy="153" rx="34" ry="6" fill="#000" opacity="0.22"/>
-    <rect x="50" y="72" width="21" height="48" rx="10.5" transform="rotate(-42 60 96)" fill="url(#trophyGloveGold)" stroke="#7a4f08" stroke-width="1.2"/>
-    <rect x="73" y="55" width="14" height="50" rx="7" transform="rotate(-6 80 105)" fill="url(#trophyGloveGold)" stroke="#7a4f08" stroke-width="1.2"/>
-    <rect x="89" y="48" width="14" height="58" rx="7" transform="rotate(-2 96 106)" fill="url(#trophyGloveGold)" stroke="#7a4f08" stroke-width="1.2"/>
-    <rect x="105" y="55" width="14" height="52" rx="7" transform="rotate(2 112 107)" fill="url(#trophyGloveGold)" stroke="#7a4f08" stroke-width="1.2"/>
-    <rect x="119" y="65" width="13" height="44" rx="6.5" transform="rotate(6 125 99)" fill="url(#trophyGloveGold)" stroke="#7a4f08" stroke-width="1.2"/>
-    <rect x="66" y="92" width="70" height="52" rx="19" fill="url(#trophyGloveGold)" stroke="#7a4f08" stroke-width="1.2"/>
-    <g stroke="#7a4f08" stroke-width="1.2" stroke-linecap="round" opacity="0.3">
-        <path d="M77 65 H83"/>
-        <path d="M93 57 H99"/>
-        <path d="M109 64 H115"/>
-        <path d="M124 74 H129"/>
+    <circle cx="100" cy="96" r="86" fill="none" stroke="#ffe4a0" stroke-width="1" stroke-dasharray="1.5 6.5" opacity="0.45"/>
+    <circle cx="100" cy="96" r="80" fill="none" stroke="url(#trophyGloveRing)" stroke-width="2.2"/>
+    <circle cx="100" cy="96" r="74" fill="url(#trophyGloveMedal)" stroke="url(#trophyGloveRing)" stroke-width="3"/>
+    <circle cx="100" cy="96" r="66" fill="none" stroke="#ffdf8f" stroke-width="0.9" opacity="0.26"/>
+    <ellipse cx="100" cy="102" rx="58" ry="44" fill="#ffcf5e" opacity="0.08"/>
+    <ellipse cx="100" cy="163" rx="44" ry="7" fill="#000" opacity="0.45"/>
+    <!-- poignet / sangle -->
+    <rect x="64" y="136" width="72" height="30" rx="10" fill="url(#trophyGloveCuff)" stroke="#5e3c05" stroke-width="2.2"/>
+    <rect x="64" y="147" width="72" height="9" fill="#3a2603" opacity="0.65"/>
+    <rect x="92" y="143" width="16" height="17" rx="4" fill="#ffe7ab" stroke="#5e3c05" stroke-width="1.6"/>
+    <path d="M96 151 H104" stroke="#7a4f08" stroke-width="1.8" stroke-linecap="round"/>
+    <!-- pouce -->
+    <rect x="48" y="80" width="18" height="52" rx="9" transform="rotate(-44 57 106)" fill="url(#trophyGloveGold)" stroke="#5e3c05" stroke-width="2.2"/>
+    <!-- doigts -->
+    <g fill="url(#trophyGloveGold)" stroke="#5e3c05" stroke-width="2.2">
+        <rect x="67" y="52" width="16" height="58" rx="8" transform="rotate(-7 75 84)"/>
+        <rect x="87" y="40" width="17" height="68" rx="8.5" transform="rotate(-2 95 76)"/>
+        <rect x="106" y="45" width="16" height="64" rx="8" transform="rotate(4 114 79)"/>
+        <rect x="123" y="60" width="14" height="52" rx="7" transform="rotate(11 130 88)"/>
     </g>
-    <path d="M76 60 V95" stroke="#fff8d8" stroke-width="1.8" opacity="0.38" stroke-linecap="round"/>
-    <path d="M92 53 V93" stroke="#fff8d8" stroke-width="1.2" opacity="0.22" stroke-linecap="round"/>
-    <rect x="56" y="138" width="12" height="14" rx="4" fill="url(#trophyGloveDeep)" stroke="#5f3d05" stroke-width="1"/>
-    <rect x="62" y="136" width="78" height="18" rx="8" fill="url(#trophyGloveDeep)" stroke="#5f3d05" stroke-width="1.2"/>
-    <path d="M70 141 H132" stroke="#ffe6a0" stroke-width="1.1" opacity="0.55"/>
-    <path d="M70 150 H132" stroke="#3a2704" stroke-width="1.8" opacity="0.3"/>
-    <circle cx="101" cy="146" r="4" fill="url(#trophyGloveLight)" stroke="#5f3d05" stroke-width=".9"/>
-    <path d="M75 103 C82 108 90 109 96 107" stroke="#a3700f" stroke-width="1.2" fill="none" opacity="0.3"/>
-    <path d="M75 129 C87 135 113 135 127 127" stroke="#a3700f" stroke-width="1.2" fill="none" opacity="0.25"/>
-    <circle cx="101" cy="114" r="15.5" fill="#e9c768" stroke="#8a5a08" stroke-width="1" opacity="0.95"/>
-    <path d="M101 105 L108.6 111 L105.7 120 H96.3 L93.4 111 Z" fill="#8a5a08" opacity="0.22"/>
-    <g stroke="#8a5a08" stroke-width=".9" opacity="0.22" fill="none">
-        <path d="M101 105 V99"/>
-        <path d="M108.6 111 L114 108"/>
-        <path d="M105.7 120 L110 126"/>
-        <path d="M96.3 120 L92 126"/>
-        <path d="M93.4 111 L88 108"/>
+    <!-- paume -->
+    <path d="M64 103 C64 93 72 87 83 87 L117 87 C128 87 136 94 136 104 L138 137 C127 146 73 146 62 137 Z" fill="url(#trophyGloveGold)" stroke="#5e3c05" stroke-width="2.2" stroke-linejoin="round"/>
+    <!-- zone latex -->
+    <path d="M76 109 C76 104 80 101 86 101 L114 101 C120 101 124 105 124 110 L125 130 C117 137 83 137 75 130 Z" fill="#ffe08a" opacity="0.42"/>
+    <path d="M76 109 C76 104 80 101 86 101 L114 101 C120 101 124 105 124 110 L125 130 C117 137 83 137 75 130 Z" fill="none" stroke="#7a4f08" stroke-width="1.3" opacity="0.55" stroke-dasharray="3 3"/>
+    <!-- etoile sur la paume -->
+    <path d="M100 114 L102.8 121.1 L110.5 121.6 L104.6 126.5 L106.5 133.9 L100 129.8 L93.5 133.9 L95.4 126.5 L89.5 121.6 L97.2 121.1 Z" fill="#0b2a3f" opacity="0.9"/>
+    <!-- coutures des doigts -->
+    <g stroke="#7a4f08" stroke-width="1.3" stroke-linecap="round" opacity="0.45">
+        <path d="M74 68 H84"/>
+        <path d="M73 79 H84"/>
+        <path d="M92 58 H103"/>
+        <path d="M91 70 H104"/>
+        <path d="M110 63 H120"/>
+        <path d="M110 75 H121"/>
+        <path d="M128 79 H136"/>
+        <path d="M129 89 H136"/>
     </g>
-    <ellipse cx="96" cy="108" rx="3" ry="1.8" fill="#fffbe8" opacity="0.3" transform="rotate(-30 96 108)"/>
+    <!-- reflets -->
+    <g stroke="#fff8d8" stroke-width="2.6" stroke-linecap="round" opacity="0.5" fill="none">
+        <path d="M72 62 C71 68 71 74 72 80"/>
+        <path d="M92 50 C91 58 91 66 92 74"/>
+        <path d="M111 56 C111 62 111 68 112 74"/>
+        <path d="M128 70 C128 74 129 78 130 82"/>
+    </g>
+    <path d="M70 118 C66 112 68 102 74 96" stroke="#fff8d8" stroke-width="2.2" fill="none" opacity="0.35" stroke-linecap="round"/>
+    <!-- scintillement -->
+    <path class="trophy-sparkle" d="M48 56 l2 5.4 5.4 2 -5.4 2 -2 5.4 -2 -5.4 -5.4 -2 5.4 -2 Z" fill="#fff5c9" opacity="0.9"/>
 </svg>`;
 
 // ---- Le Mur de la honte ----
@@ -7248,8 +7541,8 @@ function renderPlayerFlops() {
     const card = (kind, label, player, statLine, jab) => `
         <article class="flop-card flop-card--${kind}">
             <span class="flop-card__tag">${label}</span>
-            <img class="joueurs-avatar" src="${player.photoUrl}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}">
-            <div class="flop-card__id"><b>${player.name}</b><small>${player.clubName}</small></div>
+            <img class="joueurs-avatar" src="${escapeStandingsHTML(player.photoUrl)}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}">
+            <div class="flop-card__id"><b>${escapeStandingsHTML(player.name)}</b><small>${escapeStandingsHTML(player.clubName)}</small></div>
             <span class="flop-card__stat">${statLine}</span>
             <p>« ${jab} »</p>
         </article>`;

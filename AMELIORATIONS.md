@@ -2,7 +2,7 @@
 
 Liste d'idées pour faire évoluer le projet, classées par thème et par impact/effort.
 
-**Légende** : ✅ = fait et vérifié. Dernière vérification : **23 décembre 2026**. Les chiffres cités
+**Légende** : ✅ = fait et vérifié. Dernière vérification : **24 décembre 2026**. Les chiffres cités
 (nombre de lignes des fichiers, nombre d'assertions des tests) sont ceux mesurés à cette date.
 Une case ne se coche que si l'idée est réellement implémentée **et** vérifiée.
 
@@ -206,6 +206,18 @@ une peluche (nom, stats, stats par match…) et de donner plus de caractère à 
   le bandeau annonce que l'argent a été transféré dans « la banane de Petitpottame ». La photo
   `teddy-crowd.jpeg` (original 1536 × 1024, 165 Ko) entre dans le dépôt à côté de sa version WebP.
   251 tests OK.
+
+### 27. Scores dynamiques par journée, stats par saison, champs modernisés et halos d'équipe
+- **Fait et vérifié** : score d'équipe éditable directement dans la feuille de match pour le championnat
+  L1/L2 (la cible des buts, le total saisi, le classement et la saisie rapide suivent ; les coupes
+  gardent leur logique de qualification/penalties) et bouton « Afficher les matchs sans score » dans
+  « Feuilles de match » pour saisir un score depuis l'onglet Joueurs ; sur la fiche peluche,
+  « Statistiques · total » + nouveau bloc « Statistiques par saison » (`seasonOverrides`, sous-total
+  par saison, total ajusté en direct ou forcé à la main, bouton « Auto » par saison) ; champs de
+  saisie modernisés (fond doux, coins arrondis, chevron custom pour les listes, flèches numériques
+  masquées) ; logos d'équipe agrandis et cerclés d'un halo à la couleur du club (`CLUB_COLORS` +
+  repli stable par hash) dans le calendrier L1/L2, la saisie rapide, la feuille de match et les
+  avatars des joueurs. 272 tests OK, rendus contrôlés à 1440 px et 390 px.
 
 ---
 

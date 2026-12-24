@@ -9864,22 +9864,43 @@ html.ui-motion .reveal.is-in { opacity: 1; transform: none; }
 #player-modal .form-control,
 #scorers-modal .form-control {
     width: 100%;
-    padding: 9px 11px;
-    border-radius: 10px;
-    border: 1px solid rgba(10, 16, 32, 0.16);
-    background: #fff;
+    min-height: 42px;
+    padding: 10px 13px;
+    border-radius: 12px;
+    border: 1px solid rgba(10, 16, 32, 0.1);
+    background-color: #f2f4fa;
     font-family: inherit;
     font-size: 0.88rem;
+    font-weight: 600;
     color: var(--ui-ink);
+    box-shadow: inset 0 1px 2px rgba(10, 16, 32, 0.05);
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#player-modal .form-control:hover,
+#scorers-modal .form-control:hover { border-color: rgba(23, 70, 209, 0.35); background-color: #fff; }
+
+#player-modal select.form-control {
+    padding-right: 36px;
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%234a5578' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M1 1.5 6 6.5l5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 13px center;
+    background-size: 12px 8px;
 }
 
 #player-photo-url { margin-top: 6px; }
 
-#player-modal .form-control:focus {
+#player-modal .form-control:focus,
+#scorers-modal .form-control:focus {
     outline: none;
     border-color: var(--ui-blue);
-    box-shadow: 0 0 0 3px rgba(23, 70, 209, 0.14);
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(23, 70, 209, 0.16), inset 0 1px 2px rgba(10, 16, 32, 0.04);
 }
+
+#player-modal .form-control::placeholder { color: #9aa2b5; font-weight: 500; }
 
 .player-stats-grid {
     display: grid;
@@ -9890,15 +9911,20 @@ html.ui-motion .reveal.is-in { opacity: 1; transform: none; }
 .player-stat-field {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding: 9px 10px 10px;
-    border-radius: 12px;
-    border: 1px solid rgba(10, 16, 32, 0.1);
-    background: #fff;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    gap: 6px;
+    padding: 10px 11px 11px;
+    border-radius: 14px;
+    border: 1px solid rgba(10, 16, 32, 0.08);
+    background: linear-gradient(180deg, #fffdf8, #f6f1e5);
+    box-shadow: 0 8px 16px -14px rgba(8, 15, 35, 0.45);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
-.player-stat-field:focus-within { border-color: var(--ui-gold); box-shadow: 0 0 0 3px rgba(240, 180, 41, 0.2); }
+.player-stat-field:focus-within {
+    border-color: var(--ui-blue);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(23, 70, 209, 0.14), 0 12px 22px -18px rgba(8, 15, 35, 0.6);
+}
 
 .player-stat-field span {
     display: inline-flex;
@@ -9915,18 +9941,27 @@ html.ui-motion .reveal.is-in { opacity: 1; transform: none; }
 
 .player-stat-field input {
     width: 100%;
-    padding: 2px 0;
-    border: none;
-    border-bottom: 1px solid rgba(10, 16, 32, 0.12);
-    background: transparent;
+    padding: 7px 10px;
+    border: 1px solid rgba(10, 16, 32, 0.1);
+    border-radius: 10px;
+    background: #fff;
     font-family: 'Oswald', sans-serif;
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.15;
     color: var(--ui-ink);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    box-shadow: inset 0 1px 2px rgba(10, 16, 32, 0.06);
+    -moz-appearance: textfield;
+    appearance: textfield;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.player-stat-field input:focus { outline: none; border-bottom-color: var(--ui-blue); }
+.player-stat-field input::-webkit-outer-spin-button,
+.player-stat-field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.player-stat-field input:hover { border-color: rgba(23, 70, 209, 0.35); }
+.player-stat-field input:focus { outline: none; border-color: var(--ui-blue); box-shadow: 0 0 0 3px rgba(23, 70, 209, 0.16); }
 
 .player-stats-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; }
 
@@ -9934,18 +9969,19 @@ html.ui-motion .reveal.is-in { opacity: 1; transform: none; }
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 12px;
-    border-radius: 9px;
-    border: 1px dashed rgba(10, 16, 32, 0.28);
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(10, 16, 32, 0.12);
     background: #fff;
     color: var(--ui-ink);
     font-size: 0.7rem;
     font-weight: 700;
     cursor: pointer;
-    transition: border-color 0.15s ease, background 0.15s ease;
+    box-shadow: 0 6px 14px -12px rgba(8, 15, 35, 0.55);
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.player-stats-reset:hover { border-color: var(--ui-blue); background: rgba(23, 70, 209, 0.06); }
+.player-stats-reset:hover { border-color: var(--ui-blue); background: rgba(23, 70, 209, 0.06); transform: translateY(-1px); }
 .player-stats-auto-summary { font-size: 0.66rem; line-height: 1.4; color: #7c8496; }
 
 .player-match-list {
@@ -10182,6 +10218,164 @@ html.ui-motion .reveal.is-in { opacity: 1; transform: none; }
 .trophy-rays { transform-origin: 100px 96px; }
 .joueurs-podium__trophy .joueurs-trophy-svg { overflow: visible; }
 
+/* ==================== LOT 24 DÉC. — SAISIE MODERNE & COULEURS D'ÉQUIPE ==================== */
+
+/* Statistiques par saison */
+.player-season-list { display: flex; flex-direction: column; gap: 10px; }
+.player-season-card {
+    padding: 11px 12px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(10, 16, 32, 0.08);
+    background: #fff;
+    box-shadow: 0 10px 20px -18px rgba(8, 15, 35, 0.5);
+}
+.player-season-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.player-season-card__head b {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ui-ink);
+}
+.player-season-card__head b i { color: #b9800a; }
+.player-season-reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(10, 16, 32, 0.12);
+    background: var(--ui-surface-2, #f4f6fb);
+    color: #4a5578;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.player-season-reset:hover { border-color: var(--ui-blue); background: rgba(23, 70, 209, 0.08); color: var(--ui-blue); }
+.player-stats-grid--season { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.player-stat-field--season { padding: 8px 9px 9px; border-radius: 11px; gap: 4px; box-shadow: none; }
+.player-stat-field--season span { font-size: 0.56rem; letter-spacing: 0.06em; }
+.player-stat-field--season input { padding: 5px 7px; font-size: 1rem; border-radius: 8px; }
+
+/* Score d'equipe modifiable dans la feuille de match */
+.scorer-side header .scorer-side__score {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 3px 4px 3px 10px;
+    border-radius: 999px;
+    background: var(--ui-ink);
+    color: #ffe7ab;
+    box-shadow: 0 6px 14px -10px rgba(8, 15, 35, 0.8);
+}
+.scorer-side header .scorer-side__score-label {
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #ffe7ab;
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+.scorer-side header .scorer-side__score input {
+    width: 48px;
+    padding: 5px 4px;
+    border: 1px solid rgba(255, 231, 171, 0.4);
+    border-radius: 999px;
+    background: #fffdf8;
+    color: var(--ui-ink);
+    font-family: 'Roboto Mono', monospace;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-align: center;
+}
+.scorer-side header .scorer-side__score input:focus { outline: none; border-color: var(--ui-gold); box-shadow: 0 0 0 3px rgba(240, 180, 41, 0.32); }
+.scorer-side.is-score-missing .scorer-side__score { background: #b4232f; }
+.scorer-side.is-score-missing .scorer-total { color: #b4232f; font-weight: 700; }
+.scorer-total__target { font-weight: 700; }
+
+/* Champs de saisie de la feuille de match (modernises) */
+.scorer-input input {
+    border-radius: 11px;
+    border: 1px solid rgba(10, 16, 32, 0.1);
+    background-color: #f4f6fb;
+    box-shadow: inset 0 1px 2px rgba(10, 16, 32, 0.05);
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.scorer-input input:hover { border-color: rgba(23, 70, 209, 0.35); background-color: #fff; }
+.scorer-input input:focus { background-color: #fff; border-color: var(--ui-gold); box-shadow: 0 0 0 3px rgba(240, 180, 41, 0.22); }
+
+#scorers-modal input[type="number"]::-webkit-outer-spin-button,
+#scorers-modal input[type="number"]::-webkit-inner-spin-button,
+#player-modal input[type="number"]::-webkit-outer-spin-button,
+#player-modal input[type="number"]::-webkit-inner-spin-button,
+.matchday-score-input::-webkit-outer-spin-button,
+.matchday-score-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+#scorers-modal input[type="number"],
+#player-modal input[type="number"],
+.matchday-score-input { font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
+
+/* Logos d'equipe : rond agrandi + halo dans la couleur du club */
+.matchday-team img.matchday-team__logo {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    padding: 3px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 32%, #fff 55%, #eef2fb);
+    object-fit: contain;
+    box-shadow: 0 0 0 2px var(--club-color, #c9a227), 0 0 14px 2px var(--club-color, #c9a227);
+}
+
+.fixtures-table .fixture-team img.team-logo--club {
+    width: 32px;
+    height: 32px;
+    margin: 0 7px;
+    padding: 3px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 32%, #fff 55%, #eef2fb);
+    object-fit: contain;
+    box-shadow: 0 0 0 2px var(--club-color, #c9a227), 0 0 12px 1px var(--club-color, #c9a227);
+    filter: none;
+}
+
+.scorer-side__logo {
+    width: 38px;
+    height: 38px;
+    padding: 3px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--club-color, #c9a227), 0 0 14px 2px var(--club-color, #c9a227);
+}
+
+.scorer-row .joueurs-avatar {
+    width: 36px;
+    height: 36px;
+    border-color: #fffdf8;
+    box-shadow: 0 0 0 2px var(--club-color, #c9a227), 0 0 10px 1px var(--club-color, #c9a227);
+}
+
+.joueurs-season-chip--unscored { display: inline-flex; align-items: center; gap: 5px; border-style: dashed; }
+.joueurs-season-chip--unscored.is-active { background: var(--ui-gold); border-color: var(--ui-gold); border-style: solid; color: #2a2100; }
+
+@media (max-width: 768px) {
+    .fixtures-table .fixture-team img.team-logo--club { width: 28px; height: 28px; margin: 0 5px; padding: 2px; }
+}
+
 @media (max-width: 960px) {
     .joueurs-hero { grid-template-columns: 1fr; }
     .joueurs-hero__deck { justify-self: start; }
@@ -10239,8 +10433,11 @@ html.ui-motion .reveal.is-in { opacity: 1; transform: none; }
     .player-match-row__btn { grid-column: 3; grid-row: 2 / 4; align-self: center; }
     .scorer-side { padding: 11px; }
     .scorer-row { gap: 7px; }
-    .scorer-row .joueurs-avatar { width: 29px; height: 29px; }
+    .scorer-row .joueurs-avatar { width: 32px; height: 32px; }
     .scorer-row > span { font-size: 0.78rem; }
+    .scorer-side__logo { width: 34px; height: 34px; }
+    .matchday-team img.matchday-team__logo { width: 32px; height: 32px; flex-basis: 32px; }
+    .player-stats-grid--season { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .scorer-input input { width: 50px; padding: 6px 4px; }
     .scorer-table-head { grid-template-columns: minmax(0, 1fr) 50px 50px; gap: 7px; padding-left: 39px; }
     .scorer-row--keeper .scorer-input { flex-direction: column; }

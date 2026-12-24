@@ -95,7 +95,7 @@ Le script charge `app.js` (le JavaScript réellement servi par `index.html`) et 
 simulé. Il vérifie aussi que `index.html` référence bien `style.css` et `app.js`, puis affiche :
 
 ```
-RESULTAT: 251 reussis, 0 echecs
+RESULTAT: 272 reussis, 0 echecs
 ```
 
 Il sort en **code 1** dès qu'une assertion échoue, et tourne automatiquement en CI
@@ -107,15 +107,15 @@ l'effectif de base, les portraits des joueurs, les feuilles de match, l'édition
 
 ```
 index.html            # Structure de la page (81 Ko, 1 250 lignes)
-style.css             # Feuille de style complète (273 Ko, 10 259 lignes)
-app.js                # Application : données, rendus, Drive, roulette (426 Ko, 7 857 lignes)
-cdf_format_test.js    # Suite de tests Node (251 assertions), charge app.js
+style.css             # Feuille de style complète (281 Ko, 10 456 lignes)
+app.js                # Application : données, rendus, Drive, roulette (447 Ko, 8 202 lignes)
+cdf_format_test.js    # Suite de tests Node (272 assertions), charge app.js
 illustrations/        # Affiche officielle 2026 (WebP 1392 et 800 px)
 icons/                # Icônes d'écran d'accueil et favicons
 joueurs/              # 48 portraits carrés des joueurs (WebP 256 px, kebab-case, 196 Ko)
 favicon.ico           # Favicon multi-tailles
 site.webmanifest      # Manifeste d'installation (nom court, couleurs, icônes)
-AMELIORATIONS.md      # Feuille de route : 25 idées, cases cochées quand c'est fait
+AMELIORATIONS.md      # Feuille de route : 27 idées, cases cochées quand c'est fait
 INSTRUCTIONS.md       # Consignes de travail : conventions, modèle de données, vérifications
 VISUELS.md            # Direction artistique LDC/CDF et prompts des visuels à produire
 .github/workflows/    # CI : tests à chaque push

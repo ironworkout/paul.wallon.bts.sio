@@ -13,10 +13,10 @@ Créé le **7 novembre 2026**, après une vérification complète du dépôt et 
 | Visibilité | publique |
 | Branches | `main` uniquement (branche par défaut) |
 | Tête de `main` | voir `git log --oneline -1` (dernière vérification : 24 déc. 2026) |
-| `index.html` | 81 058 octets, **1 250 lignes** (structure seule ; mise à jour du 24 déc. 2026) |
-| `style.css` | 272 714 octets, **10 259 lignes** (feuille de style complète ; mise à jour du 24 déc. 2026) |
-| `app.js` | 426 364 octets, **7 857 lignes** (application, script classique ; mise à jour du 24 déc. 2026) |
-| Suite de tests | `cdf_format_test.js` → **251 réussis, 0 échec** |
+| `index.html` | 81 096 octets, **1 250 lignes** (structure seule ; mise à jour du 24 déc. 2026) |
+| `style.css` | 280 552 octets, **10 456 lignes** (feuille de style complète ; mise à jour du 24 déc. 2026) |
+| `app.js` | 446 635 octets, **8 202 lignes** (application, script classique ; mise à jour du 24 déc. 2026) |
+| Suite de tests | `cdf_format_test.js` → **272 réussis, 0 échec** |
 | Taille du dépôt | ~11 Mo (dont 196 Ko de portraits joueurs dans `joueurs/`) |
 | Build | **aucun** (pas de bundler) ; Node ne sert qu'aux tests |
 
@@ -71,7 +71,7 @@ Contrôle d'intégrité du clone : `git diff --stat origin/main` doit être vide
 node cdf_format_test.js
 ```
 
-Doit finir par **`RESULTAT: 251 reussis, 0 echecs`** (référence du 24 déc. 2026).
+Doit finir par **`RESULTAT: 272 reussis, 0 echecs`** (référence du 24 déc. 2026).
 À relancer après **toute** modification touchant CDF, LDC, classement, palmarès, saisons, logos,
 l'effectif de base, les portraits des joueurs, les feuilles de match, l'édition des peluches ou le
 découpage HTML/CSS/JS. Le test charge `app.js` et l'exécute dans un contexte simulé : il fournit
@@ -100,12 +100,23 @@ Ne jamais « faire passer » un test en l'affaiblissant : si une assertion casse
 - Classement : `getClassementData()`, `sortClassementBy('official'|'total'|'Ligue 1'|…)`,
   `populateClassement()`, tableau `.classement-table`, cellule `.classement-total`.
 - Ligues : `leagueDataStore.l1.teams`, `.l2.teams`, `.l3.clubs` ; saisons avec `fixtures[][]`
-  (`{home, away, scoreHome, scoreAway}`) et `standings`.
-- Joueurs : `playersData = { players: [{ id, name, number, position: 'ATT'|'GB', clubId, photo, active, createdAt, look?, statsOverride? }], clubs }`,
+  (`{home, away, scoreHome, scoreAway}`) et `standings`. Le score d'un match de championnat L1/L2 se
+  modifie dans la feuille de match (`saveLeagueMatchScoreFromSheet`, `matchSidesScored`,
+  `matchScorersFilled` accepte `scorers: {}` pour un 0-0) ; `collectEditableMatches({ includeUnscored: true })`
+  alimente le bouton « Afficher les matchs sans score » de l'onglet Joueurs (masqué par défaut,
+  `playersUIState.showUnscored`). `CLUB_COLORS` / `clubColorFor(nom)` donnent la couleur d'équipe
+  (repli stable par hash) utilisée par la variable CSS `--club-color` des halos de logos et d'avatars.
+- Joueurs : `playersData = { players: [{ id, name, number, position: 'ATT'|'GB', clubId, photo, active, createdAt, look?, statsOverride?, seasonOverrides? }], clubs }`,
   fichier Drive `peluches_joueurs.json` ; champs éditables : `photo`, `look` (allure personnalisée,
   prioritaire sur `PLAYER_PHOTO_LOOKS` dans `playerPhotoAlt`), `statsOverride` (uniquement les champs
   `matches, goals, assists, saves, conceded, cleanSheets` différents du calcul auto, via
-  `sanitisePlayerStatsOverride`). Sur les matchs : `match.scorers` (buts), `match.assists` (passes),
+  `sanitisePlayerStatsOverride`) et `seasonOverrides` (`{ "<seasonId>": { champs } }`, mêmes champs et
+  même règle d'écart, via `sanitisePlayerSeasonOverrides`). Pour une saison filtrée, l'override de
+  saison prime sur l'override global ; en vue toutes saisons, un champ sans override global additionne
+  les écarts saison par saison ; `ignoreOverrides: true` ignore tout. La fiche peluche affiche
+  « Statistiques · total » puis « Statistiques par saison » (`playerSeasonAutoStats`,
+  `playerSeasonStatsInputValue`, `syncPlayerTotalInputsFromSeasons`) : le total non forcé à la main suit
+  les saisies de saison. Sur les matchs : `match.scorers` (buts), `match.assists` (passes),
   `match.keeperSaves` (arrêts par gardien et par match) et `match.keeperIds[clubId]` (gardien désigné
   pour ce match). `designatedKeeper(clubId, round, matchIndex, match)` est la source unique :
   `keeperIds`, sinon `keeperSaves`, sinon rotation `(round + matchIndex) % gardiens`.
@@ -163,8 +174,22 @@ Ne jamais « faire passer » un test en l'affaiblissant : si une assertion casse
   `rebuildClubRegistry()` dans `loadAllDataFromDrive()`. Un joueur Drive de même id garde la priorité
   (y compris `active: false`) et la fusion est idempotente.
 - `statsOverride` ne recopie jamais les valeurs automatiques : le formulaire ne stocke que les
-  écarts ; un champ absent (ou un objet vide) signifie « calcul par match ». Le total des buts de la
-  feuille de match doit toujours égaler le score, sinon l'enregistrement est refusé.
+  écarts ; un champ absent (ou un objet vide) signifie « calcul par match ». Même règle pour chaque
+  entrée de `seasonOverrides` (clé = id de saison, en chaîne). Le total des buts de la
+  feuille de match doit toujours égaler le score, sinon l'enregistrement est refusé ; pour un 0-0,
+  `scorers: {}` suffit.
+- Couleurs d'équipe : `CLUB_COLORS` couvre les 20 clubs connus ; un nom inconnu reçoit une couleur
+  stable dérivée par hash. Le halo se pose avec `box-shadow: 0 0 0 2px var(--club-color), 0 0 18px …`
+  sur les logos (`.team-logo--club`, `.matchday-team__logo`, `.scorer-side__logo`) et les avatars
+  `.scorer-row .joueurs-avatar`.
+- Feuille de match : le score d'équipe (champ `[data-side-score]`) n'existe que pour les matchs de
+  championnat L1/L2 ; les coupes gardent l'affichage figé et leur logique de qualification/penalties.
+- Total toutes saisons d'un gardien : le calcul est `auto global + somme des écarts de saison`. Comme
+  l'estimation auto des arrêts est arrondie par match (`round(3,5 × matchs) − encaissés`), la somme des
+  cartes de saison peut différer du total d'un arrêt près ; c'est voulu (le total auto reste calculé
+  sur l'ensemble des matchs, comme avant). Un champ déjà forcé par `statsOverride` est marqué
+  `data-manual="1"` à l'ouverture de la fiche (`playerStatFieldIsManual`) et n'est jamais écrasé par
+  une saisie de saison.
 - La règle globale `header { background-color: var(--primary-color); position: sticky; … }` s'applique
   à tous les `<header>` du site : tout en-tête de section ou de carte doit remettre
   `position: static; background: transparent; padding: 0; box-shadow: none;` (voir
@@ -176,7 +201,7 @@ Ne jamais « faire passer » un test en l'affaiblissant : si une assertion casse
 
 ## 7. Feuille de route et suivi
 
-`AMELIORATIONS.md` contient 25 idées numérotées (1 à 23 + livrés hors feuille de route 24 et 25) ; les cases se cochent **uniquement** quand l'idée
+`AMELIORATIONS.md` contient 27 idées numérotées (1 à 23 + livrés hors feuille de route 24 à 27) ; les cases se cochent **uniquement** quand l'idée
 est réellement implémentée et vérifiée. Ordre de travail recommandé (dépendances) :
 
 1. Mode sombre (tokeniser les couleurs une fois pour toutes) — idée 9.

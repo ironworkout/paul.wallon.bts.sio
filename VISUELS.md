@@ -230,3 +230,19 @@ L'onglet Joueurs reprend la palette navy／or (`--ui-ink`, `--ui-gold`, `--ui-su
 filigrane de l'emblème et pile d'avatars, cartes chiffrées colorées, podiums « Soulier d'Or » (or) et
 « Gant d'Or » (teal), tableau à en-tête navy／or, badges maillot, couronne du leader, feuilles de
 match façon ticket et modales navy／or. Rendu vérifié à 1440 px et 390 px.
+
+---
+
+## Halos colorés des équipes (24 déc. 2026)
+
+Chaque club a une couleur propre dans `CLUB_COLORS` (20 clubs connus) ; un club inconnu reçoit une
+couleur stable calculée par hash de son nom (`clubColorFor`). Elle est exposée en variable CSS
+`--club-color` sur les cartes de match et les fiches d'équipe, puis reprise dans les halos :
+
+- **Calendrier L1/L2** : logos `.team-logo--club` agrandis (32 px, 28 px sur mobile), anneau coloré
+  et lueur douce (`box-shadow` en deux couches autour du rond blanc).
+- **Saisie rapide de journée** : `.matchday-team__logo` en 36 px (32 px sur mobile), même halo.
+- **Feuille de match** : logo d'équipe `.scorer-side__logo` en 38 px (34 px sur mobile) dans l'en-tête
+  de chaque camp, et avatars des joueurs `.scorer-row .joueurs-avatar` en 36 px (32 px sur mobile)
+  cerclés de la couleur de leur club. La couleur de l'équipe reste ainsi lisible d'un coup d'œil,
+  même quand les écussons se ressemblent.

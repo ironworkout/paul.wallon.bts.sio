@@ -80,6 +80,8 @@ js += `
     computePlayerStats, collectPlayerMatchSheets, distributeClubGoals, freezeMatchScorers, collectEditableMatches,
     createPlayerRecord, archivePlayerRecord, normalisePlayersData, playersNumberIsTaken, resolvePlayerClubId, playersSavePayload,
     collectPlayerMatchBreakdown, designatedKeeper, playerAutoStats, playerStatsInputValue, sanitisePlayerStatsOverride, PLAYER_MANUAL_STAT_FIELDS,
+    saveLeagueMatchScoreFromSheet, matchScorersFilled, matchSidesScored, clubColorFor, sanitisePlayerSeasonOverrides,
+    playerSeasonAutoStats, playerSeasonStatsInputValue, playerStatFieldIsManual,
     TROPHY_BOOT_SVG, TROPHY_GLOVE_SVG, TROPHY_BOOT_ICON_SVG,
     DEFAULT_PLAYERS, PLAYER_PHOTOS, DEFAULT_PLAYER_CREATED_AT, buildDefaultPlayersData, mergeDefaultPlayers, playerPhotoAlt, playerPhotoUrl, playersClubName,
     buildActuItems,
@@ -984,6 +986,75 @@ const bootDrawing = T.TROPHY_BOOT_SVG.replace(/<!--[\s\S]*?-->/g, '');
 const gloveDrawing = T.TROPHY_GLOVE_SVG.replace(/<!--[\s\S]*?-->/g, '');
 assert(bootDrawing.includes('viewBox="0 0 200 200"') && (bootDrawing.match(/<path/g) || []).length >= 2 && bootDrawing.includes('class="trophy-rays"') && !bootDrawing.includes('<text'), 'Trophee Soulier d Or : dessin vectoriel 200x200 avec rayons');
 assert(gloveDrawing.includes('viewBox="0 0 200 200"') && (gloveDrawing.match(/<path/g) || []).length >= 2 && gloveDrawing.includes('class="trophy-rays"') && !gloveDrawing.includes('<text'), 'Trophee Gant d Or : dessin vectoriel 200x200 avec rayons');
+
+// ==================== LOT 24 DEC. : COULEURS, SCORES DE JOURNEE, PAR SAISON ====================
+console.log('\n=== TEST LOT 24 DEC. : SAISONS, SCORES, COULEURS ===\n');
+
+// Couleurs d'equipe
+const colorPSG = T.clubColorFor('PSG Peluches');
+const colorVA = T.clubColorFor('Valenciennes FC');
+assert(/^#[0-9a-f]{6}$/i.test(colorPSG) && /^#[0-9a-f]{6}$/i.test(colorVA) && colorPSG !== colorVA, 'Couleurs equipe : couleurs distinctes pour deux clubs');
+assert(T.clubColorFor('Club Inconnu XYZ') === T.clubColorFor('Club Inconnu XYZ') && /^#[0-9a-f]{6}$/i.test(T.clubColorFor('Club Inconnu XYZ')), 'Couleurs equipe : repli stable en hexadecimal');
+assert(js.includes('team-logo team-logo--club') && js.includes('matchday-team__logo') && js.includes('--club-color:${clubColorFor(side.name)}'), 'Couleurs equipe : halos branches sur calendrier, saisie rapide et feuille de match');
+
+// Matchs sans score et score d'equipe modifiable depuis la feuille
+T.leagueDataStore.l1 = { teams: { Alpha: {}, Beta: {}, Gamma: {} }, seasons: [{ season_id: 21, fixtures: [[{ home: 'Alpha', away: 'Beta', scoreHome: null, scoreAway: null }, { home: 'Gamma', away: 'Alpha', scoreHome: 2, scoreAway: 2 }]] }], active_season_id: 21 };
+const scoredOnly = T.collectEditableMatches();
+assert(scoredOnly.length === 1 && scoredOnly[0].match.home === 'Gamma', 'Matchs sans score : exclus par defaut');
+const withUnscored = T.collectEditableMatches({ includeUnscored: true });
+const unscoredItem = withUnscored.find(item => item.match.home === 'Alpha');
+assert(withUnscored.length === 2 && unscoredItem && unscoredItem.sides[0].goals === null && unscoredItem.sides[1].goals === null && T.matchSidesScored(unscoredItem) === false, 'Matchs sans score : inclus avec includeUnscored (scores nuls)');
+const unscoredGroups = T.groupMatchesBySeason(withUnscored);
+assert(unscoredGroups.length === 1 && unscoredGroups[0].missing === 2, 'Matchs sans score : comptes a renseigner');
+const sheetScoreChanged = T.saveLeagueMatchScoreFromSheet(unscoredItem, [3, 1]);
+const alphaMatch = T.leagueDataStore.l1.seasons[0].fixtures[0][0];
+assert(sheetScoreChanged === true && alphaMatch.scoreHome === 3 && alphaMatch.scoreAway === 1 && unscoredItem.sides[0].goals === 3 && unscoredItem.sides[1].goals === 1, 'Feuille de match : score equipe enregistre dans le fixture');
+assert(T.saveLeagueMatchScoreFromSheet(unscoredItem, [3, 1]) === false, 'Feuille de match : score inchange ne recalcule rien');
+const alphaStanding = T.leagueDataStore.l1.seasons[0].standings;
+assert(alphaStanding.Alpha.points === 4 && alphaStanding.Alpha.bp === 5 && alphaStanding.Beta.bc === 3, 'Feuille de match : classement recalcule apres changement de score');
+assert(T.matchScorersFilled({ scorers: {} }) === true && T.matchScorersFilled({}) === false, 'Feuille de match : un 0-0 saisi compte comme feuille remplie');
+
+// Statistiques par saison
+T.playersData = { players: [], clubs: {}, fileId: null, filename: 'peluches_joueurs.json' };
+T.leagueDataStore.l1 = { teams: { ClubS: {}, ClubT: {} }, seasons: [], active_season_id: 32 };
+T.leagueDataStore.l2 = { teams: {}, seasons: [], active_season_id: null };
+T.cdfData.rounds = {}; T.cdfData.seasons = []; T.cdfData.active_season_id = null;
+T.ldcData.rounds = {}; T.ldcData.seasons = []; T.ldcData.active_season_id = null;
+const clubS = T.resolvePlayerClubId('ClubS');
+const saisonnier = T.createPlayerRecord({ name: 'Saison Buteur', number: 9, position: 'ATT', clubId: clubS });
+T.createPlayerRecord({ name: 'Saison Gardien', number: 1, position: 'GB', clubId: clubS });
+T.leagueDataStore.l1.seasons = [
+    { season_id: 31, fixtures: [[{ home: 'ClubS', away: 'ClubT', scoreHome: 2, scoreAway: 0, scorers: { [saisonnier.id]: 2 } }]] },
+    { season_id: 32, fixtures: [[{ home: 'ClubS', away: 'ClubT', scoreHome: 1, scoreAway: 0, scorers: { [saisonnier.id]: 1 } }]] }
+];
+T.playerStatsVersion++;
+const saisonTotalAuto = T.computePlayerStats({ comp: 'l1', season: 'all', club: 'all' }).find(p => p.id === saisonnier.id);
+assert(saisonTotalAuto.goals === 3 && saisonTotalAuto.matches === 2, 'Par saison : total auto toutes saisons (3 buts)');
+const saisonList = T.playerSeasonAutoStats(saisonnier.id);
+assert(saisonList.length === 2 && saisonList[0].seasonId === 32 && saisonList[0].stats.goals === 1 && saisonList[1].stats.goals === 2, 'Par saison : statistiques auto par saison (32 puis 31)');
+T.playersData.players.find(p => p.id === saisonnier.id).seasonOverrides = { 31: { goals: 6 }, 32: { goals: 4 } };
+T.playerStatsVersion++;
+const saison31 = T.computePlayerStats({ comp: 'l1', season: 31, club: 'all' }).find(p => p.id === saisonnier.id);
+const saison32 = T.computePlayerStats({ comp: 'l1', season: 32, club: 'all' }).find(p => p.id === saisonnier.id);
+assert(saison31.goals === 6 && saison32.goals === 4, 'Par saison : overrides appliques a chaque saison');
+const saisonTotal = T.computePlayerStats({ comp: 'l1', season: 'all', club: 'all' }).find(p => p.id === saisonnier.id);
+assert(saisonTotal.goals === 10, 'Par saison : le total additionne les saisons forcees (6 + 4)');
+const saisonTotalIgnore = T.computePlayerStats({ comp: 'l1', season: 'all', club: 'all', ignoreOverrides: true }).find(p => p.id === saisonnier.id);
+assert(saisonTotalIgnore.goals === 3, 'Par saison : ignoreOverrides retrouve le calcul auto (3)');
+T.playersData.players.find(p => p.id === saisonnier.id).statsOverride = { goals: 20 };
+T.playerStatsVersion++;
+const saisonTotalForce = T.computePlayerStats({ comp: 'l1', season: 'all', club: 'all' }).find(p => p.id === saisonnier.id);
+const saison31Force = T.computePlayerStats({ comp: 'l1', season: 31, club: 'all' }).find(p => p.id === saisonnier.id);
+assert(saisonTotalForce.goals === 20 && saison31Force.goals === 6, 'Par saison : total force prioritaire, la saison garde son override');
+const cleanSeasons = T.sanitisePlayerSeasonOverrides({ 31: { goals: 6, assists: -1, cleanSheets: 2.4 }, 32: { goals: 4 }, abc: { goals: 9 }, 0: { goals: 2 }, 33: { saves: 'x' } });
+assert(cleanSeasons && cleanSeasons['31'].goals === 6 && cleanSeasons['31'].cleanSheets === 2 && cleanSeasons['31'].assists === undefined && cleanSeasons['32'].goals === 4 && cleanSeasons['abc'] === undefined && cleanSeasons['0'] === undefined && cleanSeasons['33'] === undefined, 'Par saison : normalisation des overrides (saisons et champs valides seulement)');
+T.normalisePlayersData({ players: [{ id: 'p_saison', name: 'Saison', number: 9, position: 'ATT', clubId: clubS, photo: '', active: true, seasonOverrides: { 31: { goals: 6 }, 32: { goals: 4 } } }], clubs: {} });
+const normalisedSeason = T.playersData.players[0];
+assert(normalisedSeason.seasonOverrides && normalisedSeason.seasonOverrides['31'].goals === 6, 'Par saison : normalisation des joueurs conserve seasonOverrides');
+const seasonPayload = JSON.stringify(T.playersSavePayload());
+assert(seasonPayload.includes('seasonOverrides') && seasonPayload.includes('"31":{"goals":6}'), 'Par saison : payload Drive inclut seasonOverrides');
+assert(T.playerSeasonStatsInputValue({ seasonOverrides: { 31: { goals: 6 } } }, { goals: 2 }, 'goals', 31) === 6 && T.playerSeasonStatsInputValue({}, { goals: 2 }, 'goals', 31) === 2, 'Par saison : valeur manuelle sinon valeur calculee');
+assert(T.playerStatFieldIsManual({ statsOverride: { goals: 20 } }, 'goals') === true && T.playerStatFieldIsManual({ statsOverride: { goals: 20 } }, 'assists') === false && T.playerStatFieldIsManual({ seasonOverrides: { 31: { goals: 6 } } }, 'goals') === false && T.playerStatFieldIsManual(null, 'goals') === false, 'Total manuel : un override global marque le champ comme force (pas un override de saison)');
 T.playersData = { players: [], clubs: {}, fileId: null, filename: 'peluches_joueurs.json' };
 
 console.log('RESULTAT: ' + pass + ' reussis, ' + fail + ' echecs');

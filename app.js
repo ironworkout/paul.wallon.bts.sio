@@ -428,6 +428,46 @@ const initialLeagueData = {
 
 let leagueDataStore = JSON.parse(JSON.stringify(initialLeagueData));
 let palmaresData = {};
+
+// Couleur d'équipe : halo des logos dans les matchs (calendrier, saisie rapide, feuille de match).
+const CLUB_COLOR_PALETTE = ['#1746d1', '#c8102e', '#0d7a5f', '#d9820b', '#7a3fd6', '#0e7490', '#b83745', '#3f6212', '#b45309', '#be123c', '#1d4ed8', '#6d28d9'];
+const CLUB_COLORS = {
+    'valenciennes fc': '#c8102e',
+    'toulours fc': '#0e7490',
+    'peluche fc': '#475569',
+    'psg peluches': '#0b2a6f',
+    'olympique ours': '#2563eb',
+    'as carrottes': '#e8751a',
+    'as saint-ettours': '#0b7a4b',
+    'patapouf fc': '#6d5bd0',
+    'tours fc': '#0891b2',
+    'usl abeille': '#a16207',
+    'clermandala 63': '#b91c3c',
+    'fc poussins': '#eab308',
+    'peluches united': '#c0392b',
+    'fc doudou': '#d6558f',
+    'oursons fc': '#8b5a2b',
+    'nounours sc': '#4f6bd8',
+    'real de madrours': '#c9a227',
+    'dourstmund': '#e0b000',
+    'popoglimt': '#d4a017',
+    'liverpours': '#b91c1c'
+};
+
+function normaliseClubColorKey(name) {
+    return String(name || '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+}
+
+// Couleur stable pour chaque equipe : table dediee, sinon palette determinee par le nom.
+function clubColorFor(name) {
+    const key = normaliseClubColorKey(name);
+    if (key && CLUB_COLORS[key]) return CLUB_COLORS[key];
+    return CLUB_COLOR_PALETTE[playerHashSeed(key || 'peluche') % CLUB_COLOR_PALETTE.length];
+}
 let palmaresFileId = null;
 
 // Nouvelles données
@@ -1172,7 +1212,7 @@ function populateFixturesDOM(fixturesBodyId, fixturesData, teamsInfo, leagueId, 
             const status = getFixtureStatus(match, index, activeRound);
             const homeShot = leagueId === 'ldc' ? getClubTribune(displayHome) : null;
             const shotAttr = homeShot ? ` style="--fixture-shot:url('${homeShot.card}')"` : '';
-            roundHtml += `<td><div class="fixture-match${homeShot ? ' fixture-match--shot' : ''}"${shotAttr}><div class="fixture-line"><div class="fixture-team home"><span>${displayHome}</span><img src="${resolveSeasonLogo(seasonLogos, match.home, displayHome)}" alt="${displayHome}" class="team-logo"></div><div class="fixture-score-inputs"><input type="number" class="fixture-score-input" id="${scoreHomeInputId}" value="${scoreHomeVal}" min="0" data-round="${index}" data-matchidx="${matchIdx}" data-team="home" data-league="${leagueId}" aria-label="Score de ${escapeStandingsHTML(displayHome)} contre ${escapeStandingsHTML(displayAway)}, domicile"><span class="vs-separator">-</span><input type="number" class="fixture-score-input" id="${scoreAwayInputId}" value="${scoreAwayVal}" min="0" data-round="${index}" data-matchidx="${matchIdx}" data-team="away" data-league="${leagueId}" aria-label="Score de ${escapeStandingsHTML(displayHome)} contre ${escapeStandingsHTML(displayAway)}, extérieur"></div><div class="fixture-team away"><img src="${resolveSeasonLogo(seasonLogos, match.away, displayAway)}" alt="${displayAway}" class="team-logo"><span>${displayAway}</span></div></div>${buildFixtureStatusHTML(status)}</div></td>`;
+            roundHtml += `<td><div class="fixture-match${homeShot ? ' fixture-match--shot' : ''}"${shotAttr}><div class="fixture-line"><div class="fixture-team home"><span>${displayHome}</span><img src="${resolveSeasonLogo(seasonLogos, match.home, displayHome)}" alt="${displayHome}" class="team-logo team-logo--club" style="--club-color:${clubColorFor(displayHome)}"></div><div class="fixture-score-inputs"><input type="number" class="fixture-score-input" id="${scoreHomeInputId}" value="${scoreHomeVal}" min="0" data-round="${index}" data-matchidx="${matchIdx}" data-team="home" data-league="${leagueId}" aria-label="Score de ${escapeStandingsHTML(displayHome)} contre ${escapeStandingsHTML(displayAway)}, domicile"><span class="vs-separator">-</span><input type="number" class="fixture-score-input" id="${scoreAwayInputId}" value="${scoreAwayVal}" min="0" data-round="${index}" data-matchidx="${matchIdx}" data-team="away" data-league="${leagueId}" aria-label="Score de ${escapeStandingsHTML(displayHome)} contre ${escapeStandingsHTML(displayAway)}, extérieur"></div><div class="fixture-team away"><img src="${resolveSeasonLogo(seasonLogos, match.away, displayAway)}" alt="${displayAway}" class="team-logo team-logo--club" style="--club-color:${clubColorFor(displayAway)}"><span>${displayAway}</span></div></div>${buildFixtureStatusHTML(status)}</div></td>`;
         });
         for (let i = (round || []).length; i < matchesPerDay; i++) roundHtml += '<td class="fixture-empty">-</td>';
         row.innerHTML = roundHtml; fixturesBody.appendChild(row);
@@ -1494,13 +1534,13 @@ function renderMatchdayEntry(leagueId) {
         const homeLogo = resolveSeasonLogo(seasonLogos, match.home, homeDisplay);
         const awayLogo = resolveSeasonLogo(seasonLogos, match.away, awayDisplay);
         return `<div class="matchday-card">
-            <div class="matchday-team"><span>${escapeStandingsHTML(homeDisplay)}</span><img src="${homeLogo}" alt=""></div>
+            <div class="matchday-team"><span>${escapeStandingsHTML(homeDisplay)}</span><img class="matchday-team__logo" src="${homeLogo}" alt="" style="--club-color:${clubColorFor(homeDisplay)}"></div>
             <div class="matchday-score">
                 <input class="matchday-score-input" type="number" min="0" max="99" inputmode="numeric" value="${match.scoreHome ?? ''}" data-round="${context.roundIndex}" data-matchidx="${matchIndex}" data-team="home" data-league="${leagueId}" aria-label="Score de ${escapeStandingsHTML(homeDisplay)} contre ${escapeStandingsHTML(awayDisplay)}, domicile">
                 <span aria-hidden="true">–</span>
                 <input class="matchday-score-input" type="number" min="0" max="99" inputmode="numeric" value="${match.scoreAway ?? ''}" data-round="${context.roundIndex}" data-matchidx="${matchIndex}" data-team="away" data-league="${leagueId}" aria-label="Score de ${escapeStandingsHTML(homeDisplay)} contre ${escapeStandingsHTML(awayDisplay)}, extérieur">
             </div>
-            <div class="matchday-team"><span>${escapeStandingsHTML(awayDisplay)}</span><img src="${awayLogo}" alt=""></div>
+            <div class="matchday-team"><span>${escapeStandingsHTML(awayDisplay)}</span><img class="matchday-team__logo" src="${awayLogo}" alt="" style="--club-color:${clubColorFor(awayDisplay)}"></div>
         </div>`;
     }).join('');
     entry.innerHTML = `<div class="matchday-entry__head">
@@ -5893,7 +5933,7 @@ const PLAYER_PHOTOS = [
 let playersData = buildDefaultPlayersData();
 let playerStatsVersion = 0;
 let playerStatsCache = { key: '', stats: null };
-let playersUIState = { comp: 'all', season: 'all', club: 'all', position: 'all', search: '', sortKey: 'goals', sortDir: 'desc', matchesSeason: 'auto' };
+let playersUIState = { comp: 'all', season: 'all', club: 'all', position: 'all', search: '', sortKey: 'goals', sortDir: 'desc', matchesSeason: 'auto', showUnscored: false };
 let playerModalId = null;
 let scorerMatchKey = null;
 let playerMatchRefs = {};
@@ -5989,6 +6029,19 @@ function sanitisePlayerStatsOverride(raw) {
     return Object.keys(out).length ? out : null;
 }
 
+// Overrides par saison : { "8": { goals: 10, assists: 4 }, ... } (memes champs que le total).
+function sanitisePlayerSeasonOverrides(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const out = {};
+    Object.keys(raw).forEach(seasonId => {
+        const numericId = Number(seasonId);
+        if (!Number.isFinite(numericId) || numericId <= 0) return;
+        const override = sanitisePlayerStatsOverride(raw[seasonId]);
+        if (override) out[String(Math.round(numericId))] = override;
+    });
+    return Object.keys(out).length ? out : null;
+}
+
 // Texte alternatif d'une photo de joueur : le nom du joueur et l'allure de son doudou.
 function playerPhotoAlt(player) {
     const name = (player && player.name) ? String(player.name) : 'Joueur';
@@ -6018,6 +6071,8 @@ function normalisePlayersData(raw) {
         if (look) record.look = look;
         const override = sanitisePlayerStatsOverride(player.statsOverride);
         if (override) record.statsOverride = override;
+        const seasonOverrides = sanitisePlayerSeasonOverrides(player.seasonOverrides);
+        if (seasonOverrides) record.seasonOverrides = seasonOverrides;
         return record;
     }).filter(player => player.clubId);
     playersData.clubs = source.clubs && typeof source.clubs === 'object' ? source.clubs : {};
@@ -6109,6 +6164,8 @@ function createPlayerRecord(input) {
     if (look) player.look = look;
     const override = sanitisePlayerStatsOverride(input.statsOverride);
     if (override) player.statsOverride = override;
+    const seasonOverrides = sanitisePlayerSeasonOverrides(input.seasonOverrides);
+    if (seasonOverrides) player.seasonOverrides = seasonOverrides;
     playersData.players.push(player);
     if (!playersData.clubs[clubId]) playersData.clubs[clubId] = { goalkeeperId: null, order: [] };
     const club = playersData.clubs[clubId];
@@ -6247,29 +6304,22 @@ function designatedKeeper(clubId, round, matchIndex, match) {
     return { keepers, keeper: keepers[index], index };
 }
 
-function computePlayerStats(options) {
-    const state = Object.assign({}, playersUIState, options || {});
-    const cacheKey = JSON.stringify({ version: playerStatsVersion, comp: state.comp, season: state.season, club: state.club, auto: !!state.ignoreOverrides });
-    if (playerStatsCache.key === cacheKey && playerStatsCache.stats) return playerStatsCache.stats;
-    const sheets = collectPlayerMatchSheets().filter(sheet => {
-        if (state.comp !== 'all' && sheet.comp !== state.comp) return false;
-        if (state.season !== 'all' && Number(state.season) !== Number(sheet.seasonId)) return false;
-        if (state.club !== 'all' && sheet.clubId !== state.club) return false;
-        return true;
-    });
+function newPlayerRecord(player) {
+    return {
+        id: player.id, name: player.name, number: player.number,
+        position: player.position, clubId: player.clubId, photo: player.photo, look: player.look || '',
+        photoUrl: playerPhotoUrl(player),
+        clubName: playersClubName(player.clubId), clubLogo: playersClubLogo(player.clubId),
+        matches: 0, goals: 0, assists: 0, conceded: 0, saves: 0, saveRate: 0, cleanSheets: 0,
+        manualSaves: 0, manualSavesMatches: 0, manualSavesConceded: 0
+    };
+}
+
+// Compteurs bruts d'une liste de feuilles de match (avant calcul des arrets et overrides).
+function accumulatePlayerSheets(sheets) {
     const records = new Map();
     const ensure = player => {
-        if (!records.has(player.id)) {
-            records.set(player.id, {
-                id: player.id, name: player.name, number: player.number,
-                position: player.position, clubId: player.clubId, photo: player.photo, look: player.look || '',
-                photoUrl: playerPhotoUrl(player),
-                clubName: playersClubName(player.clubId), clubLogo: playersClubLogo(player.clubId),
-                matches: 0, goals: 0, assists: 0, conceded: 0, saves: 0, saveRate: 0, cleanSheets: 0,
-                manualSaves: 0, manualSavesMatches: 0, manualSavesConceded: 0,
-                override: state.ignoreOverrides ? null : sanitisePlayerStatsOverride(player.statsOverride)
-            });
-        }
+        if (!records.has(player.id)) records.set(player.id, newPlayerRecord(player));
         return records.get(player.id);
     };
     sheets.forEach(sheet => {
@@ -6306,29 +6356,104 @@ function computePlayerStats(options) {
             });
         }
     });
+    return records;
+}
+
+// Calcule les stats auto d'un gardien puis applique les overrides champ par champ.
+function finalisePlayerRecord(record, override) {
+    const data = Object.assign({}, record);
+    const applied = override || {};
+    if (data.position === 'GB') {
+        const autoMatches = Math.max(0, data.matches - data.manualSavesMatches);
+        const autoConceded = Math.max(0, data.conceded - data.manualSavesConceded);
+        data.saves = data.manualSaves + Math.max(0, Math.round(GOALKEEPER_SHOTS_FACED_PER_MATCH * autoMatches) - autoConceded);
+    }
+    PLAYER_MANUAL_STAT_FIELDS.forEach(field => {
+        if (applied[field] !== undefined) data[field] = applied[field];
+    });
+    if (data.position === 'GB') {
+        const faced = data.saves + data.conceded;
+        data.saveRate = faced > 0 ? Math.round((data.saves / faced) * 100) : 0;
+    }
+    delete data.manualSaves;
+    delete data.manualSavesMatches;
+    delete data.manualSavesConceded;
+    return data;
+}
+
+function computePlayerStats(options) {
+    const state = Object.assign({}, playersUIState, options || {});
+    const cacheKey = JSON.stringify({ version: playerStatsVersion, comp: state.comp, season: state.season, club: state.club, auto: !!state.ignoreOverrides });
+    if (playerStatsCache.key === cacheKey && playerStatsCache.stats) return playerStatsCache.stats;
+    const filterSheet = sheet => {
+        if (state.comp !== 'all' && sheet.comp !== state.comp) return false;
+        if (state.season !== 'all' && Number(state.season) !== Number(sheet.seasonId)) return false;
+        if (state.club !== 'all' && sheet.clubId !== state.club) return false;
+        return true;
+    };
+    const allSheets = collectPlayerMatchSheets();
+    const rawRecords = accumulatePlayerSheets(allSheets.filter(filterSheet));
     playersData.players.filter(player => player.active !== false).forEach(player => {
         if (state.club !== 'all' && player.clubId !== state.club) return;
-        ensure(player);
+        if (!rawRecords.has(player.id)) rawRecords.set(player.id, newPlayerRecord(player));
     });
-    const stats = [...records.values()].map(record => {
-        const override = record.override || {};
-        if (record.position === 'GB') {
-            const autoMatches = Math.max(0, record.matches - record.manualSavesMatches);
-            const autoConceded = Math.max(0, record.conceded - record.manualSavesConceded);
-            record.saves = record.manualSaves + Math.max(0, Math.round(GOALKEEPER_SHOTS_FACED_PER_MATCH * autoMatches) - autoConceded);
-        }
-        PLAYER_MANUAL_STAT_FIELDS.forEach(field => {
-            if (override[field] !== undefined) record[field] = override[field];
+    const allowOverrides = !state.ignoreOverrides;
+    const seasonFilter = state.season !== 'all' ? String(Math.round(Number(state.season))) : null;
+    // Ventilation auto par saison : le total additionne les ecarts des overrides de saison.
+    let perSeasonAuto = null;
+    const needsSeasonBreakdown = allowOverrides && !seasonFilter && playersData.players.some(player =>
+        player.seasonOverrides && Object.keys(player.seasonOverrides).length && (state.club === 'all' || player.clubId === state.club));
+    if (needsSeasonBreakdown) {
+        perSeasonAuto = new Map();
+        const bySeason = new Map();
+        allSheets.forEach(sheet => {
+            if (state.comp !== 'all' && sheet.comp !== state.comp) return;
+            if (state.club !== 'all' && sheet.clubId !== state.club) return;
+            const key = String(Number(sheet.seasonId));
+            if (!bySeason.has(key)) bySeason.set(key, []);
+            bySeason.get(key).push(sheet);
         });
-        if (record.position === 'GB') {
-            const faced = record.saves + record.conceded;
-            record.saveRate = faced > 0 ? Math.round((record.saves / faced) * 100) : 0;
+        bySeason.forEach((seasonSheets, key) => {
+            accumulatePlayerSheets(seasonSheets).forEach((raw, id) => {
+                if (!perSeasonAuto.has(id)) perSeasonAuto.set(id, new Map());
+                perSeasonAuto.get(id).set(key, finalisePlayerRecord(raw, {}));
+            });
+        });
+    }
+    const stats = [...rawRecords.values()].map(record => {
+        const player = playersData.players.find(entry => entry.id === record.id) || null;
+        let override = {};
+        if (allowOverrides && player) {
+            override = Object.assign({}, sanitisePlayerStatsOverride(player.statsOverride) || {});
+            if (seasonFilter) {
+                override = Object.assign(override, sanitisePlayerStatsOverride(player.seasonOverrides ? player.seasonOverrides[seasonFilter] : null) || {});
+            }
         }
-        delete record.manualSaves;
-        delete record.manualSavesMatches;
-        delete record.manualSavesConceded;
-        delete record.override;
-        return record;
+        const finalRecord = finalisePlayerRecord(record, override);
+        if (perSeasonAuto && player && player.seasonOverrides) {
+            const seasonMap = perSeasonAuto.get(player.id) || new Map();
+            let keeperChanged = false;
+            PLAYER_MANUAL_STAT_FIELDS.forEach(field => {
+                if (override[field] !== undefined) return;
+                let delta = 0;
+                Object.keys(player.seasonOverrides).forEach(key => {
+                    const seasonOverride = sanitisePlayerStatsOverride(player.seasonOverrides[key]);
+                    if (!seasonOverride || seasonOverride[field] === undefined) return;
+                    const auto = seasonMap.get(String(Math.round(Number(key))));
+                    const autoValue = auto ? Number(auto[field]) || 0 : 0;
+                    delta += seasonOverride[field] - autoValue;
+                });
+                if (delta !== 0) {
+                    finalRecord[field] = Math.max(0, Math.round((Number(finalRecord[field]) || 0) + delta));
+                    if (finalRecord.position === 'GB' && (field === 'saves' || field === 'conceded')) keeperChanged = true;
+                }
+            });
+            if (finalRecord.position === 'GB' && keeperChanged) {
+                const faced = finalRecord.saves + finalRecord.conceded;
+                finalRecord.saveRate = faced > 0 ? Math.round((finalRecord.saves / faced) * 100) : 0;
+            }
+        }
+        return finalRecord;
     });
     playerStatsCache = { key: cacheKey, stats };
     return stats;
@@ -6517,7 +6642,8 @@ function renderPlayersTab() {
     renderPlayerFlops();
 }
 
-function collectEditableMatches() {
+function collectEditableMatches(options = {}) {
+    const includeUnscored = !!(options && options.includeUnscored);
     const list = [];
     const keep = (comp, seasonId, round, matchIndex, match, sides) => {
         const key = `${comp}|${seasonId}|${round}|${matchIndex}`;
@@ -6528,9 +6654,15 @@ function collectEditableMatches() {
         ((league && league.seasons) || []).forEach(season => {
             (season.fixtures || []).forEach((round, roundIndex) => {
                 (round || []).forEach((match, matchIndex) => {
-                    if (!match || typeof match.scoreHome !== 'number' || typeof match.scoreAway !== 'number') return;
+                    if (!match) return;
                     if ((typeof isByeTeam === 'function' && isByeTeam(match.home)) || (typeof isByeTeam === 'function' && isByeTeam(match.away))) return;
-                    keep(comp, season.season_id, roundIndex, matchIndex, match, [{ name: match.home, goals: match.scoreHome }, { name: match.away, goals: match.scoreAway }]);
+                    const hasHome = typeof match.scoreHome === 'number' && Number.isFinite(match.scoreHome);
+                    const hasAway = typeof match.scoreAway === 'number' && Number.isFinite(match.scoreAway);
+                    if (!includeUnscored && !(hasHome && hasAway)) return;
+                    keep(comp, season.season_id, roundIndex, matchIndex, match, [
+                        { name: match.home, goals: hasHome ? match.scoreHome : null },
+                        { name: match.away, goals: hasAway ? match.scoreAway : null }
+                    ]);
                 });
             });
         });
@@ -6562,7 +6694,12 @@ function collectEditableMatches() {
 }
 
 function matchScorersFilled(match) {
-    return !!(match && match.scorers && Object.keys(match.scorers).length);
+    // Un match 0-0 enregistre une feuille avec un objet scorers vide : c'est quand meme saisi.
+    return !!(match && match.scorers && typeof match.scorers === 'object');
+}
+
+function matchSidesScored(item) {
+    return !(item && item.sides && item.sides.some(side => side.goals === null || side.goals === undefined));
 }
 
 function groupMatchesBySeason(matches) {
@@ -6574,7 +6711,7 @@ function groupMatchesBySeason(matches) {
             groups.push(group);
         }
         group.matches.push(item);
-        if (!matchScorersFilled(item.match)) group.missing++;
+        if (!matchScorersFilled(item.match) || !matchSidesScored(item)) group.missing++;
     });
     return groups.sort((a, b) => b.seasonId - a.seasonId);
 }
@@ -6583,33 +6720,34 @@ function renderPlayerMatches() {
     const container = document.getElementById('joueurs-matches');
     if (!container) return;
     playerMatchRefs = {};
+    const includeUnscored = !!playersUIState.showUnscored;
     const search = playersUIState.search.trim().toLowerCase();
-    const matches = collectEditableMatches().filter(item => {
+    const matches = collectEditableMatches({ includeUnscored }).filter(item => {
         if (playersUIState.comp !== 'all' && item.comp !== playersUIState.comp) return false;
         if (playersUIState.season !== 'all' && Number(item.seasonId) !== Number(playersUIState.season)) return false;
         if (playersUIState.club !== 'all' && !item.sides.some(side => resolvePlayerClubId(side.name) === playersUIState.club)) return false;
         if (search && !item.sides.some(side => side.name.toLowerCase().includes(search))) return false;
         return true;
     }).sort((a, b) => b.seasonId - a.seasonId || a.round - b.round);
-    const missing = matches.filter(item => !matchScorersFilled(item.match)).length;
+    const missing = matches.filter(item => !matchScorersFilled(item.match) || !matchSidesScored(item)).length;
     const counter = document.getElementById('joueurs-matches-count');
     if (counter) counter.textContent = `${matches.length} match${matches.length > 1 ? 's' : ''} · ${missing} à renseigner`;
     const groups = groupMatchesBySeason(matches);
+    const chips = document.getElementById('joueurs-matches-seasons');
+    const toggleChip = `<button type="button" class="joueurs-season-chip joueurs-season-chip--unscored ${includeUnscored ? 'is-active' : ''}" data-toggle-unscored aria-pressed="${includeUnscored}"><i class="fas fa-${includeUnscored ? 'eye-slash' : 'eye'}" aria-hidden="true"></i> ${includeUnscored ? 'Masquer les matchs sans score' : 'Afficher les matchs sans score'}</button>`;
     if (!groups.length) {
-        const emptyChips = document.getElementById('joueurs-matches-seasons');
-        if (emptyChips) emptyChips.innerHTML = '';
-        container.innerHTML = '<p class="joueurs-empty">Aucun match terminé dans ce périmètre.</p>';
+        if (chips) chips.innerHTML = toggleChip;
+        container.innerHTML = `<p class="joueurs-empty">${includeUnscored ? 'Aucun match dans ce périmètre.' : 'Aucun match terminé dans ce périmètre.'}</p>`;
         return;
     }
     if (playersUIState.matchesSeason !== 'all' && !groups.some(group => group.seasonId === Number(playersUIState.matchesSeason))) {
         playersUIState.matchesSeason = groups[0].seasonId;
     }
-    const chips = document.getElementById('joueurs-matches-seasons');
     if (chips) {
         chips.innerHTML = groups.map(group => {
             const active = Number(playersUIState.matchesSeason) === group.seasonId;
             return `<button type="button" class="joueurs-season-chip ${active ? 'is-active' : ''}" data-match-season="${group.seasonId}" aria-pressed="${active}">Saison ${group.seasonId} <small>${group.matches.length}</small></button>`;
-        }).join('') + `<button type="button" class="joueurs-season-chip ${playersUIState.matchesSeason === 'all' ? 'is-active' : ''}" data-match-season="all" aria-pressed="${playersUIState.matchesSeason === 'all'}">Toutes</button>`;
+        }).join('') + `<button type="button" class="joueurs-season-chip ${playersUIState.matchesSeason === 'all' ? 'is-active' : ''}" data-match-season="all" aria-pressed="${playersUIState.matchesSeason === 'all'}">Toutes</button>` + toggleChip;
     }
     const visible = playersUIState.matchesSeason === 'all' ? groups : groups.filter(group => group.seasonId === Number(playersUIState.matchesSeason));
     container.innerHTML = visible.map(group => `
@@ -6617,17 +6755,39 @@ function renderPlayerMatches() {
             <h4><span>Saison ${group.seasonId}</span> <small>${group.matches.length} match${group.matches.length > 1 ? 's' : ''} · ${group.missing} à renseigner</small></h4>
             <div class="joueurs-matches-grid">${group.matches.map(item => {
                 playerMatchRefs[item.key] = item;
-                const filled = matchScorersFilled(item.match);
+                const filled = matchScorersFilled(item.match) && matchSidesScored(item);
                 const label = item.sides.map(side => side.name).join(' · ');
+                const scoreLabel = item.sides.map(side => (side.goals === null || side.goals === undefined) ? '–' : side.goals).join(' – ');
                 return `<div class="joueurs-match joueurs-match--${item.comp}">
                     <span class="joueurs-match__comp joueurs-match__comp--${item.comp}">${item.comp.toUpperCase()} · S${item.seasonId} · J.${item.round + 1}</span>
                     <span class="joueurs-match__teams">${label}</span>
-                    <span class="joueurs-match__score">${item.sides.map(side => side.goals).join(' – ')}</span>
+                    <span class="joueurs-match__score">${scoreLabel}</span>
                     <span class="joueurs-match__badge ${filled ? 'is-filled' : ''}">${filled ? 'Feuille saisie' : 'À renseigner'}</span>
                     <button type="button" class="joueurs-match__btn" data-match-key="${item.key}"><i class="fas fa-pen" aria-hidden="true"></i> ${filled ? 'Modifier' : 'Saisir'}</button>
                 </div>`;
             }).join('')}</div>
         </section>`).join('');
+}
+
+// Enregistre le score d'un match de championnat (L1/L2) modifie depuis la feuille de match.
+function saveLeagueMatchScoreFromSheet(item, scores) {
+    if (!item || (item.comp !== 'l1' && item.comp !== 'l2') || !item.match || !Array.isArray(item.sides)) return false;
+    const cleanScores = item.sides.map((side, index) => Math.max(0, Math.round(Number(scores[index]) || 0)));
+    let changed = false;
+    item.sides.forEach((side, index) => {
+        const score = cleanScores[index];
+        if (side.goals === null || side.goals === undefined || Number(side.goals) !== score) changed = true;
+        if (side.name === item.match.home) item.match.scoreHome = score;
+        else if (side.name === item.match.away) item.match.scoreAway = score;
+        side.goals = score;
+    });
+    if (!changed) return false;
+    const league = leagueDataStore[item.comp];
+    const season = league && (league.seasons || []).find(entry => Number(entry.season_id) === Number(item.seasonId));
+    if (season) season.standings = calculateStandings(getSeasonTeamUniverse(season), season.fixtures);
+    playerStatsVersion++;
+    playerStatsCache = { key: '', stats: null };
+    return true;
 }
 
 function playerHonourLabel(player) {
@@ -6665,6 +6825,8 @@ function openPlayerModal(playerId, mode) {
     const stats = player ? playerStatsFor(player.id) : { matches: 0, goals: 0, assists: 0, saves: 0, conceded: 0, saveRate: 0, cleanSheets: 0 };
     const auto = player ? playerAutoStats(player.id) : { matches: 0, goals: 0, assists: 0, saves: 0, conceded: 0, saveRate: 0, cleanSheets: 0 };
     const override = player && player.statsOverride ? player.statsOverride : null;
+    const hasSeasonOverrides = !!(player && player.seasonOverrides && Object.keys(player.seasonOverrides).length);
+    const hasManualStats = !!(override || hasSeasonOverrides);
     const look = player ? (player.look || PLAYER_PHOTO_LOOKS[player.photo] || '') : '';
     const isKeeperPlayer = player && player.position === 'GB';
     const perMatch = isKeeperPlayer
@@ -6704,17 +6866,41 @@ function openPlayerModal(playerId, mode) {
     `;
     const photoOptions = PLAYER_PHOTOS.map(item => `<option value="${item.file}" ${player && player.photo === item.file ? 'selected' : ''}>${item.name}</option>`).join('');
     const customPhoto = player && player.photo && !PLAYER_PHOTOS.some(item => item.file === player.photo) ? player.photo : '';
-    const statInputs = [
+    const statFieldDefs = [
         ['matches', 'Matchs', 'fas fa-shirt'],
         ['goals', 'Buts', 'fas fa-futbol'],
         ['assists', 'Passes', 'fas fa-shoe-prints'],
         ['saves', 'Arrêts', 'fas fa-hand-paper'],
         ['conceded', 'Encaissés', 'fas fa-door-open'],
         ['cleanSheets', 'Clean sheets', 'fas fa-lock']
-    ].map(field => `<label class="player-stat-field">
+    ];
+    const statInputs = statFieldDefs.map(field => `<label class="player-stat-field">
             <span><i class="${field[2]}" aria-hidden="true"></i> ${field[1]}</span>
-            <input type="number" min="0" step="1" id="player-stat-${field[0]}" data-stat-field="${field[0]}" data-auto="${Number(auto[field[0]]) || 0}" value="${playerStatsInputValue(player, stats, field[0])}">
+            <input type="number" min="0" step="1" inputmode="numeric" id="player-stat-${field[0]}" data-stat-field="${field[0]}" data-auto="${Number(auto[field[0]]) || 0}"${playerStatFieldIsManual(player, field[0]) ? ' data-manual="1"' : ''} value="${playerStatsInputValue(player, stats, field[0])}">
         </label>`).join('');
+    const seasonStats = player ? playerSeasonAutoStats(player.id) : [];
+    const seasonFields = statFieldDefs.filter(field => isKeeperPlayer ? ['matches', 'saves', 'conceded', 'cleanSheets'].includes(field[0]) : ['matches', 'goals', 'assists'].includes(field[0]));
+    const seasonBlock = player ? `
+        <section class="player-modal-section">
+            <header class="player-modal-section__head">
+                <h4><i class="fas fa-calendar-days" aria-hidden="true"></i> Statistiques par saison</h4>
+                <span class="player-modal-section__hint">${seasonStats.length} saison${seasonStats.length > 1 ? 's' : ''}</span>
+            </header>
+            <p class="player-form-hint">Modifie un chiffre pour forcer la saison. Le total plus haut s’ajuste tout seul, sauf si tu as forcé le total à la main.</p>
+            ${seasonStats.length ? `<div class="player-season-list">${seasonStats.map(entry => `
+                <div class="player-season-card" data-season-id="${entry.seasonId}">
+                    <div class="player-season-card__head">
+                        <b><i class="fas fa-calendar" aria-hidden="true"></i> Saison ${entry.seasonId}</b>
+                        <button type="button" class="player-season-reset" data-reset-season="${entry.seasonId}"><i class="fas fa-rotate-left" aria-hidden="true"></i> Auto</button>
+                    </div>
+                    <div class="player-stats-grid player-stats-grid--season">
+                        ${seasonFields.map(field => `<label class="player-stat-field player-stat-field--season">
+                            <span><i class="${field[2]}" aria-hidden="true"></i> ${field[1]}</span>
+                            <input type="number" min="0" step="1" inputmode="numeric" data-season-stat-field="${field[0]}" data-season-id="${entry.seasonId}" data-auto="${Number(entry.stats[field[0]]) || 0}" value="${playerSeasonStatsInputValue(player, entry.stats, field[0], entry.seasonId)}">
+                        </label>`).join('')}
+                    </div>
+                </div>`).join('')}</div>` : '<p class="joueurs-empty">Aucune saison jouée pour le moment.</p>'}
+        </section>` : '';
     const perMatchRows = player ? collectPlayerMatchBreakdown(player.id) : [];
     const breakdownBlock = player ? `
         <section class="player-modal-section">
@@ -6768,16 +6954,17 @@ function openPlayerModal(playerId, mode) {
             </section>
             <section class="player-modal-section player-modal-section--stats">
                 <header class="player-modal-section__head">
-                    <h4><i class="fas fa-chart-line" aria-hidden="true"></i> Statistiques</h4>
-                    <span class="player-modal-section__hint" id="player-stats-mode">${override ? 'Stats manuelles actives' : 'Calculées depuis les matchs'}</span>
+                    <h4><i class="fas fa-chart-line" aria-hidden="true"></i> Statistiques · total</h4>
+                    <span class="player-modal-section__hint" id="player-stats-mode">${hasManualStats ? 'Stats manuelles actives' : 'Calculées depuis les matchs'}</span>
                 </header>
-                <p class="player-form-hint">Modifie un chiffre pour forcer la valeur. Laisse-le tel quel pour garder le calcul automatique depuis les feuilles de match.</p>
+                <p class="player-form-hint">Modifie un chiffre pour forcer le score total (toutes saisons). Laisse-le tel quel pour garder le calcul automatique depuis les feuilles de match et les saisons.</p>
                 <div class="player-stats-grid">${statInputs}</div>
                 <div class="player-stats-actions">
                     <button type="button" class="player-stats-reset" id="player-stats-reset"><i class="fas fa-calculator" aria-hidden="true"></i> Revenir au calcul par match</button>
                     <span class="player-stats-auto-summary">Auto : ${auto.matches} match${auto.matches > 1 ? 's' : ''} · ${auto.goals} but${auto.goals > 1 ? 's' : ''} · ${auto.assists} passe${auto.assists > 1 ? 's' : ''} · ${auto.saves} arrêt${auto.saves > 1 ? 's' : ''} · ${auto.conceded} encaissé${auto.conceded > 1 ? 's' : ''}</span>
                 </div>
             </section>
+            ${seasonBlock}
             ${breakdownBlock}`;
     }
     const footer = document.getElementById('player-modal-footer');
@@ -6813,9 +7000,39 @@ function playerAutoStats(playerId) {
         || { goals: 0, assists: 0, matches: 0, saves: 0, conceded: 0, saveRate: 0, cleanSheets: 0 };
 }
 
+// Un total deja force a la main (statsOverride) reste "manuel" : les saisies de saison ne l'ecrasent pas.
+function playerStatFieldIsManual(player, field) {
+    return !!(player && player.statsOverride && player.statsOverride[field] !== undefined);
+}
+
 function playerStatsInputValue(player, stats, field) {
-    if (player && player.statsOverride && player.statsOverride[field] !== undefined) return player.statsOverride[field];
+    if (playerStatFieldIsManual(player, field)) return player.statsOverride[field];
     return stats ? (Number(stats[field]) || 0) : 0;
+}
+
+// Stats auto d'une peluche pour chaque saison ou elle a joue (ou avec un override de saison).
+function playerSeasonAutoStats(playerId) {
+    const player = findPlayerById(playerId);
+    if (!player) return [];
+    const seasonIds = new Set();
+    collectPlayerMatchSheets().forEach(sheet => {
+        if (sheet.clubId === player.clubId) seasonIds.add(Number(sheet.seasonId));
+    });
+    Object.keys(player.seasonOverrides || {}).forEach(key => {
+        const id = Number(key);
+        if (Number.isFinite(id)) seasonIds.add(id);
+    });
+    return [...seasonIds].filter(Number.isFinite).sort((a, b) => b - a).map(seasonId => {
+        const stats = computePlayerStats({ comp: 'all', season: seasonId, club: 'all', ignoreOverrides: true }).find(playerEntry => playerEntry.id === playerId)
+            || { matches: 0, goals: 0, assists: 0, saves: 0, conceded: 0, saveRate: 0, cleanSheets: 0 };
+        return { seasonId, stats };
+    }).filter(entry => entry.stats.matches > 0 || (player.seasonOverrides && player.seasonOverrides[String(entry.seasonId)]));
+}
+
+function playerSeasonStatsInputValue(player, autoStats, field, seasonId) {
+    const override = player && player.seasonOverrides ? sanitisePlayerStatsOverride(player.seasonOverrides[String(seasonId)]) : null;
+    if (override && override[field] !== undefined) return override[field];
+    return autoStats ? (Number(autoStats[field]) || 0) : 0;
 }
 
 // Detail match par match d'une peluche : buts et passes pour un attaquant, arrets et buts
@@ -6855,10 +7072,51 @@ function collectPlayerMatchBreakdown(playerId) {
     return rows.sort((a, b) => Number(b.seasonId) - Number(a.seasonId) || b.round - a.round || b.matchIndex - a.matchIndex);
 }
 
-function resetPlayerStatsInputs() {
-    document.querySelectorAll('#player-modal [data-stat-field]').forEach(input => {
+// Le total (non force a la main) suit les ecarts saisis dans « Statistiques par saison ».
+function syncPlayerTotalInputsFromSeasons() {
+    const modal = document.getElementById('player-modal');
+    if (!modal) return;
+    PLAYER_MANUAL_STAT_FIELDS.forEach(field => {
+        const totalInput = document.getElementById(`player-stat-${field}`);
+        if (!totalInput || totalInput.dataset.manual === '1') return;
+        const seasonInputs = [...modal.querySelectorAll(`[data-season-stat-field="${field}"]`)];
+        if (!seasonInputs.length) return;
+        let value = Number(totalInput.dataset.auto) || 0;
+        seasonInputs.forEach(input => {
+            const autoValue = Number(input.dataset.auto) || 0;
+            const current = Math.max(0, Math.round(Number(input.value) || 0));
+            value += current - autoValue;
+        });
+        totalInput.value = Math.max(0, value);
+    });
+    const mode = document.getElementById('player-stats-mode');
+    if (mode) {
+        const differs = input => input.dataset.manual === '1' || Math.max(0, Math.round(Number(input.value) || 0)) !== (Number(input.dataset.auto) || 0);
+        const manual = [...modal.querySelectorAll('[data-stat-field], [data-season-stat-field]')].some(differs);
+        mode.textContent = manual ? 'Stats manuelles actives' : 'Calculées depuis les matchs';
+    }
+}
+
+function resetPlayerSeasonInputs(seasonId) {
+    const modal = document.getElementById('player-modal');
+    if (!modal) return;
+    const card = modal.querySelector(`.player-season-card[data-season-id="${Number(seasonId)}"]`);
+    if (!card) return;
+    card.querySelectorAll('[data-season-stat-field]').forEach(input => {
         input.value = input.dataset.auto != null ? input.dataset.auto : '0';
     });
+    syncPlayerTotalInputsFromSeasons();
+    showMessage(`Saison ${seasonId} remise sur le calcul automatique. Enregistre pour valider.`, 2400);
+}
+
+function resetPlayerStatsInputs() {
+    const modal = document.getElementById('player-modal');
+    if (modal) {
+        modal.querySelectorAll('[data-stat-field], [data-season-stat-field]').forEach(input => {
+            input.value = input.dataset.auto != null ? input.dataset.auto : '0';
+            delete input.dataset.manual;
+        });
+    }
     const mode = document.getElementById('player-stats-mode');
     if (mode) mode.textContent = 'Calcul automatique · enregistre pour valider';
     showMessage('Statistiques remises sur le calcul par match. Enregistre pour valider.', 2600);
@@ -6926,13 +7184,42 @@ async function savePlayerFromModal() {
         if (!player) return;
     }
     if (look) player.look = look; else delete player.look;
+    // Statistiques par saison : seuls les champs differents du calcul auto sont stockes.
+    const saveBody = document.getElementById('player-modal-body');
+    const seasonOverrides = {};
+    if (saveBody) {
+        saveBody.querySelectorAll('.player-season-card[data-season-id]').forEach(card => {
+            const seasonId = String(card.dataset.seasonId || '');
+            if (!seasonId) return;
+            const entry = {};
+            card.querySelectorAll('[data-season-stat-field]').forEach(input => {
+                const field = input.dataset.seasonStatField;
+                const value = Math.max(0, Math.round(Number(input.value) || 0));
+                if (value !== (Number(input.dataset.auto) || 0)) entry[field] = value;
+            });
+            if (Object.keys(entry).length) seasonOverrides[seasonId] = entry;
+        });
+    }
+    const sanitisedSeasons = sanitisePlayerSeasonOverrides(seasonOverrides);
+    if (sanitisedSeasons) player.seasonOverrides = sanitisedSeasons; else delete player.seasonOverrides;
+    // Total : compare a la somme auto + ecarts par saison, pour laisser le total suivre les saisons.
     const auto = playerAutoStats(player.id);
     const override = {};
     PLAYER_MANUAL_STAT_FIELDS.forEach(field => {
         const input = document.getElementById(`player-stat-${field}`);
         if (!input) return;
         const value = Math.max(0, Math.round(Number(input.value) || 0));
-        if (value !== (Number(auto[field]) || 0)) override[field] = value;
+        let base = Number(auto[field]) || 0;
+        if (sanitisedSeasons && saveBody) {
+            Object.keys(sanitisedSeasons).forEach(seasonId => {
+                if (sanitisedSeasons[seasonId][field] === undefined) return;
+                const seasonInput = saveBody.querySelector(`.player-season-card[data-season-id="${seasonId}"] [data-season-stat-field="${field}"]`);
+                const autoSeason = seasonInput ? Number(seasonInput.dataset.auto) || 0 : 0;
+                base += sanitisedSeasons[seasonId][field] - autoSeason;
+            });
+        }
+        base = Math.max(0, base);
+        if (value !== base) override[field] = value;
     });
     if (Object.keys(override).length) player.statsOverride = override; else delete player.statsOverride;
     playerStatsVersion++;
@@ -6956,7 +7243,7 @@ async function archivePlayerFromModal() {
 }
 
 function openScorersModal(matchKey) {
-    const item = playerMatchRefs[matchKey] || collectEditableMatches().find(entry => entry.key === matchKey);
+    const item = playerMatchRefs[matchKey] || collectEditableMatches({ includeUnscored: true }).find(entry => entry.key === matchKey);
     if (!item) return;
     scorerMatchKey = matchKey;
     const modal = document.getElementById('scorers-modal');
@@ -6964,6 +7251,7 @@ function openScorersModal(matchKey) {
     if (title) title.textContent = `Feuille de match · ${item.comp.toUpperCase()} · S${item.seasonId} · J${item.round + 1}`;
     const body = document.getElementById('scorers-modal-body');
     if (!body) return;
+    const isLeagueMatch = item.comp === 'l1' || item.comp === 'l2';
     body.innerHTML = item.sides.map(side => {
         const clubId = resolvePlayerClubId(side.name);
         const attackers = playersOfClub(clubId, 'ATT');
@@ -6972,16 +7260,21 @@ function openScorersModal(matchKey) {
         const hasStored = Object.keys(stored).length > 0;
         const storedAssists = item.match.assists || {};
         const storedSaves = item.match.keeperSaves || {};
-        const fallback = hasStored ? {} : distributeClubGoals(clubId, side.goals, matchKey).scorers;
+        const hasScore = typeof side.goals === 'number' && Number.isFinite(side.goals);
+        const expectedGoals = hasScore ? side.goals : 0;
+        const fallback = hasStored ? {} : distributeClubGoals(clubId, expectedGoals, matchKey).scorers;
         const keeperInfo = designatedKeeper(clubId, item.round, item.matchIndex, item.match);
         const keeperIndex = keeperInfo.index;
+        const scoreControl = isLeagueMatch
+            ? `<label class="scorer-side__score"><span class="scorer-side__score-label">Score</span><input type="number" min="0" max="99" step="1" inputmode="numeric" value="${hasScore ? side.goals : ''}" placeholder="0" data-side-score aria-label="Score de ${escapeStandingsHTML(side.name)}"></label>`
+            : `<span>${hasScore ? side.goals : '—'} but${hasScore && side.goals > 1 ? 's' : ''}</span>`;
         const rows = attackers.map(player => {
             const goalValue = stored[player.id] !== undefined ? Number(stored[player.id]) || 0 : (fallback[player.id] || 0);
             const assistValue = Number(storedAssists[player.id]) || 0;
             return `<div class="scorer-row">
                 <img class="joueurs-avatar" src="${escapeStandingsHTML(playerPhotoUrl(player))}" alt="${escapeStandingsHTML(playerPhotoAlt(player))}">
                 <span>${escapeStandingsHTML(player.name)}<small>N° ${player.number != null ? player.number : '—'} · Attaquant</small></span>
-                <label class="scorer-input"><small>Buts</small><input type="number" min="0" max="${side.goals}" value="${goalValue}" data-club-id="${escapeStandingsHTML(clubId)}" data-player-id="${escapeStandingsHTML(player.id)}" data-stat="goals" aria-label="Buts de ${escapeStandingsHTML(player.name)}"></label>
+                <label class="scorer-input"><small>Buts</small><input type="number" min="0" value="${goalValue}" data-club-id="${escapeStandingsHTML(clubId)}" data-player-id="${escapeStandingsHTML(player.id)}" data-stat="goals" aria-label="Buts de ${escapeStandingsHTML(player.name)}"></label>
                 <label class="scorer-input"><small>Passes</small><input type="number" min="0" value="${assistValue}" data-club-id="${escapeStandingsHTML(clubId)}" data-player-id="${escapeStandingsHTML(player.id)}" data-stat="assists" aria-label="Passes décisives de ${escapeStandingsHTML(player.name)}"></label>
             </div>`;
         }).join('');
@@ -6997,13 +7290,13 @@ function openScorersModal(matchKey) {
                     : '<span class="scorer-row__rest">Au repos (rotation)</span>'}
             </div>`;
         }).join('');
-        return `<section class="scorer-side" data-club-id="${escapeStandingsHTML(clubId)}" data-goals="${side.goals}" data-keeper-id="${escapeStandingsHTML(keeperInfo.keeper ? keeperInfo.keeper.id : '')}">
-            <header><b><img class="scorer-side__logo" src="${escapeStandingsHTML(playersClubLogo(clubId))}" alt="" loading="lazy" decoding="async">${escapeStandingsHTML(side.name)}</b><span>${side.goals} but${side.goals > 1 ? 's' : ''}</span></header>
+        return `<section class="scorer-side" data-club-id="${escapeStandingsHTML(clubId)}" data-goals="${expectedGoals}" data-keeper-id="${escapeStandingsHTML(keeperInfo.keeper ? keeperInfo.keeper.id : '')}" style="--club-color:${clubColorFor(side.name)}">
+            <header><b><img class="scorer-side__logo" src="${escapeStandingsHTML(playersClubLogo(clubId))}" alt="" loading="lazy" decoding="async">${escapeStandingsHTML(side.name)}</b>${scoreControl}</header>
             ${attackers.length ? `<div class="scorer-table-head"><span>Attaquant</span><span>Buts</span><span>Passes</span></div>${rows}` : '<p class="joueurs-empty">Aucun attaquant dans ce club. Ajoutez-en un depuis l’onglet Joueurs.</p>'}
             ${keeperRows ? `<div class="scorer-keeper-block"><span class="scorer-keeper-block__label">Gardien${keepers.length > 1 ? 's' : ''}</span>${keeperRows}</div>` : ''}
-            <p class="scorer-total">Total buts saisi : <b class="scorer-total__value">0</b> / ${side.goals}</p>
+            <p class="scorer-total">Total buts saisi : <b class="scorer-total__value">0</b> / <span class="scorer-total__target">${hasScore ? side.goals : '—'}</span></p>
         </section>`;
-    }).join('') + '<p class="player-form-hint">Chaque but doit être attribué à un attaquant. Passes et arrêts sont facultatifs : laisse « auto » pour garder le calcul par match (arrêts estimés : 3,5 tirs cadrés par match moins les buts encaissés).</p>';
+    }).join('') + '<p class="player-form-hint">Chaque but doit être attribué à un attaquant. Pour le championnat (L1/L2), le score de chaque équipe se modifie en haut de sa fiche : les totaux de buts s’ajustent tout seuls. Passes et arrêts sont facultatifs : laisse « auto » pour garder le calcul par match (arrêts estimés : 3,5 tirs cadrés par match moins les buts encaissés).</p>';
     const footer = document.getElementById('scorers-modal-footer');
     if (footer) {
         footer.innerHTML = `<button class="btn" type="button" id="scorers-cancel">Annuler</button>
@@ -7012,10 +7305,24 @@ function openScorersModal(matchKey) {
     modal.classList.add('active');
     const refreshTotals = () => {
         modal.querySelectorAll('.scorer-side').forEach(section => {
-            const total = [...section.querySelectorAll('input[data-stat="goals"]')].reduce((sum, input) => sum + (Number(input.value) || 0), 0);
+            const scoreInput = section.querySelector('[data-side-score]');
+            let expected = Number(section.dataset.goals) || 0;
+            if (scoreInput) {
+                const raw = scoreInput.value.trim();
+                const parsed = raw === '' ? NaN : Number(raw);
+                const validScore = Number.isFinite(parsed) && parsed >= 0;
+                expected = validScore ? Math.round(parsed) : 0;
+                section.dataset.goals = String(expected);
+                section.classList.toggle('is-score-missing', !validScore);
+                const targetScore = section.querySelector('.scorer-total__target');
+                if (targetScore) targetScore.textContent = validScore ? String(expected) : '—';
+            }
+            const goalInputs = [...section.querySelectorAll('input[data-stat="goals"]')];
+            goalInputs.forEach(input => { input.max = String(expected); });
+            const total = goalInputs.reduce((sum, input) => sum + Math.max(0, Math.round(Number(input.value) || 0)), 0);
             const target = section.querySelector('.scorer-total__value');
             if (target) target.textContent = total;
-            section.classList.toggle('is-invalid', total !== Number(section.dataset.goals));
+            section.classList.toggle('is-invalid', total !== expected);
         });
     };
     modal.querySelectorAll('.scorer-side input').forEach(input => input.addEventListener('input', refreshTotals));
@@ -7030,16 +7337,27 @@ function closeScorersModal() {
 
 function saveScorersFromModal() {
     if (!scorerMatchKey) return;
-    const item = playerMatchRefs[scorerMatchKey] || collectEditableMatches().find(entry => entry.key === scorerMatchKey);
+    const item = playerMatchRefs[scorerMatchKey] || collectEditableMatches({ includeUnscored: true }).find(entry => entry.key === scorerMatchKey);
     if (!item) return;
     const modal = document.getElementById('scorers-modal');
     const scorers = {};
     const assists = {};
     const keeperSaves = {};
     const keeperIds = {};
+    const teamScores = [];
     let invalid = false;
-    modal.querySelectorAll('.scorer-side').forEach(section => {
-        const expected = Number(section.dataset.goals) || 0;
+    let scoreMissing = false;
+    modal.querySelectorAll('.scorer-side').forEach((section, index) => {
+        const scoreInput = section.querySelector('[data-side-score]');
+        let expected = Number(section.dataset.goals) || 0;
+        if (scoreInput) {
+            const rawScore = scoreInput.value.trim();
+            const parsedScore = rawScore === '' ? NaN : Number(rawScore);
+            if (!Number.isFinite(parsedScore) || parsedScore < 0) { scoreMissing = true; return; }
+            expected = Math.round(parsedScore);
+            section.dataset.goals = String(expected);
+        }
+        teamScores[index] = expected;
         const clubId = section.dataset.clubId;
         const keeperId = section.dataset.keeperId;
         if (clubId && keeperId) keeperIds[clubId] = keeperId;
@@ -7059,7 +7377,9 @@ function saveScorersFromModal() {
             keeperSaves[input.dataset.playerId] = Math.max(0, Math.round(Number(input.value) || 0));
         });
     });
+    if (scoreMissing) { showMessage('Renseigne un score valide pour chaque équipe.', 3200, true); return; }
     if (invalid) { showMessage('Le total des buts doit égaler le score de chaque équipe.', 3200, true); return; }
+    const scoreChanged = saveLeagueMatchScoreFromSheet(item, teamScores);
     item.match.scorers = scorers;
     if (Object.keys(assists).length) item.match.assists = assists; else delete item.match.assists;
     if (Object.keys(keeperSaves).length) item.match.keeperSaves = keeperSaves; else delete item.match.keeperSaves;
@@ -7068,10 +7388,17 @@ function saveScorersFromModal() {
     playerStatsCache = { key: '', stats: null };
     closeScorersModal();
     renderPlayersTab();
-    if (item.comp === 'l1' || item.comp === 'l2') saveDataToDrive(item.comp);
+    if (item.comp === 'l1' || item.comp === 'l2') {
+        if (scoreChanged) {
+            const league = leagueDataStore[item.comp];
+            if (league && Number(league.active_season_id) === Number(item.seasonId) && typeof populateSingleLeagueUI === 'function') populateSingleLeagueUI(item.comp);
+            refreshActuTickers();
+        }
+        saveDataToDrive(item.comp);
+    }
     else if (item.comp === 'cdf') saveCDFToDrive();
     else saveLDCToDrive();
-    showMessage('Feuille de match enregistrée.', 2200);
+    showMessage(scoreChanged ? 'Feuille de match et score enregistrés.' : 'Feuille de match enregistrée.', 2200);
 }
 
 function playersSavePayload() {
@@ -7206,6 +7533,12 @@ function initPlayersUI() {
     });
     const matchSeasons = document.getElementById('joueurs-matches-seasons');
     if (matchSeasons) matchSeasons.addEventListener('click', event => {
+        const toggle = event.target.closest('[data-toggle-unscored]');
+        if (toggle) {
+            playersUIState.showUnscored = !playersUIState.showUnscored;
+            renderPlayerMatches();
+            return;
+        }
         const chip = event.target.closest('[data-match-season]');
         if (!chip) return;
         playersUIState.matchesSeason = chip.dataset.matchSeason === 'all' ? 'all' : Number(chip.dataset.matchSeason);
@@ -7230,12 +7563,24 @@ function initPlayersUI() {
             else if (event.target.closest('#player-form-archive')) archivePlayerFromModal();
             else if (event.target.closest('#player-stats-reset')) resetPlayerStatsInputs();
             else {
+                const resetSeason = event.target.closest('[data-reset-season]');
+                if (resetSeason) { resetPlayerSeasonInputs(resetSeason.dataset.resetSeason); return; }
                 const editMatch = event.target.closest('[data-edit-match]');
                 if (editMatch) {
                     const key = editMatch.dataset.editMatch;
                     closePlayerModal();
                     openScorersModal(key);
                 }
+            }
+        });
+        playerModal.addEventListener('input', event => {
+            const target = event.target;
+            if (!target || typeof target.closest !== 'function') return;
+            if (target.closest('[data-season-stat-field]')) {
+                syncPlayerTotalInputsFromSeasons();
+            } else if (target.closest('[data-stat-field]')) {
+                target.dataset.manual = '1';
+                syncPlayerTotalInputsFromSeasons();
             }
         });
     }
